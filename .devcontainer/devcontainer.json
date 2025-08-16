@@ -1,14 +1,16 @@
 {
-  "name": "Dev-Container",
+  "name": "Green Mind",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-  "postCreateCommand": "pip install -r /workspaces/${localWorkspaceFolderBasename}/chat/requirements.txt",
+  "postCreateCommand": "bash ./scripts/post-create.sh",
   "customizations": {
     "vscode": {
       "extensions": [
         "GitHub.copilot",
-        "GitHub.copilot-chat"
+        "GitHub.copilot-chat",
+        "ms-vscode-remote.remote-containers",
+        "ms-python.python"
       ],
       "settings": {
         "editor.formatOnSave": true
