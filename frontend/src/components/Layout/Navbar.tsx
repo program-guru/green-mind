@@ -1,8 +1,9 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
 import React, { useState, useEffect } from "react";
-import { HiMenu, HiX, HiMoon, HiSun } from "react-icons/hi";
-
+import { HiMenu, HiX } from "react-icons/hi";
+import Image from "next/image"
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 interface NavbarItem {
   name: string;
   link: string;
@@ -52,11 +53,9 @@ export function NavbarDemo() {
       "
       >
         {/* Logo */}
-        <a href="#" className="flex items-center space-x-2">
-          <h1 className="text-lg font-bold text-[#0B3D3D] dark:text-[#E4F9F5]">
-            GM
-          </h1>
-          <span className="font-medium text-[#0E5F5F] dark:text-[#B2DFDB]">
+        <a href="/" className="flex items-center justify-center space-x-2">
+          <Image src="/images/logo.png" alt="Logo" width={32} height={32} />
+          <span className="font-bold text-xl text-[#0E5F5F] dark:text-[#B2DFDB]">
             GreenMind
           </span>
         </a>
@@ -80,12 +79,7 @@ export function NavbarDemo() {
 
         {/* Desktop Buttons & Dark Mode Toggle */}
         <div className="hidden lg:flex items-center gap-3">
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition"
-          >
-            {darkMode ? <HiSun size={20} /> : <HiMoon size={20} />}
-          </button>
+          <AnimatedThemeToggler />
           <button
             className="px-4 py-1 rounded-full text-sm font-bold 
                              text-[#0B3D3D] dark:text-[#E4F9F5] 
@@ -98,12 +92,7 @@ export function NavbarDemo() {
 
         {/* Mobile Hamburger */}
         <div className="lg:hidden flex items-center gap-2">
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition"
-          >
-            {darkMode ? <HiSun size={20} /> : <HiMoon size={20} />}
-          </button>
+          <AnimatedThemeToggler />
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 rounded-md text-[#0E5F5F] dark:text-[#B2DFDB] hover:bg-white/20 dark:hover:bg-white/10 transition"
