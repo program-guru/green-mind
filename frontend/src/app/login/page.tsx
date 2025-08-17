@@ -53,7 +53,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="pt-20 min-h-screen flex items-center justify-center bg-gradient-to-br from-green-100 to-emerald-200 dark:from-[#1B2735]/90 dark:to-[#0F2027]/90 p-4">
+    <div className="pt-25 pb-50 min-h-screen flex items-center justify-center bg-gradient-to-br from-green-100 to-emerald-200 dark:from-[#1B2735]/90 dark:to-[#0F2027]/90 p-4">
       {/* Toast provider is already included in layout, so we don't need it here */}
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl overflow-hidden w-full max-w-5xl flex flex-col md:flex-row">

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
-import {HiMoon, HiSun} from "react-icons/hi"
+import { HiMoon, HiSun } from "react-icons/hi";
 type props = {
   className?: string;
 };
@@ -11,12 +11,42 @@ type props = {
 export const AnimatedThemeToggler = ({ className }: props) => {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  // Load theme from localStorage on component mount
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("greenMindTheme");
+    if (savedTheme) {
+      const isDark = savedTheme === "dark";
+      setIsDarkMode(isDark);
+
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    } else {
+      // If no theme is saved, check if user prefers dark mode
+      const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+      ).matches;
+      setIsDarkMode(prefersDark);
+
+      if (prefersDark) {
+        document.documentElement.classList.add("dark");
+        localStorage.setItem("greenMindTheme", "dark");
+      } else {
+        localStorage.setItem("greenMindTheme", "light");
+      }
+    }
+  }, []);
+
   const changeTheme = async () => {
     if (!buttonRef.current) return;
 
     await document.startViewTransition(() => {
       flushSync(() => {
         const dark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("greenMindTheme", dark ? "dark" : "light");
         setIsDarkMode(dark);
       });
     }).ready;
@@ -41,12 +71,13 @@ export const AnimatedThemeToggler = ({ className }: props) => {
         duration: 700,
         easing: "ease-in-out",
         pseudoElement: "::view-transition-new(root)",
-      },
+      }
     );
   };
+
   return (
     <button ref={buttonRef} onClick={changeTheme} className={cn(className)}>
-      {isDarkMode ? <HiSun size={20} />: <HiMoon size={20} />}
+      {isDarkMode ? <HiSun size={20} /> : <HiMoon size={20} />}
     </button>
   );
 };

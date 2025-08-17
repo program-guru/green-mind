@@ -18,28 +18,9 @@ export function NavbarDemo() {
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("greenMindTheme");
-    if (savedTheme) {
-      setDarkMode(savedTheme === "dark");
-      if (savedTheme === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
-    }
-  }, []);
 
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("greenMindTheme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("greenMindTheme", "light");
-    }
-  }, [darkMode]);
+
+
 
   return (
     <div className="fixed inset-x-0 top-4 z-50">

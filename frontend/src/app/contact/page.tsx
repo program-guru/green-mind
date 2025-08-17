@@ -27,7 +27,7 @@ const devs = [
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen mt-15 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 px-4 py-12 flex flex-col items-center">
+    <main className="min-h-screen pb-50 mt-15 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 px-4 py-12 flex flex-col items-center">
       <h1 className="text-2xl font-semibold mb-10">Contact Us</h1>
 
       <div className="grid lg:grid-cols-2 gap-8 w-full max-w-4xl">

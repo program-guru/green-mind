@@ -2,7 +2,6 @@ import HeroSection from "@/components/Home/HeroSection";
 import FeatureSection from "@/components/Home/FeatureSection";
 import TestCTA from "@/components/Home/TestCTA";
 import BenefitsSection from "@/components/Home/BenefitsSection";
-import Footer from "@/components/Layout/Footer";
 
 const Page = () => {
   return (
@@ -11,7 +10,6 @@ const Page = () => {
       <TestCTA />
       <FeatureSection />
       <BenefitsSection />
-      <Footer />
     </main>
   );
 };
