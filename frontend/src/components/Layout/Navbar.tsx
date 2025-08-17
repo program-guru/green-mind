@@ -2,7 +2,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import React, { useState, useEffect } from "react";
 import { HiMenu, HiX } from "react-icons/hi";
-import Image from "next/image"
+import Image from "next/image";
+import Link from "next/link";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 interface NavbarItem {
   name: string;
@@ -13,7 +14,7 @@ export function NavbarDemo() {
   const navItems: NavbarItem[] = [
     { name: "Home", link: "/" },
     { name: "Features", link: "/#features" },
-    { name: "Contact", link: "/#contact" },
+    { name: "Contact", link: "/contact" },
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -53,17 +54,17 @@ export function NavbarDemo() {
       "
       >
         {/* Logo */}
-        <a href="/" className="flex items-center justify-center space-x-2">
+        <Link href="/" className="flex items-center justify-center space-x-2">
           <Image src="/images/logo.png" alt="Logo" width={32} height={32} />
           <span className="font-bold text-xl text-[#0E5F5F] dark:text-[#B2DFDB]">
             GreenMind
           </span>
-        </a>
+        </Link>
 
         {/* Desktop Nav Items */}
         <div className="hidden lg:flex space-x-6">
           {navItems.map((item, idx) => (
-            <a
+            <Link
               key={idx}
               href={item.link}
               className="px-3 py-1 rounded-full text-sm font-medium 
@@ -73,21 +74,22 @@ export function NavbarDemo() {
                          transition"
             >
               {item.name}
-            </a>
+            </Link>
           ))}
         </div>
 
         {/* Desktop Buttons & Dark Mode Toggle */}
         <div className="hidden lg:flex items-center gap-3">
           <AnimatedThemeToggler />
-          <button
+          <Link
+            href="/login"
             className="px-4 py-1 rounded-full text-sm font-bold 
                              text-[#0B3D3D] dark:text-[#E4F9F5] 
                              bg-white/80 dark:bg-white/10 
                              shadow-md hover:-translate-y-0.5 transition"
           >
             Login
-          </button>
+          </Link>
         </div>
 
         {/* Mobile Hamburger */}
@@ -116,25 +118,25 @@ export function NavbarDemo() {
                        flex flex-col px-6 py-3 lg:hidden"
           >
             {navItems.map((item, idx) => (
-              <a
+              <Link
                 key={idx}
                 href={item.link}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="py-2 text-[#0B3D3D] dark:text-[#E4F9F5] rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition"
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
             <div className="flex flex-col gap-2 mt-2">
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
+              <Link
+                href="/login"
                 className="w-full px-4 py-2 rounded-full font-bold 
                            text-[#0B3D3D] dark:text-[#E4F9F5] 
                            bg-white/80 dark:bg-white/10 
                            shadow-md hover:-translate-y-0.5 transition"
               >
                 Login
-              </button>
+              </Link>
             </div>
           </motion.div>
         )}
