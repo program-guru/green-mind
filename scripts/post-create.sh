@@ -9,6 +9,13 @@ sudo apt -y install postgresql-client
 # Install frontend dependencies
 npm install --prefix frontend
 
+# Download and install the Ollama CLI
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Configure it to use your Ollama server container
+echo 'export OLLAMA_HOST=http://ollama:11434' >> ~/.bashrc
+source ~/.bashrc
+
 # Command to create the database
 psql -U postgres -h localhost -c "CREATE DATABASE chat_service_db;"
 
