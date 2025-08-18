@@ -1,14 +1,8 @@
 import Link from "next/link";
-import { TextHoverEffect } from "@/components/ui/special-text";
 
 const Footer = () => {
   return (
     <div className="relative">
-      {/* Special text positioned to be half visible above the footer */}
-      <div className="absolute top-[-17rem] w-full bg-transparent">
-        <TextHoverEffect text="GREEN MIND" />
-      </div>
-
       <footer className="relative z-10 bg-green-100 dark:bg-gray-950 transition-colors duration-300">
         <div className="container mx-auto px-6 py-12">
           {/* Top Section */}
