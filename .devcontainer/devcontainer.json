@@ -4,7 +4,7 @@
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "postCreateCommand": "bash ./scripts/post-create.sh",
-  "forwardPorts": [11435, 5433],
+  "forwardPorts": [11435, 5432],
   "customizations": {
     "vscode": {
       "extensions": [

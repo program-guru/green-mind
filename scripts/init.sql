@@ -1,3 +1,13 @@
+-- Create the database if it doesn't exist
+\c postgres
+CREATE DATABASE chat_service_db;
+
+-- Connect to the new database
+\c chat_service_db
+
+-- Enable the vector extension
+CREATE EXTENSION IF NOT EXISTS vector;
+
 -- Table to store metadata for each chat session
 CREATE TABLE chat_sessions (
     id bigserial PRIMARY KEY,

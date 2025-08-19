@@ -3,6 +3,9 @@
 # Update package lists
 sudo apt update
 
+# Update npm to latest stable version
+npm install -g npm@latest
+
 # Install frontend dependencies
 npm install --prefix frontend
 
@@ -16,15 +19,12 @@ source ~/.bashrc
 # Install PostgreSQL client
 sudo apt -y install postgresql-client
 
-# Command to create the database
-psql -U postgres -h localhost -c "CREATE DATABASE chat_service_db;"
+# Execute the combined SQL initialization script
+psql -U postgres -h localhost -f init.sql
 
-# Command to connect to the new database and enable the extension
-psql -U postgres -h localhost -d chat_service_db -c "CREATE EXTENSION IF NOT EXISTS vector;"
-
-# Execute the SQL initialization script
-psql -U postgres -h localhost -d chat_service_db -f /workspaces/green-mind/chat-service/db/init.sql
+# Upgrade pip
+python3 -m pip install --upgrade pip
 
 # Install dependencies from requirements.txt
-pip install -r /workspaces/green-mind/chat/requirements.txt
+pip install -r /workspaces/green-mind/chat-service/requirements.txt
 
