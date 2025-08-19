@@ -38,11 +38,6 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public UserResponse getUserById(int userId) {
-        return userMapper.mapToDTO(userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User with Id " + userId + " not found.")));
-    }
-
-    @Override
     public List<UserResponse> getAllUsers() {
         List<User> users =  userRepository.findAll();
         if(users.isEmpty()){
@@ -52,10 +47,13 @@ public class UserServiceImpl implements UserService{
     }
 
 
-    public UserResponse updateUser(UserRequest user){
-        User existingUser = userRepository.findById(user.getId())
+    public UserResponse updateUser(UserRequest user, String email){
+        User existingUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("Cannot update. User not found with ID: " + user.getId()));
-
+        if(!existingUser.getEmail().equals(user.getEmail()) &&
+                userRepository.findByEmail(user.getEmail()).isPresent()) {
+            throw new UserAlreadyExistsException("User with email " + user.getEmail() + " already exists");
+        }
         existingUser.setName(user.getName());
         existingUser.setEmail(user.getEmail());
         existingUser.setPassword(existingUser.getPassword());
@@ -64,11 +62,11 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public void deleteUserById(int userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("Cannot delete. User not found with ID: " + userId));
+    public void deleteUserByEmail(String emailId) {
+        User user = userRepository.findByEmail(emailId)
+                .orElseThrow(() -> new UserNotFoundException("Cannot delete. User not found with Email: " + emailId));
 
-        userRepository.deleteById(userId);
+        userRepository.deleteByEmail(emailId);
     }
     @Override
     public void deleteAllUsers() {

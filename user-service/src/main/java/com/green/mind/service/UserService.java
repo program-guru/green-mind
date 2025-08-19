@@ -8,9 +8,8 @@ import java.util.List;
 public interface UserService {
     UserResponse createUser(UserRequest user);
     UserResponse getUserByEmail(String emailId);
-    UserResponse getUserById(int userId);
     List<UserResponse> getAllUsers();
-    UserResponse updateUser(UserRequest user);
-    void deleteUserById(int userId);
+    UserResponse updateUser(UserRequest user, String email);
+    void deleteUserByEmail(String emailId);
     void deleteAllUsers();
 }

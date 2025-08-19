@@ -26,7 +26,15 @@ public class UserController {
                 .data(user)
                 .build());
     }
-
+    @GetMapping("/me")
+    public ResponseEntity<DTO<UserResponse>> getMyUser(@RequestHeader("X-User-Email") String email) {
+        UserResponse user = service.getUserByEmail(email);
+        return ResponseEntity.ok(DTO.<UserResponse>builder()
+                .success(true)
+                .message("User found !")
+                .data(user)
+                .build());
+    }
     @GetMapping("/users")
     public ResponseEntity<DTO<List<UserResponse>>> getAllUsers() {
         List<UserResponse> users = service.getAllUsers();
@@ -34,16 +42,6 @@ public class UserController {
                 .success(true)
                 .message("Users Fetched Successfully")
                 .data(users)
-                .build());
-    }
-
-    @GetMapping("/user/{id}")
-    public ResponseEntity<DTO<UserResponse>> getUserById(@PathVariable int id){
-        UserResponse user =  service.getUserById(id);
-        return  ResponseEntity.ok(DTO.<UserResponse>builder()
-                .success(true)
-                .message("User Fetched Successfully")
-                .data(user)
                 .build());
     }
 
@@ -56,10 +54,9 @@ public class UserController {
                 .data(createdUser)
                 .build());
     }
-
     @PutMapping("/user")
-    public ResponseEntity<DTO<UserResponse>> updateUser(@RequestBody UserRequest user){
-        UserResponse updateUser = service.updateUser(user);
+    public ResponseEntity<DTO<UserResponse>> updateUser(@RequestBody UserRequest user, @RequestHeader("X-User-Email") String email){
+        UserResponse updateUser = service.updateUser(user,email);
         return ResponseEntity.status(201).body(DTO.<UserResponse>builder()
                 .success(true)
                 .message("User Created Successfully !")
@@ -67,9 +64,9 @@ public class UserController {
                 .build());
     }
 
-    @DeleteMapping("/user/{id}")
-    private ResponseEntity<DTO<String>> deleteUserById(@PathVariable int id){
-        service.deleteUserById(id);
+    @DeleteMapping("/me")
+    private ResponseEntity<DTO<String>> deleteUserByEmail(@RequestHeader("X-User-Email") String email){
+        service.deleteUserByEmail(email);
         return ResponseEntity.ok(DTO.<String>builder()
                 .success(true)
                 .message("User Deleted Successfully")
