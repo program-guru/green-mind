@@ -1,0 +1,32 @@
+package com.green.mind.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.springframework.stereotype.Component;
+
+@Getter
+@Setter
+@ToString
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Component
+@Table(name="app_user")
+@Builder
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+}
