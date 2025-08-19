@@ -16,12 +16,6 @@ curl -fsSL https://ollama.com/install.sh | sh
 echo 'export OLLAMA_HOST=http://ollama:11434' >> ~/.bashrc
 source ~/.bashrc
 
-# Install PostgreSQL client
-sudo apt -y install postgresql-client
-
-# Execute the combined SQL initialization script
-psql -U postgres -h localhost -f init.sql
-
 # Upgrade pip
 python3 -m pip install --upgrade pip
 
