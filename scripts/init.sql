@@ -1,7 +1,7 @@
 -- Create the database if it doesn't exist
 \c postgres
 CREATE DATABASE chat_service_db;
-
+CREATE DATABASE "user";
 -- Connect to the new database
 \c chat_service_db
 
