@@ -13,7 +13,6 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 MODEL_ID = "epsilon3/cbt-llama3-8b-finetuned"
-DB_CONNECTION_STRING = "postgresql://root:root@postgres:5432/chat_service_db"
 
 # --- Globals & App Init ---
 model_data = {}
@@ -46,4 +45,4 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Chat Service", lifespan=lifespan)
 
 # Include the sessions router
-app.include_router(sessions_router, prefix="/sessions", tags=["sessions"])
+app.include_router(sessions_router)  # Remove prefix and tags as they're now in the router

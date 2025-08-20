@@ -4,7 +4,11 @@ from typing import List
 from .models import SessionCreate, SessionResponse, MessageResponse
 from ..db.postgres import get_db_cursor
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/sessions",
+    tags=["chat sessions"],
+    responses={404: {"description": "Not found"}}
+)
 
 @router.post("/", response_model=SessionResponse)
 async def create_session(session_data: SessionCreate, request: Request):
