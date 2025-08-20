@@ -16,7 +16,12 @@
         "formulahendry.auto-rename-tag",
         "dsznajder.es7-react-js-snippets",
         "bradlc.vscode-tailwindcss",
-        "ms-python.python"
+        "ms-python.python",
+        "vscjava.vscode-java-pack",
+        "redhat.java",
+        "vscjava.vscode-java-debug",
+        "vscjava.vscode-java-test",
+        "vscjava.vscode-maven"
       ],
       "settings": {
         "editor.formatOnSave": true
