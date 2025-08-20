@@ -1,7 +1,5 @@
-const page = () => {
-  return (
-    <div>page</div>
-  )
-}
+import ChatWindow from "@/components/Chat/ChatWindow";
 
-export default page
+export default function NewChatPage() {
+  return <ChatWindow initialMessages={[]} />;
+}

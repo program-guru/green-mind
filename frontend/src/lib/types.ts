@@ -25,3 +25,9 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
+
+export type Message = {
+  id: number;
+  role: "assistant" | "user";
+  content: string;
+};
