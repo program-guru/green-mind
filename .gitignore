@@ -1,0 +1,10 @@
+# Dead Code Analysis Reports
+reports/
+dead-code-reports/
+*.dead-code-report.json
+*_analysis_*.json
+*_summary_*.md
+
+# Temporary analysis files
+/tmp/dead-code-*
+.dead-code-cache/
