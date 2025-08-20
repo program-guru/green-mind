@@ -1,10 +1,19 @@
 "use client";
-import { motion, AnimatePresence } from "framer-motion";
-import React, { useState, useEffect } from "react";
+
+import { useState } from "react";
 import { HiMenu, HiX } from "react-icons/hi";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+
 interface NavbarItem {
   name: string;
   link: string;
@@ -18,13 +27,10 @@ export function NavbarDemo() {
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-
-
+  const { user, logout } = useAuth();
 
   return (
     <div className="fixed inset-x-0 top-4 z-50">
-      {/* Navbar container with gradient */}
       <div
         className="
         md:mx-auto max-w-5xl mx-4
@@ -59,18 +65,50 @@ export function NavbarDemo() {
           ))}
         </div>
 
-        {/* Desktop Buttons & Dark Mode Toggle */}
+        {/* Desktop Buttons & Theme Toggle */}
         <div className="hidden lg:flex items-center gap-3">
           <AnimatedThemeToggler />
-          <Link
-            href="/login"
-            className="px-4 py-1 rounded-full text-sm font-bold 
-                             text-[#0B3D3D] dark:text-[#E4F9F5] 
-                             bg-white/80 dark:bg-white/10 
-                             shadow-md hover:-translate-y-0.5 transition"
-          >
-            Login
-          </Link>
+
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <div
+                  className="w-10 h-10 rounded-full bg-green-200 dark:bg-white/10 
+                             flex items-center justify-center font-bold text-[#0B3D3D] dark:text-[#E4F9F5] 
+                             shadow-md hover:-translate-y-0.5 transition cursor-pointer"
+                  title={user.name}
+                >
+                  {user.name[0]}
+                </div>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">Profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard">Dashboard</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <button
+                    onClick={logout}
+                    className="bg-red-400 focus:bg-red-800 focus:text-white cursor-pointer text-white w-full text-left px-2 py-1 rounded duration-200 transition"
+                  >
+                    Logout
+                  </button>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link
+              href="/login"
+              className="px-4 py-1 rounded-full text-sm font-bold 
+                         text-[#0B3D3D] dark:text-[#E4F9F5] 
+                         bg-white/80 dark:bg-white/10 
+                         shadow-md hover:-translate-y-0.5 transition"
+            >
+              Login
+            </Link>
+          )}
         </div>
 
         {/* Mobile Hamburger */}
@@ -108,16 +146,47 @@ export function NavbarDemo() {
                 {item.name}
               </Link>
             ))}
+
             <div className="flex flex-col gap-2 mt-2">
-              <Link
-                href="/login"
-                className="w-full px-4 py-2 rounded-full font-bold 
-                           text-[#0B3D3D] dark:text-[#E4F9F5] 
-                           bg-white/80 dark:bg-white/10 
-                           shadow-md hover:-translate-y-0.5 transition"
-              >
-                Login
-              </Link>
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <div
+                      className="w-10 h-10 rounded-full bg-green-200 dark:bg-white/10 
+                                 flex items-center justify-center font-bold text-[#0B3D3D] dark:text-[#E4F9F5] 
+                                 shadow-md hover:-translate-y-0.5 transition cursor-pointer"
+                    >
+                      {user.name[0]}
+                    </div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-40">
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile">Profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard">Dashboard</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <button
+                        onClick={logout}
+                        className="bg-red-500 text-white w-full text-left px-2 py-1 rounded duration-200 hover:bg-red-600 transition"
+                      >
+                        Logout
+                      </button>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link
+                  href="/login"
+                  className="w-full px-4 py-2 rounded-full font-bold 
+                             text-[#0B3D3D] dark:text-[#E4F9F5] 
+                             bg-white/80 dark:bg-white/10 
+                             shadow-md hover:-translate-y-0.5 transition"
+                >
+                  Login
+                </Link>
+              )}
             </div>
           </motion.div>
         )}
