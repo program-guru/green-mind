@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 
 # Import the sessions router
-from sessions.routes import router as sessions_router
+from .sessions.routes import router as sessions_router
 
 # --- Configuration ---
 logging.basicConfig(level=logging.INFO)
