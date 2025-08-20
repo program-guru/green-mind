@@ -5,7 +5,7 @@ import { FaGoogle } from "react-icons/fa";
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "../../components/Layout/Toast";
+import { toast } from "../../../components/Layout/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { redirect } from "next/navigation";
 
