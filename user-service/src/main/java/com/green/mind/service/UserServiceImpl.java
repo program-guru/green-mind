@@ -66,7 +66,7 @@ public class UserServiceImpl implements UserService{
         User user = userRepository.findByEmail(emailId)
                 .orElseThrow(() -> new UserNotFoundException("Cannot delete. User not found with Email: " + emailId));
 
-        userRepository.deleteByEmail(emailId);
+        userRepository.deleteByEmail(user.getEmail());
     }
     @Override
     public void deleteAllUsers() {
