@@ -1,6 +1,8 @@
 services:
      app:
-          image: mcr.microsoft.com/devcontainers/universal:linux
+          build:
+               context: .
+               dockerfile: Dockerfile
           volumes:
                - ../..:/workspaces:cached
           command: sleep infinity
@@ -22,15 +24,15 @@ services:
           networks:
                - green-mind-network
 
-     ollama:
-          image: ollama/ollama:latest
-          hostname: ollama
-          ports:
-               - "11435:11434"
-          volumes:
-               - ollama-data:/root/.ollama
-          networks:
-               - green-mind-network
+     # ollama:
+     #      image: ollama/ollama:latest
+     #      hostname: ollama
+     #      ports:
+     #           - "11435:11434"
+     #      volumes:
+     #           - ollama-data:/root/.ollama
+     #      networks:
+     #           - green-mind-network
 
 networks:
      green-mind-network:
