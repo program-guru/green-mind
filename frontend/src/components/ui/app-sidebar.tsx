@@ -1,6 +1,6 @@
 import * as React from "react"
 import Image from "next/image"
-import { NavMain } from "@/components/nav-main"
+import { NavMain } from "@/components/ui/nav-main"
 import {
   Sidebar,
   SidebarContent,
@@ -8,7 +8,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-
+import { NavUser } from "@/components/ui/nav-user"
 // This is sample data.
 const data = {
   navMain: [
@@ -152,6 +152,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
+        <NavUser />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
