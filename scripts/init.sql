@@ -1,9 +1,7 @@
--- Create the database if it doesn't exist
-\c postgres
 CREATE DATABASE chat_service_db;
 CREATE DATABASE "user";
--- Connect to the new database
-\c chat_service_db
+
+\connect chat_service_db
 
 -- Enable the vector extension
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -11,8 +9,8 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- Table to store metadata for each chat session
 CREATE TABLE chat_sessions (
     id bigserial PRIMARY KEY,
-    user_id text NOT NULL, -- The unique ID from your User Service
-    title text, -- A user-editable title for the session
+    user_id text NOT NULL,
+    title text,
     created_at timestamptz DEFAULT now()
 );
 
@@ -24,9 +22,9 @@ CREATE TABLE chat_messages (
     created_at timestamptz DEFAULT now()
 );
 
--- Table for your RAG knowledge base from the CBT guide
+-- Table for your RAG knowledge base
 CREATE TABLE knowledge_base_chunks (
     id bigserial PRIMARY KEY,
     content text,
-    embedding vector(384) -- Dimension for the 'all-MiniLM-L6-v2' model
+    embedding vector(384)
 );

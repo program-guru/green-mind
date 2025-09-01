@@ -12,7 +12,7 @@ from .sessions.routes import router as sessions_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "epsilon3/cbt-llama3-8b-finetuned"
+MODEL_ID = "mindpadi/gpt2"
 
 # --- Globals & App Init ---
 model_data = {}
@@ -26,7 +26,6 @@ async def lifespan(app: FastAPI):
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             torch_dtype=torch.bfloat16,
-            load_in_4bit=True,
             device_map="auto",
         )
         model_data["tokenizer"] = tokenizer

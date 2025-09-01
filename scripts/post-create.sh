@@ -1,7 +1,10 @@
 #!/bin/bash
 
+# Update package lists
+sudo apt-get update
+
 # Update npm to latest stable version
-npm install -g npm@latest
+sudo npm install -g npm@latest
 
 # Install frontend dependencies
 npm install --prefix frontend
@@ -18,3 +21,9 @@ python3 -m pip install --upgrade pip
 
 # Install dependencies from requirements.txt
 pip install -r /workspaces/green-mind/chat-service/requirements.txt
+
+# Install PostgreSQL client
+sudo apt-get install -y postgresql-client
+
+# Run the init.sql script
+PGPASSWORD=root psql -h postgres -U root -d postgres -f /workspaces/green-mind/scripts/init.sql
