@@ -5,6 +5,15 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ../..:/workspaces:cached
+    
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
     command: sleep infinity
     depends_on:
       - postgres
@@ -22,19 +31,9 @@ services:
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
-      POSTGRES_DB: postgres
+      POSTGRES_DB: chat_service_db
     networks:
       - green-mind-network
-
-  # ollama:
-  #      image: ollama/ollama:latest
-  #      hostname: ollama
-  #      ports:
-  #           - "11435:11434"
-  #      volumes:
-  #           - ollama-data:/root/.ollama
-  #      networks:
-  #           - green-mind-network
 
 networks:
   green-mind-network:
@@ -42,4 +41,4 @@ networks:
 
 volumes:
   postgres-data:
-  ollama-data:
+  ollama-data: 
