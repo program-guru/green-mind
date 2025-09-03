@@ -1,8 +1,6 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: programguru/green-mind:devcontainer-latest
     volumes:
       - ../..:/workspaces:cached
     
