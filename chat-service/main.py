@@ -20,13 +20,18 @@ async def lifespan(app: FastAPI):
     logger.info(f"Loading model: {MODEL_ID}")
     try:
         tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+
+        tokenizer.pad_token = tokenizer.eos_token
+
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             torch_dtype=torch.bfloat16,
             device_map="auto",
         )
+
         llm_data["tokenizer"] = tokenizer
         llm_data["model"] = model
+
         logger.info("Model loaded successfully.")
     except Exception as e:
         logger.error(f"Failed to load model: {e}")

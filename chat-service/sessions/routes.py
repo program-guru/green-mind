@@ -38,6 +38,24 @@ async def get_sessions(request: Request):
     
     return [{"id": s[0], "user_id": s[1], "title": s[2]} for s in sessions]
 
+@router.delete("/{session_id}", status_code=204)
+async def delete_session(session_id: int, request: Request):
+    user_id = request.headers.get("X-User-ID")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+    
+    # Verify the user owns this session
+    with get_db_cursor(commit=True) as cur:
+        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="Not authorized to delete this session")
+        
+        # Delete the session (messages should be deleted via CASCADE constraint in the database)
+        cur.execute("DELETE FROM chat_sessions WHERE id = %s", (session_id,))
+    
+    # Return 204 No Content (default for status_code=204)
+    return None
+
 @router.get("/{session_id}/messages", response_model=List[MessageResponse])
 async def get_session_messages(session_id: int, request: Request):
     user_id = request.headers.get("X-User-ID")
