@@ -5,17 +5,14 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
 from contextlib import asynccontextmanager
 
-# Import the sessions router
-from .sessions.routes import router as sessions_router
+# Import the shared llm_data
+from .llm import llm_data
 
 # --- Configuration ---
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 MODEL_ID = "mindpadi/gpt2"
-
-# --- Globals & App Init ---
-model_data = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -28,8 +25,8 @@ async def lifespan(app: FastAPI):
             torch_dtype=torch.bfloat16,
             device_map="auto",
         )
-        model_data["tokenizer"] = tokenizer
-        model_data["model"] = model
+        llm_data["tokenizer"] = tokenizer
+        llm_data["model"] = model
         logger.info("Model loaded successfully.")
     except Exception as e:
         logger.error(f"Failed to load model: {e}")
@@ -38,10 +35,12 @@ async def lifespan(app: FastAPI):
     yield
     
     # Clean up resources on shutdown
-    logger.info("Cleaning up model resources.")
-    model_data.clear()
+    logger.info("Cleaning up LLM resources.")
+    llm_data.clear()
 
 app = FastAPI(title="Chat Service", lifespan=lifespan)
 
+# Import the sessions router - moved here to avoid circular imports
+from .sessions.routes import router as sessions_router
 # Include the sessions router
-app.include_router(sessions_router)  # Remove prefix and tags as they're now in the router
+app.include_router(sessions_router)

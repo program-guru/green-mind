@@ -1,7 +1,10 @@
 from pydantic import BaseModel
 
-class SessionCreate(BaseModel):
+class SessionRequest(BaseModel):
     title: str
+
+class MessageRequest(BaseModel):
+    content: str
 
 class SessionResponse(BaseModel):
     id: int

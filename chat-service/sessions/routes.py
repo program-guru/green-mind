@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Request, HTTPException, Depends
 from typing import List
 
-from .models import SessionCreate, SessionResponse, MessageResponse
+from ..llm import llm_data
+from .models import SessionRequest, SessionResponse, MessageRequest, MessageResponse
 from ..db.postgres import get_db_cursor
 
 router = APIRouter(
@@ -11,7 +12,7 @@ router = APIRouter(
 )
 
 @router.post("/", response_model=SessionResponse)
-async def create_session(session_data: SessionCreate, request: Request):
+async def create_session(session_data: SessionRequest, request: Request):
     user_id = request.headers.get("X-User-ID")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
@@ -56,3 +57,63 @@ async def get_session_messages(session_id: int, request: Request):
         messages = cur.fetchall()
     
     return [{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages]
+
+@router.post("/{session_id}/messages", response_model=MessageResponse)
+async def add_message_to_session(session_id: int, message: MessageRequest, request: Request):
+    user_id = request.headers.get("X-User-ID")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+
+    # 1. Verify session ownership and save the user's new message
+    with get_db_cursor(commit=True) as cur:
+        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="Not authorized to post to this session")
+
+        cur.execute(
+            "INSERT INTO chat_messages (session_id, role, content) VALUES (%s, %s, %s)",
+            (session_id, 'user', message.content)
+        )
+
+    # 2. Retrieve recent chat history to provide context for the model
+    with get_db_cursor() as cur:
+        cur.execute(
+            "SELECT role, content FROM chat_messages WHERE session_id = %s ORDER BY created_at DESC LIMIT 10",
+            (session_id,)
+        )
+        # Fetch and reverse so the oldest message is first
+        history = cur.fetchall()[::-1]
+        chat_history_for_template = [{"role": row[0], "content": row[1]} for row in history]
+
+    # 3. Generate the AI Response
+    tokenizer = llm_data["tokenizer"]
+    model = llm_data["model"]
+
+    # Format the entire conversation using the model's chat template
+    inputs = tokenizer.apply_chat_template(
+        chat_history_for_template,
+        add_generation_prompt=True,
+        tokenize=True,
+        return_tensors="pt",
+    ).to(model.device)
+
+    # Generate new tokens
+    outputs = model.generate(inputs, max_new_tokens=256, eos_token_id=tokenizer.eos_token_id)
+    
+    # Decode only the newly generated part of the response
+    ai_response_text = tokenizer.decode(outputs[0][inputs.shape[-1]:], skip_special_tokens=True)
+
+    # 4. Save the AI's response and return it
+    with get_db_cursor(commit=True) as cur:
+        cur.execute(
+            "INSERT INTO chat_messages (session_id, role, content) VALUES (%s, %s, %s) RETURNING id, session_id, role, content",
+            (session_id, 'assistant', ai_response_text)
+        )
+        new_ai_message = cur.fetchone()
+
+    return {
+        "id": new_ai_message[0],
+        "session_id": new_ai_message[1],
+        "role": new_ai_message[2],
+        "content": new_ai_message[3]
+    }
