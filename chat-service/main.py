@@ -8,6 +8,9 @@ from contextlib import asynccontextmanager
 # Import the shared llm_data
 from .llm import llm_data
 
+# Import the sessions router - moved here to avoid circular imports
+from .sessions.routes import router as sessions_router
+
 # --- Configuration ---
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -55,7 +58,5 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Chat Service", lifespan=lifespan)
 
-# Import the sessions router - moved here to avoid circular imports
-from .sessions.routes import router as sessions_router
 # Include the sessions router
 app.include_router(sessions_router)
