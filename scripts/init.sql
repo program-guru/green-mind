@@ -18,6 +18,7 @@ CREATE TABLE chat_sessions (
 CREATE TABLE chat_messages (
     id bigserial PRIMARY KEY,
     session_id bigint NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+    role text NOT NULL,
     content text,
     created_at timestamptz DEFAULT now()
 );
