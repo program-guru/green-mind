@@ -1,7 +1,7 @@
 # main.py
 import torch
 from fastapi import FastAPI
-from transformers import AutoTokenizer, AutoModelForCausalLM
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 import logging
 from contextlib import asynccontextmanager
 
@@ -12,7 +12,7 @@ from .llm import llm_data
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "mindpadi/gpt2"
+MODEL_ID = "epsilon3/cbt-llama3-8b-finetuned"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -23,9 +23,19 @@ async def lifespan(app: FastAPI):
 
         tokenizer.pad_token = tokenizer.eos_token
 
+        tokenizer.chat_template = """{% for message in messages %}
+{{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
+{% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
+
+
+        quantization_config = BitsAndBytesConfig(
+            load_in_4bit=True
+        )
+
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             torch_dtype=torch.bfloat16,
+            quantization_config=quantization_config,
             device_map="auto",
         )
 
