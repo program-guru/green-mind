@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Install Python, Node.js (LTS) + Java (OpenJDK 21) & build tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 python3-venv \
+    python3 python3-venv python3-pip \
     openjdk-21-jdk maven \
     curl ca-certificates gnupg \
     postgresql-client \

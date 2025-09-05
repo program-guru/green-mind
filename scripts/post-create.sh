@@ -7,4 +7,4 @@ npm install --prefix frontend
 pip install -r /workspaces/green-mind/chat-service/requirements.txt
 
 # Run the init.sql script
-PGPASSWORD=root psql -h postgres -U root -d postgres -f /workspaces/green-mind/scripts/init.sql
+PGPASSWORD=root psql -h postgres -U root -d chat_service_db -f /workspaces/green-mind/scripts/init.sql
