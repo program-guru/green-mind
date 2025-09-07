@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Request, HTTPException, Depends
+from fastapi import APIRouter, Request, HTTPException
 from typing import List
 
 from ..llm import llm_data
 from .models import SessionRequest, SessionResponse, MessageRequest, MessageResponse
 from ..db.postgres import get_db_cursor
+from ..llm.rag import retrieve_cbt_context  
 
 router = APIRouter(
     prefix="/sessions",
@@ -103,13 +104,26 @@ async def add_message_to_session(session_id: int, message: MessageRequest, reque
         history = cur.fetchall()[::-1]
         chat_history_for_template = [{"role": row[0], "content": row[1]} for row in history]
 
-    # 3. Generate the AI Response
+    # 3. Retrieve RAG Context from your CBT guide
+    rag_context = retrieve_cbt_context(message.content)
+
+    # 4. Construct the prompt with the retrieved context
+    system_prompt = f"""You are an empathetic CBT assistant. If the following context is relevant, use it to inform your response in a supportive and therapeutic way.
+---
+CONTEXT FROM CBT GUIDE:
+{rag_context if rag_context else "No specific context found."}
+---
+"""
+    messages_for_template = [{"role": "system", "content": system_prompt}]
+    messages_for_template.extend(chat_history_for_template)
+
+    # 5. Generate the AI Response
     tokenizer = llm_data["tokenizer"]
     model = llm_data["model"]
 
     # Format the entire conversation using the model's chat template
     inputs = tokenizer.apply_chat_template(
-        chat_history_for_template,
+        messages_for_template,
         add_generation_prompt=True,
         tokenize=True,
         return_tensors="pt",
@@ -121,13 +135,16 @@ async def add_message_to_session(session_id: int, message: MessageRequest, reque
     # Decode only the newly generated part of the response
     ai_response_text = tokenizer.decode(outputs[0][inputs.shape[-1]:], skip_special_tokens=True)
 
-    # 4. Save the AI's response and return it
+    # 6. Save the AI's response and return it
     with get_db_cursor(commit=True) as cur:
         cur.execute(
             "INSERT INTO chat_messages (session_id, role, content) VALUES (%s, %s, %s) RETURNING id, session_id, role, content",
             (session_id, 'assistant', ai_response_text)
         )
         new_ai_message = cur.fetchone()
+
+    # Optional: Schedule message emotion analysis in the background
+    # background_tasks.add_task(analyze_message_emotion, new_ai_message[0], message.content)
 
     return {
         "id": new_ai_message[0],
