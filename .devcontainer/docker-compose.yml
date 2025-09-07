@@ -6,15 +6,6 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ..:/workspaces:cached
-    
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
-
     command: sleep infinity
     depends_on:
       - postgres

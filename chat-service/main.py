@@ -1,7 +1,7 @@
 # main.py
 import torch
 from fastapi import FastAPI
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
 from contextlib import asynccontextmanager
 
@@ -30,15 +30,9 @@ async def lifespan(app: FastAPI):
 {{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
 {% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
-
-        quantization_config = BitsAndBytesConfig(
-            load_in_4bit=True
-        )
-
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             torch_dtype=torch.bfloat16,
-            quantization_config=quantization_config,
             device_map="auto",
         )
 
