@@ -25,19 +25,43 @@ RUN /opt/venv/bin/pip install --upgrade pip
 
 # Install required Python packages
 RUN /opt/venv/bin/pip install \
-    "fastapi[standard]>=0.110.0,<0.111.0" \
-    "pydantic>=2.7.1,<3.0.0" \
-    "torch>=2.3.0,<2.4.0" \
-    "transformers>=4.41.0,<4.42.0" \
-    "bitsandbytes>=0.43.1,<0.44.0" \
-    "accelerate>=0.30.1,<0.31.0" \
-    "psycopg2-binary>=2.9.9,<2.10.0" \
-    "sentence-transformers>=5.0.0,<5.1.0" \
-    "PyPDF2>=3.0.1,<4.0.0" \
-    "llama-index-llms-huggingface>=0.5.0,<=0.6.0" \
-    "llama-index-embeddings-huggingface>=0.5.1,<=0.6.0" \
-    "llama-index-vector-stores-postgres>=0.6.0,<0.6.5" \
-    "python-dotenv>=1.0.0,<1.1.0"
+    # Core web framework
+    "fastapi[standard]" \
+    "pydantic" \
+    "torch" \
+    \
+    # Transformers + Accelerate + HuggingFace Hub
+    "transformers" \
+    "accelerate" \
+    "huggingface-hub" \
+    \
+    # Model compression / quantization (GPU-only)
+    "bitsandbytes" \
+    "peft" \
+    \
+    # Sentence embeddings
+    "sentence-transformers" \
+    \
+    # PDF handling
+    "PyPDF2" \
+    \
+    # LlamaIndex components (kept in sync with 0.6.x APIs)
+    "llama-index-llms-huggingface" \
+    "llama-index-embeddings-huggingface" \
+    "llama-index-vector-stores-postgres" \
+    \
+    # Database
+    "psycopg2-binary" \
+    \
+    # Env management
+    "python-dotenv" \
+    \
+    # Misc NLP deps
+    "protobuf" \
+    "sentencepiece" \
+    \
+    # Torch's custom kernel library
+    "triton==3.4.0"
 
 # Change ownership of the venv to the non-root 'vscode' user
 RUN chown -R vscode:vscode /opt/venv

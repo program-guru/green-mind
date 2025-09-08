@@ -11,7 +11,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 # Place your CBT guide PDFs in this folder
-SOURCE_DOCS_DIR = "knowledge_base_docs"
+SOURCE_DOCS_DIR = os.path.join(os.path.dirname(__file__), "knowledge_base_docs")
 EMBEDDING_MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2'
 
 def main():
