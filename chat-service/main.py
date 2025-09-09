@@ -15,7 +15,7 @@ from .sessions.routes import router as sessions_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "epsilon3/cbt-llama3-8b-finetuned"
+MODEL_ID = "mindpadi/gpt2"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
