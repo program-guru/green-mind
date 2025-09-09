@@ -1,6 +1,5 @@
 services:
   app:
-    image: programguru/green-mind:devcontainer-latest
     build:
       context: .
       dockerfile: Dockerfile
