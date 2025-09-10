@@ -27,19 +27,14 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         HttpCookie jwtCookie = exchange.getRequest().getCookies().getFirst(COOKIE_NAME);
 
-        if (jwtCookie == null) {
-            // no JWT → strip any incoming X-User-Email headers
-            ServerHttpRequest cleanedRequest = exchange.getRequest().mutate()
-                    .headers(httpHeaders -> httpHeaders.remove("X-User-Email"))
-                    .build();
-            return chain.filter(exchange.mutate().request(cleanedRequest).build());
-        }
+        String token = jwtCookie != null ? jwtCookie.getValue() : null;
 
-        String token = jwtCookie.getValue();
-        if (!jwtService.validateToken(token)) {
-            // invalid JWT → also strip spoofed headers
+        if (jwtCookie == null || !jwtService.validateToken(token)) {
+            // no JWT → strip any incoming X-User-Email headers
+            // invalid JWT → strip any incoming X-User-Email headers
             ServerHttpRequest cleanedRequest = exchange.getRequest().mutate()
                     .headers(httpHeaders -> httpHeaders.remove("X-User-Email"))
+                    .headers(httpHeaders -> httpHeaders.remove("X-User-ID"))
                     .build();
             return chain.filter(exchange.mutate().request(cleanedRequest).build());
         }
@@ -54,9 +49,9 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
         // strip old headers + inject trusted one
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                 .headers(httpHeaders -> httpHeaders.remove("X-User-Email"))
-                .headers(httpHeaders -> httpHeaders.remove("X-User-Id"))
+                .headers(httpHeaders -> httpHeaders.remove("X-User-ID"))
                 .header("X-User-Email", user.getUsername())
-                .header("X-User-Id", String.valueOf(jwtService.extractId(token)))
+                .header("X-User-ID", String.valueOf(jwtService.extractId(token)))
                 .build();
 
         return chain.filter(exchange.mutate().request(mutatedRequest).build())
