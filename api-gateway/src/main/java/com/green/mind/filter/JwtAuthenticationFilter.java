@@ -54,7 +54,9 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
         // strip old headers + inject trusted one
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                 .headers(httpHeaders -> httpHeaders.remove("X-User-Email"))
+                .headers(httpHeaders -> httpHeaders.remove("X-User-Id"))
                 .header("X-User-Email", user.getUsername())
+                .header("X-User-Id", String.valueOf(jwtService.extractId(token)))
                 .build();
 
         return chain.filter(exchange.mutate().request(mutatedRequest).build())

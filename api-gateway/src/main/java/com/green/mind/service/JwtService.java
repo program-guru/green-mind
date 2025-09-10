@@ -26,6 +26,10 @@ public class JwtService {
         return extractClaim(token, Claims::getSubject);
     }
 
+    public int extractId(String token) {
+        return extractClaim(token, claims -> (Integer) claims.get("id"));
+    }
+
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
