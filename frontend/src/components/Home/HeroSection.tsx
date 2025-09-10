@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const HeroSection = () => {
   return (
-    <section className="relative py-26 bg-gradient-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-950 transition-colors duration-300">
+    <section className="relative min-h-[70vh] py-26 bg-gradient-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-950 transition-colors duration-300 flex flex-col justify-center items-center">
       <div className="container mx-auto max-w-4xl md:px-0 px-5">
         <div className="flex flex-col md:flex-row justify-center items-center gap-12">
           {/* Left Content */}
