@@ -11,6 +11,8 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Component
 public class JwtService {
@@ -18,13 +20,20 @@ public class JwtService {
     @Value("${JWT_PRIVATE_SECRET}")
     private String SECRET;
 
-    public String generateToken(String email) throws NoSuchAlgorithmException, InvalidKeySpecException {
+    public String generateToken(String email, int id) throws NoSuchAlgorithmException, InvalidKeySpecException {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", id);
+        return createToken(claims, email);
+    }
+
+    private String createToken(Map<String, Object> claims, String email)
+            throws NoSuchAlgorithmException, InvalidKeySpecException {
         return Jwts.builder()
-                .setSubject(email) // only subject, no role
+                .setClaims(claims)
+                .setSubject(email)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // 24h expiry
-                .signWith(getSignKey()) // still RSA
-                .compact();
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
+                .signWith(getSignKey()).compact();
     }
 
     private PrivateKey getSignKey() throws NoSuchAlgorithmException, InvalidKeySpecException {

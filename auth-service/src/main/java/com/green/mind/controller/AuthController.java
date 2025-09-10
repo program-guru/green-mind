@@ -33,7 +33,8 @@ public class AuthController {
 
     // inside AuthController
     @PostMapping("/login")
-    public ResponseEntity<DTO<AuthResponse>> authenticateAndGetToken(@RequestBody AuthRequest authRequest) throws Exception {
+    public ResponseEntity<DTO<AuthResponse>> authenticateAndGetToken(@RequestBody AuthRequest authRequest)
+            throws Exception {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword()));
 
@@ -42,15 +43,15 @@ public class AuthController {
             String name = ((UserDetailsImpl) authentication.getPrincipal()).getName();
             int id = ((UserDetailsImpl) authentication.getPrincipal()).getId();
 
-            final String token = jwtService.generateToken(email);
+            final String token = jwtService.generateToken(email, id);
 
             // ✅ Create secure cookie
             ResponseCookie cookie = ResponseCookie.from("jwt", token)
-                    .httpOnly(true)       // not accessible to JS
-                    .secure(true)         // only sent over HTTPS
-                    .path("/")            // send for all requests
-                    .sameSite("Strict")   // or "Lax" depending on your frontend
-                    .maxAge(60*60*24) // 1 day
+                    .httpOnly(true) // not accessible to JS
+                    .secure(true) // only sent over HTTPS
+                    .path("/") // send for all requests
+                    .sameSite("Strict") // or "Lax" depending on your frontend
+                    .maxAge(60 * 60 * 24) // 1 day
                     .build();
 
             return ResponseEntity.ok()
@@ -76,7 +77,8 @@ public class AuthController {
         try {
             DTO<UserResponse> userResponse = communicator.createUser(userRequest);
             if (userResponse != null && userResponse.isSuccess()) {
-                final String token  = jwtService.generateToken(userResponse.getData().getEmail());
+                final String token = jwtService.generateToken(userResponse.getData().getEmail(),
+                        userResponse.getData().getId());
 
                 ResponseCookie cookie = ResponseCookie.from("jwt", token)
                         .httpOnly(true)
@@ -102,8 +104,7 @@ public class AuthController {
                         DTO.<AuthResponse>builder()
                                 .success(false)
                                 .message("Failed to register user")
-                                .build()
-                );
+                                .build());
             }
         } catch (FeignException.Conflict ex) {
             throw new UserAlreadyExistsException("User with this email already exists");
