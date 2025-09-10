@@ -33,13 +33,15 @@ public class SecurityConfig {
                         .accessDeniedHandler(jwtAccessDeniedHandler))
                 .authorizeExchange(authorizeExchangeSpec -> authorizeExchangeSpec
 
-
                         // Explicitly permit OPTIONS requests for CORS preflight
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // Auth Service - Public endpoints
                         .pathMatchers(HttpMethod.POST, "/auth-service/api/login").permitAll()
                         .pathMatchers(HttpMethod.POST, "/auth-service/api/register").permitAll()
+
+                        // Chat Service - Protected endpoints (require authentication)
+                        .pathMatchers("/chat-service/**").authenticated()
 
                         // Default policy - require authentication for any other endpoints
                         .anyExchange().authenticated())
