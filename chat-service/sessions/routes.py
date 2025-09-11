@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Request, HTTPException, BackgroundTasks
 from typing import List
 
+from ..analysis.worker import analyze_message_emotion
 from ..llm import llm_data
 from .models import SessionRequest, SessionResponse, MessageRequest, MessageResponse
 from ..db.postgres import get_db_cursor
@@ -78,7 +79,7 @@ async def get_session_messages(session_id: int, request: Request):
     return [{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages]
 
 @router.post("/{session_id}/messages", response_model=MessageResponse)
-async def add_message_to_session(session_id: int, message: MessageRequest, request: Request):
+async def add_message_to_session(session_id: int, message: MessageRequest, request: Request, background_tasks: BackgroundTasks):
     user_id = request.headers.get("X-User-ID")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
@@ -90,9 +91,13 @@ async def add_message_to_session(session_id: int, message: MessageRequest, reque
             raise HTTPException(status_code=403, detail="Not authorized to post to this session")
 
         cur.execute(
-            "INSERT INTO chat_messages (session_id, role, content) VALUES (%s, %s, %s)",
+            "INSERT INTO chat_messages (session_id, role, content) VALUES (%s, %s, %s) RETURNING id",
             (session_id, 'user', message.content)
         )
+        user_message_id = cur.fetchone()[0]
+
+        # Trigger emotion analysis in the background
+        background_tasks.add_task(analyze_message_emotion, user_message_id, message.content)
 
     # 2. Retrieve recent chat history to provide context for the model
     with get_db_cursor() as cur:
