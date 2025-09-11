@@ -15,7 +15,7 @@ router = APIRouter(
 
 @router.get("/{session_id}", response_model=List[MessageResponse])
 async def get_session_messages(session_id: int, request: Request):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
         
@@ -35,7 +35,7 @@ async def get_session_messages(session_id: int, request: Request):
 
 @router.post("/{session_id}", response_model=MessageResponse)
 async def add_message_to_session(session_id: int, message: MessageRequest, request: Request, background_tasks: BackgroundTasks):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
 

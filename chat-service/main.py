@@ -63,7 +63,7 @@ async def lifespan(app: FastAPI):
     logger.info("Cleaning up LLM resources.")
     llm_data.clear()
 
-app = FastAPI(title="Chat Service", lifespan=lifespan)
+app = FastAPI(title="Chat Service", lifespan=lifespan, redirect_slashes=False)
 
 # Include the routers
 app.include_router(sessions_router)
