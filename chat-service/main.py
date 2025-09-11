@@ -16,7 +16,7 @@ from .sessions.routes import router as sessions_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "Tanneru/Mistral-7B-Instruct-v0.3-Mental-Health-chatbot"
+MODEL_ID = "RohanSardar/mental-health-gemma3-1b"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,13 +38,13 @@ async def lifespan(app: FastAPI):
 
 
         quantization_config = BitsAndBytesConfig(
-            load_in_4bit=True,
+            load_in_8bit=True,
         )
 
         # Load base model
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
-            torch_dtype=torch.float16,
+            dtype=torch.float16,
             quantization_config=quantization_config,
             device_map="auto",
         )

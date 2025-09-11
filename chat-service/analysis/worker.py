@@ -1,8 +1,12 @@
+import torch
 from transformers import pipeline
 import logging
 from ..db.postgres import get_db_cursor
 
 logger = logging.getLogger(__name__)
+
+# Optimize PyTorch performance and suppress warnings
+torch.set_float32_matmul_precision('high') 
 
 # This pipeline will be created once and reused, making it efficient.
 # It uses the model fine-tuned on the GoEmotions dataset.
