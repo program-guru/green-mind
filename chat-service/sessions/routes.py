@@ -11,9 +11,9 @@ router = APIRouter(
     responses={404: {"description": "Not found"}}
 )
 
-@router.post("/", response_model=SessionResponse)
+@router.post("", response_model=SessionResponse)
 async def create_session(session_data: SessionRequest, request: Request):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
 
@@ -26,9 +26,9 @@ async def create_session(session_data: SessionRequest, request: Request):
     
     return {"id": new_session[0], "user_id": new_session[1], "title": new_session[2]}
 
-@router.get("/", response_model=List[SessionResponse])
+@router.get("", response_model=List[SessionResponse])
 async def get_sessions(request: Request):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
     
@@ -40,7 +40,7 @@ async def get_sessions(request: Request):
 
 @router.delete("/{session_id}", status_code=204)
 async def delete_session(session_id: int, request: Request):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
     
@@ -58,7 +58,7 @@ async def delete_session(session_id: int, request: Request):
 
 @router.get("/{session_id}/messages", response_model=List[MessageResponse])
 async def get_session_messages(session_id: int, request: Request):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
         
@@ -78,7 +78,7 @@ async def get_session_messages(session_id: int, request: Request):
 
 @router.post("/{session_id}/messages", response_model=MessageResponse)
 async def add_message_to_session(session_id: int, message: MessageRequest, request: Request):
-    user_id = request.headers.get("X-User-ID")
+    user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
 
