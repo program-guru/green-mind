@@ -3,62 +3,17 @@ from typing import List
 
 from ..analysis.worker import analyze_message_emotion
 from ..llm import llm_data
-from .models import SessionRequest, SessionResponse, MessageRequest, MessageResponse
+from ..models import MessageRequest, MessageResponse
 from ..db.postgres import get_db_cursor
-from ..llm.rag import retrieve_cbt_context  
+from ..llm.rag import retrieve_cbt_context
 
 router = APIRouter(
-    prefix="/sessions",
-    tags=["chat sessions"],
+    prefix="/messages",
+    tags=["chat messages"],
     responses={404: {"description": "Not found"}}
 )
 
-@router.post("/", response_model=SessionResponse)
-async def create_session(session_data: SessionRequest, request: Request):
-    user_id = request.headers.get("X-User-ID")
-    if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
-
-    with get_db_cursor(commit=True) as cur:
-        cur.execute(
-            "INSERT INTO chat_sessions (user_id, title) VALUES (%s, %s) RETURNING id, user_id, title",
-            (user_id, session_data.title)
-        )
-        new_session = cur.fetchone()
-    
-    return {"id": new_session[0], "user_id": new_session[1], "title": new_session[2]}
-
-@router.get("/", response_model=List[SessionResponse])
-async def get_sessions(request: Request):
-    user_id = request.headers.get("X-User-ID")
-    if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
-    
-    with get_db_cursor() as cur:
-        cur.execute("SELECT id, user_id, title FROM chat_sessions WHERE user_id = %s", (user_id,))
-        sessions = cur.fetchall()
-    
-    return [{"id": s[0], "user_id": s[1], "title": s[2]} for s in sessions]
-
-@router.delete("/{session_id}", status_code=204)
-async def delete_session(session_id: int, request: Request):
-    user_id = request.headers.get("X-User-ID")
-    if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
-    
-    # Verify the user owns this session
-    with get_db_cursor(commit=True) as cur:
-        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
-        if not cur.fetchone():
-            raise HTTPException(status_code=403, detail="Not authorized to delete this session")
-        
-        # Delete the session (messages should be deleted via CASCADE constraint in the database)
-        cur.execute("DELETE FROM chat_sessions WHERE id = %s", (session_id,))
-    
-    # Return 204 No Content (default for status_code=204)
-    return None
-
-@router.get("/{session_id}/messages", response_model=List[MessageResponse])
+@router.get("/{session_id}", response_model=List[MessageResponse])
 async def get_session_messages(session_id: int, request: Request):
     user_id = request.headers.get("X-User-ID")
     if not user_id:
@@ -78,7 +33,7 @@ async def get_session_messages(session_id: int, request: Request):
     
     return [{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages]
 
-@router.post("/{session_id}/messages", response_model=MessageResponse)
+@router.post("/{session_id}", response_model=MessageResponse)
 async def add_message_to_session(session_id: int, message: MessageRequest, request: Request, background_tasks: BackgroundTasks):
     user_id = request.headers.get("X-User-ID")
     if not user_id:

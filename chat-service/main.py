@@ -9,8 +9,8 @@ from huggingface_hub import login
 # Import the shared llm_data
 from .llm import llm_data
 
-# Import the sessions router - moved here to avoid circular imports
-from .sessions.routes import router as sessions_router
+# Import the routers
+from .routes import sessions_router, messages_router
 
 # --- Configuration ---
 logging.basicConfig(level=logging.INFO)
@@ -65,5 +65,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Chat Service", lifespan=lifespan)
 
-# Include the sessions router
+# Include the routers
 app.include_router(sessions_router)
+app.include_router(messages_router)
