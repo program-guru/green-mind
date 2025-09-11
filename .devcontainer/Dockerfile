@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Install Python, Node.js (LTS) + Java (OpenJDK 21) & build tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 python3-venv python3-pip \
+    python3 python3-venv python3-pip python3-dev \
     openjdk-21-jdk maven \
     curl ca-certificates gnupg \
     postgresql-client \
@@ -25,18 +25,43 @@ RUN /opt/venv/bin/pip install --upgrade pip
 
 # Install required Python packages
 RUN /opt/venv/bin/pip install \
-    "fastapi[standard]>=0.113.0,<0.114.0" \
-    "pydantic>=2.7.0,<3.0.0" \
-    "torch>=2.2.1,<2.3.0" \
-    "transformers>=4.38.2,<4.39.0" \
-    "bitsandbytes>=0.41.3,<0.42.0" \
-    "accelerate>=0.27.2,<0.28.0" \
-    "psycopg2-binary>=2.9.9,<2.10.0" \
-    "sentence-transformers>=2.3.1,<2.4.0" \
-    "pypdf>=4.0.1,<4.1.0" \
-    "llama-index-llms-huggingface>=0.1.4,<0.2.0" \
-    "llama-index-embeddings-huggingface>=0.1.5,<0.2.0" \
-    "llama-index-vector-stores-postgres>=0.1.3,<0.2.0"
+    # Core web framework
+    "fastapi[standard]" \
+    "pydantic" \
+    "torch" \
+    \
+    # Transformers + Accelerate + HuggingFace Hub
+    "transformers" \
+    "accelerate" \
+    "huggingface-hub" \
+    \
+    # Model compression / quantization (GPU-only)
+    "bitsandbytes" \
+    "peft" \
+    \
+    # Sentence embeddings
+    "sentence-transformers" \
+    \
+    # PDF handling
+    "PyPDF2" \
+    \
+    # LlamaIndex components (kept in sync with 0.6.x APIs)
+    "llama-index-llms-huggingface" \
+    "llama-index-embeddings-huggingface" \
+    "llama-index-vector-stores-postgres" \
+    \
+    # Database
+    "psycopg2-binary" \
+    \
+    # Env management
+    "python-dotenv" \
+    \
+    # Misc NLP deps
+    "protobuf" \
+    "sentencepiece" \
+    \
+    # Torch's custom kernel library
+    "triton==3.4.0"
 
 # Change ownership of the venv to the non-root 'vscode' user
 RUN chown -R vscode:vscode /opt/venv

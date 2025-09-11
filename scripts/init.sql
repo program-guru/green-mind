@@ -28,3 +28,13 @@ CREATE TABLE knowledge_base_chunks (
     content text,
     embedding vector(384)
 );
+
+-- Table to store analysis results for messages
+CREATE TABLE message_analysis (
+    id bigserial PRIMARY KEY,
+    message_id bigint NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
+    emotion_label text,
+    emotion_score real, -- 'real' is a good type for floating point scores
+    analyzed_at timestamptz DEFAULT now(),
+    UNIQUE(message_id, emotion_label) -- Prevent duplicate emotion entries for same message
+);

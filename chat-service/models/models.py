@@ -1,7 +1,9 @@
 from pydantic import BaseModel
+from typing import Optional
 
 class SessionRequest(BaseModel):
-    title: str
+    user_id: str
+    session_name: Optional[str] = 'New Chat'
 
 class MessageRequest(BaseModel):
     content: str
