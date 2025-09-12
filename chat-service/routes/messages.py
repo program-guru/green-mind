@@ -92,14 +92,15 @@ CONTEXT FROM CBT GUIDE:
     # Generate new tokens
     outputs = model.generate(
         inputs,
-        max_new_tokens=256,
+        max_new_tokens=128,  # shorter output (was 256)
         do_sample=True,
         temperature=0.6,
         top_p=0.9,
-        no_repeat_ngram_size=6,     # hard block repeated 6-gram
-        repetition_penalty=1.15,    # soft discouragement of reuse
+        no_repeat_ngram_size=4,  # reduce CPU load
+        repetition_penalty=1.1,
         pad_token_id=tokenizer.eos_token_id
     )
+
 
     # Decode only the newly generated part of the response
     ai_response_text = tokenizer.decode(outputs[0][inputs.shape[-1]:], skip_special_tokens=True)

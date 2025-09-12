@@ -1,8 +1,8 @@
 # main.py
+import logging
 import torch
 from fastapi import FastAPI
 from transformers import AutoTokenizer, AutoModelForCausalLM
-import logging
 from contextlib import asynccontextmanager
 from huggingface_hub import login
 
@@ -16,7 +16,7 @@ from .routes import sessions_router, messages_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "mindpadi/gpt2"
+MODEL_ID = "MeWan2808/gemma-finetune_mental_health"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,8 +38,8 @@ async def lifespan(app: FastAPI):
 
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
-            torch_dtype=torch.bfloat16,
-            device_map="auto",
+            device_map=None,
+            dtype=torch.float32
         )
 
         llm_data["tokenizer"] = tokenizer
