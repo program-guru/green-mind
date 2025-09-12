@@ -37,10 +37,6 @@ spring:
                 - Path=/chat-service/**
               filters:
                 - StripPrefix=1
-                - name: CircuitBreaker
-                  args:
-                    name: myCircuitBreaker
-                    fallbackUri: forward:/health/check
 
 server:
   port: 8080
