@@ -15,6 +15,9 @@ export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
+  mobileNumber: string;       // added
+  dob: string;                // added, format YYYY-MM-DD
+  emergencyContact: string;   // added
 }
 
 export interface AuthContextType {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FaGoogle } from "react-icons/fa";
+// import { FaGoogle } from "react-icons/fa"; // Commented out for now
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,6 +23,8 @@ export default function LoginPage() {
     confirmPassword: "",
     name: "",
     phone: "",
+    dob: "",                // Added DOB
+    emergencyContact: "",   // Added emergencyContact
     acceptTerms: false,
   });
 
@@ -53,6 +55,9 @@ export default function LoginPage() {
             name: formData.name,
             email: formData.email,
             password: formData.password,
+            mobileNumber: formData.phone,
+            dob: formData.dob,                   // Include DOB
+            emergencyContact: formData.emergencyContact, // Include emergencyContact
           });
 
       await toast.promise(authPromise, {
@@ -77,6 +82,8 @@ export default function LoginPage() {
       confirmPassword: "",
       name: "",
       phone: "",
+      dob: "",                  // Reset DOB
+      emergencyContact: "",     // Reset emergencyContact
       acceptTerms: false,
     });
   };
@@ -92,15 +99,9 @@ export default function LoginPage() {
   return (
     <>
       <div className="pt-25 pb-50 min-h-screen flex items-center justify-center bg-gradient-to-br from-green-100 to-emerald-200 dark:from-[#1B2735]/90 dark:to-[#0F2027]/90 p-4">
-        {/* Toast provider is already included in layout, so we don't need it here */}
-
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl overflow-hidden w-full max-w-5xl flex flex-col md:flex-row">
-          {/* Left column - Image/Brand */}
           <div className="md:w-1/2 bg-gradient-to-b from-[#0E5F5F] to-[#0B3D3D] dark:from-[#0E5F5F] dark:to-[#0B3D3D] p-8 flex flex-col justify-between">
-            {/* Top space */}
             <div className="h-1/4"></div>
-
-            {/* Centered Logo */}
             <div className="flex flex-col items-center justify-center text-center">
               <img
                 src="/images/logo.png"
@@ -112,8 +113,6 @@ export default function LoginPage() {
                 Sustainable living for a better tomorrow
               </p>
             </div>
-
-            {/* Quote at the bottom */}
             <div className="mt-auto">
               <div className="border-l-4 border-[#4ECDC4] pl-4">
                 <p className="text-white text-lg italic font-light">
@@ -127,7 +126,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Right column - Form */}
           <div className="md:w-1/2 p-8">
             <div className="max-w-md mx-auto">
               <h2 className="text-2xl font-bold text-center text-[#0E5F5F] dark:text-[#B2DFDB] mb-6">
@@ -181,6 +179,45 @@ export default function LoginPage() {
                               onChange={handleInputChange}
                               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-[#1ABC9C] focus:border-[#1ABC9C] dark:bg-gray-700 dark:text-white"
                               placeholder="Enter your phone number"
+                            />
+                          </div>
+
+                          {/* Added DOB field */}
+                          <div>
+                            <label
+                              htmlFor="dob"
+                              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                            >
+                              Date of Birth
+                            </label>
+                            <input
+                              id="dob"
+                              name="dob"
+                              type="date"
+                              required
+                              value={formData.dob}
+                              onChange={handleInputChange}
+                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-[#1ABC9C] focus:border-[#1ABC9C] dark:bg-gray-700 dark:text-white"
+                            />
+                          </div>
+
+                          {/* Added Emergency Contact field */}
+                          <div>
+                            <label
+                              htmlFor="emergencyContact"
+                              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                            >
+                              Emergency Contact
+                            </label>
+                            <input
+                              id="emergencyContact"
+                              name="emergencyContact"
+                              type="tel"
+                              required
+                              value={formData.emergencyContact}
+                              onChange={handleInputChange}
+                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-[#1ABC9C] focus:border-[#1ABC9C] dark:bg-gray-700 dark:text-white"
+                              placeholder="Enter emergency contact number"
                             />
                           </div>
                         </div>
@@ -300,7 +337,8 @@ export default function LoginPage() {
                       </>
                     )}
 
-                    {isLogin && (
+                    {/* Commented out forgot password for now */}
+                    {/* {isLogin && (
                       <div className="flex items-center justify-end">
                         <div className="text-sm">
                           <a
@@ -311,7 +349,7 @@ export default function LoginPage() {
                           </a>
                         </div>
                       </div>
-                    )}
+                    )} */}
 
                     <motion.button
                       type="submit"
@@ -325,31 +363,19 @@ export default function LoginPage() {
                 </motion.div>
               </AnimatePresence>
 
-              <div className="mt-6">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">
-                      Or continue with
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-6">
-                  <motion.button
-                    type="button"
-                    className="w-full flex items-center justify-center gap-3 py-2 px-4 rounded-full font-bold text-[#0B3D3D] dark:text-[#E4F9F5] bg-white/80 dark:bg-white/10 shadow-md hover:-translate-y-0.5 transition"
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                    onClick={() => toast.loading("Connecting to Google...")}
-                  >
-                    <FaGoogle className="text-red-500" />
-                    <span>Sign {isLogin ? "in" : "up"} with Google</span>
-                  </motion.button>
-                </div>
-              </div>
+              {/* Commented out Google login for now */}
+              {/* <div className="mt-6">
+                <motion.button
+                  type="button"
+                  className="w-full flex items-center justify-center gap-3 py-2 px-4 rounded-full font-bold text-[#0B3D3D] dark:text-[#E4F9F5] bg-white/80 dark:bg-white/10 shadow-md hover:-translate-y-0.5 transition"
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.99 }}
+                  onClick={() => toast.loading("Connecting to Google...")}
+                >
+                  <FaGoogle className="text-red-500" />
+                  <span>Sign {isLogin ? "in" : "up"} with Google</span>
+                </motion.button>
+              </div> */}
 
               <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
                 {isLogin
