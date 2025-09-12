@@ -207,7 +207,7 @@ export default function LoginPage() {
                               htmlFor="emergencyContact"
                               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                             >
-                              Emergency Contact
+                              Emergency Contact Email
                             </label>
                             <input
                               id="emergencyContact"
@@ -217,7 +217,7 @@ export default function LoginPage() {
                               value={formData.emergencyContact}
                               onChange={handleInputChange}
                               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-[#1ABC9C] focus:border-[#1ABC9C] dark:bg-gray-700 dark:text-white"
-                              placeholder="Enter emergency contact number"
+                              placeholder="Enter emergency contact email id"
                             />
                           </div>
                         </div>

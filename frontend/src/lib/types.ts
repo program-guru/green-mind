@@ -4,6 +4,9 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  mobileNumber: string; // added
+  dob: string; // added, format YYYY-MM-DD
+  emergencyContact: string;
 }
 
 export interface LoginPayload {
@@ -15,9 +18,9 @@ export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
-  mobileNumber: string;       // added
-  dob: string;                // added, format YYYY-MM-DD
-  emergencyContact: string;   // added
+  mobileNumber: string; // added
+  dob: string; // added, format YYYY-MM-DD
+  emergencyContact: string; // added
 }
 
 export interface AuthContextType {
