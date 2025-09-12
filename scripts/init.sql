@@ -1,4 +1,5 @@
 CREATE DATABASE "user";
+CREATE DATABASE "chat_service_db";
 
 \connect chat_service_db
 
