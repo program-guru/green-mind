@@ -32,7 +32,7 @@ services:
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
-      POSTGRES_DB: chat_service_db
+      POSTGRES_DB: postgres
     networks:
       - green-mind-network
 
