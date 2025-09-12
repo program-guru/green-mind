@@ -2,6 +2,7 @@ package com.green.mind.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.sql.Date;
 import org.springframework.stereotype.Component;
 
 @Getter
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 @NoArgsConstructor
 @Entity
 @Component
-@Table(name="app_user")
+@Table(name = "app_user")
 @Builder
 public class User {
 
@@ -29,4 +30,12 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
+    private Date dob;
+
+    @Column(nullable = false, unique = true)
+    private String mobileNumber;
+    
+    @Column(nullable = false)
+    private String emergencyContact;
 }

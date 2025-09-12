@@ -16,6 +16,9 @@ public class UserMapper {
                 .email(user.getEmail())
                 .name(user.getName())
                 .password(user.getPassword())
+                .dob(String.valueOf(user.getDob()))
+                .mobileNumber(user.getMobileNumber())
+                .emergencyContact(user.getEmergencyContact())
                 .build();
     }
     public User mapToModel(UserRequest user){
@@ -24,6 +27,9 @@ public class UserMapper {
                 .email(user.getEmail())
                 .name(user.getName())
                 .password(user.getPassword())
+                .dob(java.sql.Date.valueOf(user.getDob()))
+                .mobileNumber(user.getMobileNumber())
+                .emergencyContact(user.getEmergencyContact())
                 .build();
     }
 }
