@@ -26,21 +26,23 @@ async def lifespan(app: FastAPI):
         login(token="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") 
 
         tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-        
-        # Set pad token if not already set
-        if tokenizer.pad_token is None:
-            tokenizer.pad_token = tokenizer.eos_token
 
         # Define custom chat template
         tokenizer.chat_template = """{% for message in messages %}
 {{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
 {% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
+        # Load model
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             device_map=None,
             dtype=torch.float32
         )
+
+        # Set pad token if not already set (AFTER model is loaded)
+        if tokenizer.pad_token is None:
+            tokenizer.add_special_tokens({'pad_token': '[PAD]'})
+            model.resize_token_embeddings(len(tokenizer))
 
         llm_data["tokenizer"] = tokenizer
         llm_data["model"] = model
