@@ -89,18 +89,35 @@ CONTEXT FROM CBT GUIDE:
         return_tensors="pt",
     ).to(model.device)
 
-    # Generate new tokens
-    outputs = model.generate(
-        inputs,
-        max_new_tokens=128,  # shorter output (was 256)
-        do_sample=True,
-        temperature=0.6,
-        top_p=0.9,
-        no_repeat_ngram_size=4,  # reduce CPU load
-        repetition_penalty=1.1,
-        pad_token_id=tokenizer.eos_token_id
-    )
-
+    # Generate new tokens with fixed parameters
+    try:
+        outputs = model.generate(
+            inputs,
+            max_new_tokens=128,
+            do_sample=True,
+            temperature=0.7,  # Increased from 0.6 to prevent edge cases
+            top_p=0.9,
+            top_k=50,  # Added top_k for additional stability
+            no_repeat_ngram_size=4,
+            repetition_penalty=1.1,
+            pad_token_id=tokenizer.eos_token_id,
+            eos_token_id=tokenizer.eos_token_id,
+            renormalize_logits=True,  # Fix for probability tensor issues
+            use_cache=True
+        )
+    except RuntimeError as e:
+        if "probability tensor" in str(e):
+            # Fallback to greedy decoding if sampling fails
+            outputs = model.generate(
+                inputs,
+                max_new_tokens=128,
+                do_sample=False,  # Use greedy decoding as fallback
+                pad_token_id=tokenizer.eos_token_id,
+                eos_token_id=tokenizer.eos_token_id,
+                use_cache=True
+            )
+        else:
+            raise e
 
     # Decode only the newly generated part of the response
     ai_response_text = tokenizer.decode(outputs[0][inputs.shape[-1]:], skip_special_tokens=True)
