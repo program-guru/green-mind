@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MoreHorizontal, Plus } from "lucide-react";
-import { getSessions } from "@/services/chat";
+import { getSessions, deleteSession } from "@/services/chat";
 import { ChatSession } from "@/lib/types";
 import {
 	DropdownMenu,
@@ -21,33 +21,39 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
-
+import { toast } from "@/components/Layout/Toast";
+import { usePathname } from "next/navigation";
 export function NavMain() {
 	const { isMobile } = useSidebar();
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [newTitle, setNewTitle] = useState("");
 	const [isLoading, setIsLoading] = useState(true); // Add loading state
+	const pathname = usePathname();
+	const fetchSessions = async () => {
+		try {
+			setIsLoading(true);
+			const data = await getSessions();
+			console.log("Fetched sessions:", data);
+			setSessions(data);
+		} catch (error) {
+			console.error("Failed to fetch chat sessions:", error);
+			setSessions([]);
+		} finally {
+			setIsLoading(false);
+		}
+	};
 
 	useEffect(() => {
-		// Fetch sessions from API
-		const fetchSessions = async () => {
-			try {
-				setIsLoading(true);
-				const data = await getSessions();
-				console.log("Fetched sessions:", data);
-				setSessions(data);
-			} catch (error) {
-				console.error("Failed to fetch chat sessions:", error);
-				// Fallback to empty array if API fails
-				setSessions([]);
-			} finally {
-				setIsLoading(false);
-			}
-		};
-
 		fetchSessions();
 	}, []);
+
+	// Refetch sessions when pathname changes (when navigating to new chat)
+	useEffect(() => {
+		if (pathname.startsWith("/chat/") && pathname !== "/chat") {
+			fetchSessions();
+		}
+	}, [pathname]);
 
 	const handleRename = async (id: number, title: string) => {
 		if (!title.trim()) {
@@ -61,7 +67,13 @@ export function NavMain() {
 	};
 
 	const handleDelete = async (id: number) => {
-		setSessions((prev) => prev.filter((s) => s.id !== id));
+		try {
+			await deleteSession(id);
+			setSessions((prev) => prev.filter((s) => s.id !== id));
+			toast.success("Chat session deleted successfully");
+		} catch (error) {
+			toast.error("Failed to delete chat session. Please try again.");
+		}
 	};
 
 	const handleNewChat = async () => {

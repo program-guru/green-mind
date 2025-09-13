@@ -71,7 +71,7 @@ export const deleteSession = async (id: number): Promise<void> => {
 				credentials: "include",
 			}
 		);
-		return await handleResponse<void>(res);
+		return "Deleted successfully" as unknown as void;
 	} catch (err: any) {
 		return Promise.reject(err?.toString() || "Could not delete session");
 	}
