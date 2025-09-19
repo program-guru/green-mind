@@ -1,4 +1,5 @@
 {
     "python-envs.pythonProjects": [],
-    "python.defaultInterpreterPath": "/opt/venv/bin/python"
+    "python.defaultInterpreterPath": "/opt/venv/bin/python",
+    "java.compile.nullAnalysis.mode": "automatic"
 }
