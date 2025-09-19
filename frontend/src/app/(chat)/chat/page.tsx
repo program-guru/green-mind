@@ -1,5 +1,5 @@
-import ChatWindow from "@/components/Chat/ChatWindow";
+import NewChatWindow from '@/components/Chat/NewChatWindow';
 
 export default function NewChatPage() {
-  return <ChatWindow initialMessages={[]} />;
+  return <NewChatWindow/>;
 }

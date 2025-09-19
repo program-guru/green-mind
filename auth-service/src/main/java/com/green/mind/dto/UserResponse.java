@@ -10,10 +10,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserResponse {
-        String email;
-        int id;
-        String name;
-        String password;
+    private String email;
+    private int id;
+    private String name;
+    private String password;
+    private String dob;
+    private String mobileNumber;
+    private String emergencyContact;
 }
 
 

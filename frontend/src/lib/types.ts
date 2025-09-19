@@ -1,33 +1,44 @@
 // src/lib/types.ts
 
 export interface User {
-  id: string;
-  name: string;
-  email: string;
+	id: string;
+	name: string;
+	email: string;
+	mobileNumber: string; // added
+	dob: string; // added, format YYYY-MM-DD
+	emergencyContact: string;
 }
 
 export interface LoginPayload {
-  email: string;
-  password: string;
+	email: string;
+	password: string;
 }
 
 export interface RegisterPayload {
-  name: string;
-  email: string;
-  password: string;
+	name: string;
+	email: string;
+	password: string;
+	mobileNumber: string; // added
+	dob: string; // added, format YYYY-MM-DD
+	emergencyContact: string; // added
 }
 
 export interface AuthContextType {
-  user: User | null;
-  loading: boolean;
-  login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
-  logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
+	user: User | null;
+	loading: boolean;
+	login: (payload: LoginPayload) => Promise<void>;
+	register: (payload: RegisterPayload) => Promise<void>;
+	logout: () => Promise<void>;
+	refreshUser: () => Promise<void>;
 }
 
+export type ChatSession = {
+	id: number;
+	title: string;
+};
+
 export type Message = {
-  id: number;
-  role: "assistant" | "user";
-  content: string;
+	id: number;
+	role: "assistant" | "user";
+	content: string;
 };

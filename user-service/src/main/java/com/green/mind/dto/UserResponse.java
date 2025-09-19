@@ -14,4 +14,7 @@ public class UserResponse {
     private int id;
     private String name;
     private String password;
+    private String dob;
+    private String mobileNumber;
+    private String emergencyContact;
 }

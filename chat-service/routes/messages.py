@@ -90,19 +90,45 @@ CONTEXT FROM CBT GUIDE:
     ).to(model.device)
 
     # Generate new tokens
-    outputs = model.generate(
-        inputs,
-        max_new_tokens=256,
-        do_sample=True,
-        temperature=0.6,
-        top_p=0.9,
-        no_repeat_ngram_size=6,     # hard block repeated 6-gram
-        repetition_penalty=1.15,    # soft discouragement of reuse
-        pad_token_id=tokenizer.eos_token_id
-    )
+    try:
+        outputs = model.generate(
+            inputs,
+            max_new_tokens=128,
+            min_new_tokens=10,  # ensures at least some continuation
+            do_sample=True,
+            temperature=0.7,
+            # top_p/top_k removed if model doesn’t support them
+            no_repeat_ngram_size=4,
+            repetition_penalty=1.1,
+            pad_token_id=tokenizer.pad_token_id,
+            eos_token_id=tokenizer.eos_token_id,
+            renormalize_logits=True,
+            use_cache=True
+        )
 
-    # Decode only the newly generated part of the response
-    ai_response_text = tokenizer.decode(outputs[0][inputs.shape[-1]:], skip_special_tokens=True)
+        # Decode with fallback
+        generated_tokens = outputs[0][inputs.shape[-1]:]
+        ai_response_text = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
+        if not ai_response_text:
+            ai_response_text = tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
+
+    except RuntimeError as e:
+        if "probability tensor" in str(e):
+            # Fallback to greedy decoding if sampling fails
+            outputs = model.generate(
+                inputs,
+                max_new_tokens=128,
+                do_sample=False,  # Use greedy decoding as fallback
+                pad_token_id=tokenizer.pad_token_id,
+                eos_token_id=tokenizer.eos_token_id,
+                use_cache=True
+            )
+            generated_tokens = outputs[0][inputs.shape[-1]:]
+            ai_response_text = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
+            if not ai_response_text:
+                ai_response_text = tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
+        else:
+            raise e
 
     # 6. Save the AI's response and return it
     with get_db_cursor(commit=True) as cur:
@@ -112,8 +138,7 @@ CONTEXT FROM CBT GUIDE:
         )
         new_ai_message = cur.fetchone()
 
-    # Optional: Schedule message emotion analysis in the background
-    # background_tasks.add_task(analyze_message_emotion, new_ai_message[0], message.content)
+    background_tasks.add_task(analyze_message_emotion, new_ai_message[0], message.content)
 
     return {
         "id": new_ai_message[0],
@@ -121,3 +146,4 @@ CONTEXT FROM CBT GUIDE:
         "role": new_ai_message[2],
         "content": new_ai_message[3]
     }
+    

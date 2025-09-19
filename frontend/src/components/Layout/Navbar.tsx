@@ -13,6 +13,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { RiRobot3Fill } from "react-icons/ri";
+import ChatbotBadge from "../ui/chatbot-badge";
 
 interface NavbarItem {
   name: string;
@@ -22,7 +24,6 @@ interface NavbarItem {
 export function NavbarDemo() {
   const navItems: NavbarItem[] = [
     { name: "Home", link: "/" },
-    { name: "Features", link: "/#features" },
     { name: "Contact", link: "/contact" },
   ];
 
@@ -63,6 +64,7 @@ export function NavbarDemo() {
               {item.name}
             </Link>
           ))}
+          {user && <ChatbotBadge />}
         </div>
 
         {/* Desktop Buttons & Theme Toggle */}
@@ -112,7 +114,8 @@ export function NavbarDemo() {
         </div>
 
         {/* Mobile Hamburger */}
-        <div className="lg:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-4">
+          {user && <ChatbotBadge />}
           <AnimatedThemeToggler />
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
