@@ -1,6 +1,6 @@
 CREATE DATABASE "user";
 CREATE DATABASE "chat_service_db";
-CREATE DATABASE assessment_service_db;
+CREATE DATABASE "assessment_service_db";
 
 \connect chat_service_db
 
@@ -36,16 +36,16 @@ CREATE TABLE message_analysis (
     id bigserial PRIMARY KEY,
     message_id bigint NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
     emotion_label text,
-    emotion_score real, -- 'real' is a good type for floating point scores
+    emotion_score real, 
     analyzed_at timestamptz DEFAULT now(),
     UNIQUE(message_id, emotion_label) -- Prevent duplicate emotion entries for same message
 );
 
-/connect assessment_service_db
+\connect assessment_service_db
 
 -- Stores every question in your test banks
 CREATE TABLE item_bank (
-    item_id bigserial PRIMARY KEY,
+    id bigserial PRIMARY KEY,
     content text NOT NULL,
     dimension varchar(50) NOT NULL, -- 'depression', 'adhd', etc.
     -- IRT Parameters
@@ -57,7 +57,7 @@ CREATE TABLE item_bank (
 
 -- Stores the state of an ongoing adaptive test
 CREATE TABLE assessment_sessions (
-    session_id bigserial PRIMARY KEY,
+    id bigserial PRIMARY KEY,
     user_id text NOT NULL,
     -- Store the state for all dimensions in a JSONB object
     -- e.g., {"depression": {"theta": 0.5, "sem": 0.8}, "adhd": {"theta": -0.2, "sem": 0.9}}
@@ -68,7 +68,7 @@ CREATE TABLE assessment_sessions (
 
 -- Stores every answer given by a user in a session
 CREATE TABLE user_responses (
-    response_id bigserial PRIMARY KEY,
+    id bigserial PRIMARY KEY,
     session_id bigint NOT NULL REFERENCES assessment_sessions(id) ON DELETE CASCADE,
     item_id bigint NOT NULL REFERENCES item_bank(id),
     answer int NOT NULL -- e.g., 0-4 for a 5-point Likert scale
