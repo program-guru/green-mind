@@ -29,6 +29,15 @@ RUN /opt/venv/bin/pip install \
     "fastapi[standard]" \
     "pydantic" \
     "torch" \
+    "numpy" \
+    "scipy" \
+    \
+    # The CAT simulator library
+    "catsim" \
+    \
+    # The IRT calibration library for the offline script
+    "girth" \
+    "pandas" \
     \
     # Transformers + Accelerate + HuggingFace Hub
     "transformers" \
