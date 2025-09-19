@@ -22,7 +22,8 @@
         "vscjava.vscode-java-debug",
         "vscjava.vscode-java-test",
         "vscjava.vscode-maven",
-        "solomonkinard.git-blame"
+        "solomonkinard.git-blame",
+        "vscode-icons-team.vscode-icons"
       ],
       "settings": {
         "editor.formatOnSave": true
