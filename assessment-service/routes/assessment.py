@@ -69,7 +69,8 @@ async def start_assessment(request: Request):
 @router.post("/{session_id}/answer", response_model=NextQuestionResponse)
 async def submit_answer(session_id: int, answer: AnswerRequest, request: Request):
     user_id = request.headers.get("x-user-id")
-    # ... (verify user owns the session) ...
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
 
     # 1. Save the user's answer and get the session state
     with get_db_cursor(commit=True) as cur:
@@ -109,7 +110,8 @@ async def submit_answer(session_id: int, answer: AnswerRequest, request: Request
 @router.get("/{session_id}/result", response_model=AssessmentResult)
 async def get_assessment_result(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
-    # ... (verify user owns the session) ...
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
 
     with get_db_cursor() as cur:
         cur.execute("SELECT session_state FROM assessment_sessions WHERE id = %s", (session_id,))
