@@ -1,33 +1,36 @@
 {
-  "name": "Green Mind",
-  "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-  "postCreateCommand": "bash ./scripts/post-create.sh",
-  "forwardPorts": [3000, 8000, 8080, 8761, 9000, 9002],
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "GitHub.copilot",
-        "GitHub.copilot-chat",
-        "ms-vscode-remote.remote-containers",
-        "esbenp.prettier-vscode",
-        "dbaeumer.vscode-eslint",
-        "formulahendry.auto-rename-tag",
-        "dsznajder.es7-react-js-snippets",
-        "bradlc.vscode-tailwindcss",
-        "ms-python.python",
-        "vscjava.vscode-java-pack",
-        "redhat.java",
-        "vscjava.vscode-java-debug",
-        "vscjava.vscode-java-test",
-        "vscjava.vscode-maven",
-        "solomonkinard.git-blame",
-        "vscode-icons-team.vscode-icons"
-      ],
-      "settings": {
-        "editor.formatOnSave": true
-      }
-    }
-  }
+	"name": "Green Mind",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "app",
+	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+	"postCreateCommand": "bash ./scripts/post-create.sh",
+	"forwardPorts": [3000, 8000, 8080, 8761, 9000, 9002],
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"GitHub.copilot",
+				"GitHub.copilot-chat",
+				"ms-vscode-remote.remote-containers",
+				"esbenp.prettier-vscode",
+				"dbaeumer.vscode-eslint",
+				"formulahendry.auto-rename-tag",
+				"dsznajder.es7-react-js-snippets",
+				"bradlc.vscode-tailwindcss",
+				"ms-python.python",
+				"vscjava.vscode-java-pack",
+				"redhat.java",
+				"vscjava.vscode-java-debug",
+				"vscjava.vscode-java-test",
+				"vscjava.vscode-maven",
+				"solomonkinard.git-blame",
+				"vscode-icons-team.vscode-icons"
+			],
+			"settings": {
+				"editor.formatOnSave": true,
+				"python-envs.pythonProjects": [],
+				"python.defaultInterpreterPath": "/opt/venv/bin/python",
+				"java.compile.nullAnalysis.mode": "automatic"
+			}
+		}
+	}
 }
