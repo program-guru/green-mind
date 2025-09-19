@@ -1,15 +1,36 @@
 fastapi[standard]
 pydantic
-torch==2.3.0+cpu
+torch
+
+# Transformers + Accelerate + HuggingFace Hub
 transformers
 accelerate
 huggingface-hub
+
+# Model compression / quantization (GPU-only)
+bitsandbytes
+peft
+
+# Sentence embeddings
 sentence-transformers
+
+# PDF handling
 PyPDF2
+
+# LlamaIndex components (kept in sync with 0.6.x APIs)
 llama-index-llms-huggingface
 llama-index-embeddings-huggingface
 llama-index-vector-stores-postgres
+
+# Database
 psycopg2-binary
+
+# Env management
 python-dotenv
+
+# Misc NLP deps
 protobuf
 sentencepiece
+
+# Torch’s custom kernel library
+triton==3.4.0
