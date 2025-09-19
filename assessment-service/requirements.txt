@@ -1,0 +1,12 @@
+fastapi[standard]
+pydantic
+psycopg2-binary
+numpy
+scipy
+
+# The CAT simulator library
+catsim
+
+# The IRT calibration library for the offline script
+girth
+pandas

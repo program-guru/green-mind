@@ -23,6 +23,15 @@ RUN /opt/venv/bin/pip install \
     "fastapi[standard]" \
     "pydantic" \
     "torch==2.3.0+cpu" -f https://download.pytorch.org/whl/cpu/torch_stable.html \
+    "numpy" \
+    "scipy" \
+    \
+    # The CAT simulator library
+    "catsim" \
+    \
+    # The IRT calibration library for the offline script
+    "girth" \
+    "pandas" \
     \
     # Transformers + HuggingFace Hub
     "transformers" \
