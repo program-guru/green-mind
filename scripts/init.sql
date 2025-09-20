@@ -45,12 +45,12 @@ CREATE TABLE message_analysis (
 
 -- Stores every question in your test banks
 CREATE TABLE item_bank (
-    id bigserial PRIMARY KEY,
+    item_id varchar(10) PRIMARY KEY,
     content text NOT NULL,
     dimension varchar(50) NOT NULL, -- 'depression', 'adhd', etc.
     -- IRT Parameters
     discrimination float NOT NULL,
-    difficulty float NOT NULL,
+    difficulty float[] NOT NULL,
     guessing float DEFAULT 0.0,
     slipping float DEFAULT 1.0
 );
@@ -70,7 +70,7 @@ CREATE TABLE assessment_sessions (
 CREATE TABLE user_responses (
     id bigserial PRIMARY KEY,
     session_id bigint NOT NULL REFERENCES assessment_sessions(id) ON DELETE CASCADE,
-    item_id bigint NOT NULL REFERENCES item_bank(id),
+    item_id varchar(10) NOT NULL REFERENCES item_bank(item_id),
     answer int NOT NULL -- e.g., 0-4 for a 5-point Likert scale
 );
 

@@ -23,7 +23,8 @@
 				"vscjava.vscode-java-test",
 				"vscjava.vscode-maven",
 				"solomonkinard.git-blame",
-				"vscode-icons-team.vscode-icons"
+				"vscode-icons-team.vscode-icons",
+				"mechatroner.rainbow-csv"
 			],
 			"settings": {
 				"editor.formatOnSave": true,

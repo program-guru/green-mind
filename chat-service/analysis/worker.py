@@ -8,8 +8,6 @@ logger = logging.getLogger(__name__)
 # Optimize PyTorch performance and suppress warnings
 torch.set_float32_matmul_precision('high') 
 
-# This pipeline will be created once and reused, making it efficient.
-# It uses the model fine-tuned on the GoEmotions dataset.
 emotion_classifier = pipeline(
     "text-classification",
     model="bhadresh-savani/distilbert-base-uncased-emotion",

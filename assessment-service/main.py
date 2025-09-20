@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
-# We will create this router file next
 from .routes import assessments_router
 
 @asynccontextmanager
