@@ -1,3 +1,3 @@
-from .models import AnswerRequest, NextQuestionResponse, AssessmentResult
+from .models import AnswerRequest, NextQuestionResponse, AssessmentResult, DimensionScore
 
-__all__ = ["AnswerRequest", "NextQuestionResponse", "AssessmentResult"]
+__all__ = ["AnswerRequest", "NextQuestionResponse", "AssessmentResult", "DimensionScore"]
