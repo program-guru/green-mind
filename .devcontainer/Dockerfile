@@ -20,44 +20,44 @@ RUN python3 -m venv /opt/venv \
 
 # Install required Python packages (CPU optimized)
 RUN /opt/venv/bin/pip install \
-    "fastapi[standard]" \
-    "pydantic" \
+    "fastapi[standard]==0.116.2" \
+    "pydantic==2.11.9" \
     "torch==2.3.0+cpu" -f https://download.pytorch.org/whl/cpu/torch_stable.html \
-    "numpy" \
-    "scipy" \
+    "numpy==2.2.6" \
+    "scipy==1.15.3" \
     \
     # The CAT simulator library
-    "catsim" \
+    "catsim==0.17.3" \
     \
     # The IRT calibration library for the offline script
-    "girth" \
-    "pandas" \
+    "girth==0.8.0" \
+    "pandas==2.3.2" \
     \
     # Transformers + HuggingFace Hub
-    "transformers" \
-    "accelerate" \
-    "huggingface-hub" \
+    "transformers==4.56.2" \
+    "accelerate==1.10.1" \
+    "huggingface-hub==0.35.0" \
     \
     # Sentence embeddings
-    "sentence-transformers" \
+    "sentence-transformers==5.1.0" \
     \
     # PDF handling
-    "PyPDF2" \
+    "PyPDF2==3.0.1" \
     \
     # LlamaIndex components
-    "llama-index-llms-huggingface" \
-    "llama-index-embeddings-huggingface" \
-    "llama-index-vector-stores-postgres" \
+    "llama-index-llms-huggingface==0.6.1" \
+    "llama-index-embeddings-huggingface==0.6.1" \
+    "llama-index-vector-stores-postgres==0.6.8" \
     \
     # Database
-    "psycopg2-binary" \
+    "psycopg2-binary==2.9.10" \
     \
     # Env management
-    "python-dotenv" \
+    "python-dotenv==1.1.1" \
     \
     # Misc NLP deps
-    "protobuf" \
-    "sentencepiece"
+    "protobuf==6.32.1" \
+    "sentencepiece==0.2.1"
 
 # Change ownership
 RUN chown -R vscode:vscode /opt/venv
