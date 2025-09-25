@@ -101,8 +101,8 @@ __pypackages__/
 celerybeat-schedule
 celerybeat.pid
 
-# SageMath parsed files
-*.sage.py
+# Sage-related files
+.sage/
 
 # Environments
 .env

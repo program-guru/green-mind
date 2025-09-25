@@ -1,6 +1,8 @@
 # main.py
 import logging
 import torch
+import os
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from contextlib import asynccontextmanager
@@ -16,6 +18,8 @@ from .routes import sessions_router, messages_router, emotions_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+load_dotenv()
+
 MODEL_ID = "menzo-ai/mental-health-chatbot"
 
 @asynccontextmanager
@@ -23,7 +27,10 @@ async def lifespan(app: FastAPI):
     # Load the model on startup
     logger.info(f"Loading model: {MODEL_ID}")
     try:
-        login(token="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") 
+        hf_token = os.getenv("HUGGING_FACE_TOKEN")
+        if not hf_token:
+            raise ValueError("HUGGING_FACE_TOKEN not found in .env file")
+        login(token=hf_token) 
 
         tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 
