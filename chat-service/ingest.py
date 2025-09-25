@@ -10,7 +10,6 @@ from db.postgres import get_db_cursor
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# Place your CBT guide PDFs in this folder
 SOURCE_DOCS_DIR = os.path.join(os.path.dirname(__file__), "knowledge_base_docs")
 EMBEDDING_MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2'
 

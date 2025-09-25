@@ -93,16 +93,14 @@ CONTEXT FROM CBT GUIDE:
     try:
         outputs = model.generate(
             inputs,
-            max_new_tokens=128,
-            min_new_tokens=10,  # ensures at least some continuation
-            do_sample=True,
+            max_new_tokens=300,
+            min_new_tokens=10, 
             temperature=0.7,
-            # top_p/top_k removed if model doesn’t support them
-            no_repeat_ngram_size=4,
-            repetition_penalty=1.1,
+            top_k=50,
+            top_p=0.9,
+            repetition_penalty=1.2,
             pad_token_id=tokenizer.pad_token_id,
             eos_token_id=tokenizer.eos_token_id,
-            renormalize_logits=True,
             use_cache=True
         )
 
@@ -137,8 +135,6 @@ CONTEXT FROM CBT GUIDE:
             (session_id, 'assistant', ai_response_text)
         )
         new_ai_message = cur.fetchone()
-
-    background_tasks.add_task(analyze_message_emotion, new_ai_message[0], message.content)
 
     return {
         "id": new_ai_message[0],
