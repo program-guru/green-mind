@@ -3,8 +3,9 @@ from typing import List
 
 from ..analysis.worker import analyze_message_emotion
 from ..llm.generation import generate_chat_response
-from ..models import MessageRequest, MessageResponse
+from ..models.models import MessageRequest, MessageResponse
 from ..db.postgres import get_db_cursor
+from ..models.dto import DTO
 
 router = APIRouter(
     prefix="/messages",
@@ -12,7 +13,7 @@ router = APIRouter(
     responses={404: {"description": "Not found"}}
 )
 
-@router.get("/{session_id}", response_model=List[MessageResponse])
+@router.get("/{session_id}", response_model=DTO[List[MessageResponse]])
 async def get_session_messages(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -30,9 +31,13 @@ async def get_session_messages(session_id: int, request: Request):
         )
         messages = cur.fetchall()
     
-    return [{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages]
+    return DTO(
+        success=True,
+        message="Messages retrieved successfully.",
+        data=[{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages]
+    )
 
-@router.post("/{session_id}", response_model=MessageResponse)
+@router.post("/{session_id}", response_model=DTO[MessageResponse])
 async def add_message_to_session(session_id: int, message: MessageRequest, request: Request, background_tasks: BackgroundTasks):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -64,10 +69,13 @@ async def add_message_to_session(session_id: int, message: MessageRequest, reque
         )
         new_ai_message = cur.fetchone()
 
-    return {
-        "id": new_ai_message[0],
-        "session_id": new_ai_message[1],
-        "role": new_ai_message[2],
-        "content": new_ai_message[3]
-    }
-    
+    return DTO(
+        success=True,
+        message="Message added successfully.",
+        data={
+            "id": new_ai_message[0],
+            "session_id": new_ai_message[1],
+            "role": new_ai_message[2],
+            "content": new_ai_message[3]
+        }
+    )
