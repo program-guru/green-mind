@@ -23,6 +23,14 @@ export interface RegisterPayload {
 	emergencyContact: string; // added
 }
 
+export interface UpdateUserPayload {
+	name: string;
+	email: string;
+	mobileNumber: string;
+	dob: string;
+	emergencyContact: string;
+}
+
 export interface AuthContextType {
 	user: User | null;
 	loading: boolean;
