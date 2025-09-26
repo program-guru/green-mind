@@ -1,6 +1,5 @@
 package com.green.mind.service;
 
-
 import com.green.mind.dto.UserRequest;
 import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.User;
@@ -17,14 +16,14 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService{
+public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
     @Override
     public UserResponse createUser(UserRequest user) {
-        if(userRepository.findByEmail(user.getEmail()).isPresent()){
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
             throw new UserAlreadyExistsException("User with email " + user.getEmail() + " already exists");
         }
         return userMapper.mapToDTO(userRepository.save(userMapper.mapToModel(user)));
@@ -32,20 +31,19 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public UserResponse getUserByEmail(String emailId) {
-        User exisitingUser =  userRepository.findByEmail(emailId)
-                .orElseThrow(()-> new UserNotFoundException("User with Email " + emailId + " not found."));
+        User exisitingUser = userRepository.findByEmail(emailId)
+                .orElseThrow(() -> new UserNotFoundException("User with Email " + emailId + " not found."));
         return userMapper.mapToDTO(exisitingUser);
     }
 
     @Override
     public List<UserResponse> getAllUsers() {
-        List<User> users =  userRepository.findAll();
-        if(users.isEmpty()){
+        List<User> users = userRepository.findAll();
+        if (users.isEmpty()) {
             throw new NoUsersFoundException("No Users Found");
         }
         return users.stream().map(userMapper::mapToDTO).collect(Collectors.toList());
     }
-
 
     public UserResponse updateUser(UserRequest user, String email){
         User existingUser = userRepository.findByEmail(email)
@@ -56,7 +54,9 @@ public class UserServiceImpl implements UserService{
         }
         existingUser.setName(user.getName());
         existingUser.setEmail(user.getEmail());
-        existingUser.setPassword(existingUser.getPassword());
+        existingUser.setDob(java.sql.Date.valueOf(user.getDob()));
+        existingUser.setMobileNumber(user.getMobileNumber());
+        existingUser.setEmergencyContact(user.getEmergencyContact());
 
         return userMapper.mapToDTO(userRepository.save(existingUser));
     }
@@ -68,6 +68,7 @@ public class UserServiceImpl implements UserService{
 
         userRepository.deleteByEmail(user.getEmail());
     }
+
     @Override
     public void deleteAllUsers() {
         List<User> users = userRepository.findAll();
@@ -75,5 +76,13 @@ public class UserServiceImpl implements UserService{
             throw new NoUsersFoundException("No users to delete.");
         }
         userRepository.deleteAll();
+    }
+
+    @Override
+    public void updatePassword(String email, String newPassword) {
+        User existingUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("Cannot update password. User not found with Email: " + email));
+        existingUser.setPassword(newPassword);
+        userRepository.save(existingUser);
     }
 }

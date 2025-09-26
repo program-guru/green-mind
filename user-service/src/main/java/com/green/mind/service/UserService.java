@@ -12,4 +12,5 @@ public interface UserService {
     UserResponse updateUser(UserRequest user, String email);
     void deleteUserByEmail(String emailId);
     void deleteAllUsers();
+    void updatePassword(String email, String newPassword);
 }
