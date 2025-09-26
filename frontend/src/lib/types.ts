@@ -4,8 +4,8 @@ export interface User {
 	id: string;
 	name: string;
 	email: string;
-	mobileNumber: string; // added
-	dob: string; // added, format YYYY-MM-DD
+	mobileNumber: string;
+	dob: string;
 	emergencyContact: string;
 }
 
@@ -18,9 +18,9 @@ export interface RegisterPayload {
 	name: string;
 	email: string;
 	password: string;
-	mobileNumber: string; // added
-	dob: string; // added, format YYYY-MM-DD
-	emergencyContact: string; // added
+	mobileNumber: string;
+	dob: string;
+	emergencyContact: string;
 }
 
 export interface UpdateUserPayload {
@@ -50,3 +50,30 @@ export type Message = {
 	role: "assistant" | "user";
 	content: string;
 };
+
+export interface EmotionData {
+	timestamp: string;
+	emotion: string;
+	intensity: number;
+}
+
+export interface EmotionalShift {
+	from: string;
+	to: string;
+	timestamp: string;
+}
+
+export interface EmotionAnalysis {
+	emotions: EmotionData[];
+	dominantEmotions: string[];
+	emotionalShifts: EmotionalShift[];
+}
+
+export interface SessionSummary {
+	sessionId: number;
+	summary: string;
+	topics: string[];
+	actionItems: string[];
+	emotionalProgress: string;
+	nextSteps: string;
+}

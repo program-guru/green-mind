@@ -1,8 +1,227 @@
+"use client";
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
-}
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getSessions } from "@/services/chat";
+import { ChatSession } from "@/lib/types";
+import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
+import {
+	CalendarDays,
+	MessageCircle,
+	Brain,
+	Activity,
+	ArrowRight,
+} from "lucide-react";
+import ProtectedRoute from "@/components/Layout/ProtectedRoute";
+// Temporary data for demonstration
+const stats = [
+	{
+		title: "Total Sessions",
+		value: "24",
+		icon: MessageCircle,
+		description: "Active chat conversations",
+	},
+	{
+		title: "Mood Score",
+		value: "8.5",
+		icon: Brain,
+		description: "Average emotional wellbeing",
+	},
+	{
+		title: "Streak",
+		value: "7",
+		icon: Activity,
+		description: "Days of continuous engagement",
+	},
+	{
+		title: "Check-ins",
+		value: "15",
+		icon: CalendarDays,
+		description: "Mental wellness assessments",
+	},
+];
 
-export default page
+const recentInsights = [
+	{
+		title: "Stress Management",
+		description:
+			"You've shown improved coping mechanisms in high-pressure situations",
+		date: "2 days ago",
+	},
+	{
+		title: "Sleep Pattern",
+		description: "Your sleep schedule has been more consistent this week",
+		date: "4 days ago",
+	},
+	{
+		title: "Anxiety Levels",
+		description: "Reduced anxiety symptoms noted in recent conversations",
+		date: "1 week ago",
+	},
+];
+
+const DashboardPage = () => {
+	const [sessions, setSessions] = useState<ChatSession[]>([]);
+
+	useEffect(() => {
+		const fetchSessions = async () => {
+			try {
+				const data = await getSessions();
+				setSessions(data);
+			} catch (error) {
+				console.error("Failed to fetch sessions:", error);
+			}
+		};
+		fetchSessions();
+	}, []);
+
+	return (
+		<ProtectedRoute>
+			<div className="pt-[100px] min-h-screen bg-gradient-to-br from-green-50 to-white dark:from-gray-900 dark:to-gray-950 transition-colors duration-300">
+				<div className="container mx-auto px-4 py-8">
+					<div className="mb-8">
+						<h1 className="text-3xl font-bold bg-gradient-to-r from-green-700 to-emerald-500 dark:from-green-400 dark:to-emerald-300 bg-clip-text text-transparent">
+							Welcome Back
+						</h1>
+						<p className="text-gray-600 dark:text-gray-400 mt-2">
+							Track your mental wellness journey and chat
+							history
+						</p>
+					</div>
+
+					{/* Stats Grid */}
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+						{stats.map((stat, index) => (
+							<Card
+								key={index}
+								className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md hover:shadow-lg transition-shadow duration-300"
+							>
+								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+									<CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
+										{stat.title}
+									</CardTitle>
+									<stat.icon className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+								</CardHeader>
+								<CardContent>
+									<div className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+										{stat.value}
+									</div>
+									<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+										{stat.description}
+									</p>
+								</CardContent>
+							</Card>
+						))}
+					</div>
+
+					{/* Main Content Grid */}
+					<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+						{/* Recent Chat Sessions */}
+						<Card className="lg:col-span-2 bg-white/80 dark:bg-gray-800/50 border-none shadow-md">
+							<CardHeader>
+								<CardTitle className="text-xl text-gray-900 dark:text-gray-100">
+									Recent Conversations
+								</CardTitle>
+							</CardHeader>
+							<CardContent>
+								<div className="space-y-4">
+									<AnimatePresence>
+										{sessions
+											.slice(0, 5)
+											.map(
+												(
+													session,
+													index
+												) => (
+													<motion.div
+														key={
+															session.id
+														}
+														initial={{
+															opacity: 0,
+															y: 20,
+														}}
+														animate={{
+															opacity: 1,
+															y: 0,
+														}}
+														transition={{
+															delay:
+																index *
+																0.1,
+														}}
+														className="flex items-center justify-between p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50 hover:bg-green-100/50 dark:hover:bg-gray-700/80 transition-colors"
+													>
+														<div>
+															<h3 className="font-medium text-gray-900 dark:text-gray-100">
+																{
+																	session.title
+																}
+															</h3>
+															<p className="text-sm text-gray-500 dark:text-gray-400">
+																Continue
+																your
+																conversation
+															</p>
+														</div>
+														<Link
+															href={`/dashboard/chat/${session.id}`}
+															className="p-2 rounded-full hover:bg-green-200/50 dark:hover:bg-gray-600/50 transition-colors"
+														>
+															<ArrowRight className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+														</Link>
+													</motion.div>
+												)
+											)}
+									</AnimatePresence>
+									{sessions.length === 0 && (
+										<div className="text-center py-8 text-gray-500 dark:text-gray-400">
+											No chat sessions yet.
+											Start a new conversation!
+										</div>
+									)}
+								</div>
+							</CardContent>
+						</Card>
+
+						{/* Wellness Insights */}
+						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md">
+							<CardHeader>
+								<CardTitle className="text-xl text-gray-900 dark:text-gray-100">
+									Wellness Insights
+								</CardTitle>
+							</CardHeader>
+							<CardContent>
+								<div className="space-y-4">
+									{recentInsights.map(
+										(insight, index) => (
+											<div
+												key={index}
+												className="p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50"
+											>
+												<h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
+													{insight.title}
+												</h3>
+												<p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+													{
+														insight.description
+													}
+												</p>
+												<span className="text-xs text-gray-500 dark:text-gray-400">
+													{insight.date}
+												</span>
+											</div>
+										)
+									)}
+								</div>
+							</CardContent>
+						</Card>
+					</div>
+				</div>
+			</div>
+		</ProtectedRoute>
+	);
+};
+
+export default DashboardPage;
