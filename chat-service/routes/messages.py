@@ -3,7 +3,7 @@ from typing import List
 
 from ..analysis.worker import analyze_message_emotion
 from ..llm.generation import generate_chat_response
-from ..models.models import MessageRequest, MessageResponse
+from ..models.messages import MessageRequest, MessageResponse
 from ..db.postgres import get_db_cursor
 from ..models.dto import DTO
 

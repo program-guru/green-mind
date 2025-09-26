@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException
 from typing import List
 
-from ..models.models import SessionRequest, SessionResponse, SessionSummaryResponse
+from ..models.sessions import SessionRequest, SessionResponse, SessionSummaryResponse
 from ..db.postgres import get_db_cursor
 from ..llm.summarization import summarize_text
 from ..models.dto import DTO
@@ -74,7 +74,7 @@ async def rename_session(session_id: int, session_data: SessionRequest, request:
         data={"id": updated_session[0], "user_id": updated_session[1], "title": updated_session[2]}
     )
 
-@router.delete("/{session_id}", response_model=DTO[str])
+@router.delete("/{session_id}", response_model=DTO)
 async def delete_session(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -89,7 +89,7 @@ async def delete_session(session_id: int, request: Request):
         # Delete the session (messages should be deleted via CASCADE constraint in the database)
         cur.execute("DELETE FROM chat_sessions WHERE id = %s", (session_id,))
     
-    return DTO(success=True, message="Session deleted successfully.", data=None)
+    return DTO(success=True, message="Session deleted successfully.")
 
 @router.get("/{session_id}/summary", response_model=DTO[SessionSummaryResponse])
 async def get_session_summary(session_id: int, request: Request):
