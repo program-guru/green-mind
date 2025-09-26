@@ -1,6 +1,6 @@
 # /chat-service/llm/summarization.py
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
 
 logger = logging.getLogger(__name__)
@@ -8,30 +8,32 @@ logger = logging.getLogger(__name__)
 MODEL_ID = "DISLab/SummLlama3.2-3B"
 summarization_pipeline = {}
 
+# Load the model and tokenizer at module load time
+logger.info(f"Loading summarization model: {MODEL_ID}")
+try:
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID,
+        dtype=torch.float16
+    )
+
+    summarization_pipeline["tokenizer"] = tokenizer
+    summarization_pipeline["model"] = model
+    
+    logger.info("Summarization model loaded successfully.")
+except Exception as e:
+    logger.error(f"Failed to load summarization model: {e}")
+    summarization_pipeline["model"] = None # Indicate failure
+
 def summarize_text(text_to_summarize: str) -> str:
     """
     Summarizes a given block of text using the SummLlama3.2-3B model.
-    Loads the model on the first call and caches it for subsequent use.
     """
-    # Load the model and tokenizer only on the first run
-    if "model" not in summarization_pipeline:
-        logger.info(f"Loading summarization model for the first time: {MODEL_ID}")
-        try:
-            tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-
-            model = AutoModelForCausalLM.from_pretrained(
-                MODEL_ID,
-                dtype=torch.float16,
-                device_map="auto"
-            )
-
-            summarization_pipeline["tokenizer"] = tokenizer
-            summarization_pipeline["model"] = model
-            
-            logger.info("Summarization model loaded successfully.")
-        except Exception as e:
-            logger.error(f"Failed to load summarization model: {e}")
-            return "Error: Could not generate summary."
+    # Check if the model was loaded successfully
+    if summarization_pipeline.get("model") is None:
+        logger.error("Summarization model is not available.")
+        return "Error: Could not generate summary."
 
     tokenizer = summarization_pipeline["tokenizer"]
     model = summarization_pipeline["model"]
