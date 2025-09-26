@@ -46,7 +46,7 @@ def main():
         
     # 3. Generate embeddings for all documents in a single batch
     logger.info(f"Generating embeddings for {len(all_chunks)} chunks...")
-    document_embeddings = model.encode_document(all_chunks, show_progress_bar=True)
+    document_embeddings = model.encode(all_chunks, show_progress_bar=True)
     logger.info("Embedding generation complete.")
 
     # 4. Ingest chunks and embeddings into the database using the database module
