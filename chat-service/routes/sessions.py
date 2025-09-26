@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Request, HTTPException
 from typing import List
 
-from ..models import SessionRequest, SessionResponse
+from ..models.sessions import SessionRequest, SessionResponse, SessionSummaryResponse
 from ..db.postgres import get_db_cursor
+from ..llm.summarization import summarize_text
+from ..models.dto import DTO
 
 router = APIRouter(
     prefix="/sessions",
@@ -10,7 +12,7 @@ router = APIRouter(
     responses={404: {"description": "Not found"}}
 )
 
-@router.post("", response_model=SessionResponse)
+@router.post("", response_model=DTO[SessionResponse])
 async def create_session(session_data: SessionRequest, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -23,9 +25,13 @@ async def create_session(session_data: SessionRequest, request: Request):
         )
         new_session = cur.fetchone()
     
-    return {"id": new_session[0], "user_id": new_session[1], "title": new_session[2]}
+    return DTO(
+        success=True,
+        message="Session created successfully.",
+        data={"id": new_session[0], "user_id": new_session[1], "title": new_session[2]}
+    )
 
-@router.get("", response_model=List[SessionResponse])
+@router.get("", response_model=DTO[List[SessionResponse]])
 async def get_sessions(request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -35,9 +41,40 @@ async def get_sessions(request: Request):
         cur.execute("SELECT id, user_id, title FROM chat_sessions WHERE user_id = %s", (user_id,))
         sessions = cur.fetchall()
     
-    return [{"id": s[0], "user_id": s[1], "title": s[2]} for s in sessions]
+    return DTO(
+        success=True,
+        message="Sessions retrieved successfully.",
+        data=[{"id": s[0], "user_id": s[1], "title": s[2]} for s in sessions]
+    )
 
-@router.delete("/{session_id}", status_code=204)
+@router.put("/{session_id}", response_model=DTO[SessionResponse])
+async def rename_session(session_id: int, session_data: SessionRequest, request: Request):
+    user_id = request.headers.get("x-user-id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+
+    with get_db_cursor(commit=True) as cur:
+        # First, verify the user owns this session
+        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="Not authorized to rename this session")
+
+        # Update the session title
+        cur.execute(
+            "UPDATE chat_sessions SET title = %s WHERE id = %s RETURNING id, user_id, title",
+            (session_data.title, session_id)
+        )
+        updated_session = cur.fetchone()
+        if not updated_session:
+            raise HTTPException(status_code=404, detail="Session not found")
+
+    return DTO(
+        success=True,
+        message="Session renamed successfully.",
+        data={"id": updated_session[0], "user_id": updated_session[1], "title": updated_session[2]}
+    )
+
+@router.delete("/{session_id}", response_model=DTO)
 async def delete_session(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -52,5 +89,42 @@ async def delete_session(session_id: int, request: Request):
         # Delete the session (messages should be deleted via CASCADE constraint in the database)
         cur.execute("DELETE FROM chat_sessions WHERE id = %s", (session_id,))
     
-    # Return 204 No Content (default for status_code=204)
-    return None
+    return DTO(success=True, message="Session deleted successfully.")
+
+@router.get("/{session_id}/summary", response_model=DTO[SessionSummaryResponse])
+async def get_session_summary(session_id: int, request: Request):
+    user_id = request.headers.get("x-user-id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+
+    full_conversation_text = ""
+    with get_db_cursor() as cur:
+        # 1. Verify the user owns this session
+        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="Not authorized to access this session")
+
+        # 2. Get all messages for the session
+        cur.execute(
+            "SELECT role, content FROM chat_messages WHERE session_id = %s ORDER BY created_at ASC",
+            (session_id,)
+        )
+        messages = cur.fetchall()
+        if not messages:
+            return DTO(
+                success=True,
+                message="Session has no messages to summarize.",
+                data={"session_id": session_id, "summary": "This session is empty."}
+            )
+
+    # Combine messages into a single string for the LLM
+    full_conversation_text = "\n".join([f"{m[0]}: {m[1]}" for m in messages])
+
+    # 3. Generate summary
+    summary = summarize_text(full_conversation_text)
+
+    return DTO(
+        success=True,
+        message="Summary generated successfully.",
+        data={"session_id": session_id, "summary": summary}
+    )

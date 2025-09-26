@@ -1,4 +1,4 @@
-fastapi[standard]==0.116.2
+fastapi[standard]==0.117.1
 pydantic==2.11.9
 psycopg2-binary==2.9.10
 numpy==2.2.6

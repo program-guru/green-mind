@@ -10,7 +10,6 @@ from db.postgres import get_db_cursor
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# Place your CBT guide PDFs in this folder
 SOURCE_DOCS_DIR = os.path.join(os.path.dirname(__file__), "knowledge_base_docs")
 EMBEDDING_MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2'
 
@@ -47,7 +46,7 @@ def main():
         
     # 3. Generate embeddings for all documents in a single batch
     logger.info(f"Generating embeddings for {len(all_chunks)} chunks...")
-    document_embeddings = model.encode_document(all_chunks, show_progress_bar=True)
+    document_embeddings = model.encode(all_chunks, show_progress_bar=True)
     logger.info("Embedding generation complete.")
 
     # 4. Ingest chunks and embeddings into the database using the database module

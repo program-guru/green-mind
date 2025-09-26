@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Request, HTTPException
-from typing import Dict, List
+from typing import Dict
 
 from ..db.postgres import get_db_cursor
+from ..models.dto import DTO
+from ..models.emotions import EmotionAnalysisResponse
 
 router = APIRouter(
     prefix="/emotions",
@@ -9,7 +11,7 @@ router = APIRouter(
     responses={404: {"description": "Not found"}}
 )
 
-@router.get("/{session_id}", response_model=Dict[str, float])
+@router.get("/{session_id}", response_model=DTO[EmotionAnalysisResponse])
 async def get_session_emotion_analysis(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -38,7 +40,11 @@ async def get_session_emotion_analysis(session_id: int, request: Request):
         analysis_results = cur.fetchall()
 
     if not analysis_results:
-        return {}
+        return DTO(success=True, message="No analysis found for this session.", data=EmotionAnalysisResponse(analysis={}))
 
     # Format the results into a dictionary
-    return {row[0]: row[1] for row in analysis_results}
+    return DTO(
+        success=True,
+        message="Emotion analysis retrieved successfully.",
+        data=EmotionAnalysisResponse(analysis={row[0]: row[1] for row in analysis_results})
+    )
