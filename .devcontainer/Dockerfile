@@ -43,10 +43,6 @@ RUN /opt/venv/bin/pip install \
     "accelerate==1.10.1" \
     "huggingface-hub==0.35.0" \
     \
-    # Model compression / quantization (GPU-only)
-    "bitsandbytes" \
-    "peft" \
-    \
     # Sentence embeddings
     "sentence-transformers==5.1.0" \
     \

@@ -5,10 +5,6 @@ transformers==4.56.2
 accelerate==1.10.1
 huggingface-hub==0.35.1
 
-# Model compression / quantization (GPU-only)
-bitsandbytes==0.47.0
-peft==0.17.1
-
 # Sentence embeddings
 sentence-transformers==5.1.1
 

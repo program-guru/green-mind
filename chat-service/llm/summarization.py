@@ -5,7 +5,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "DISLab/SummLlama3.2-3B"
+MODEL_ID = "facebook/bart-large-cnnB"
 summarization_pipeline = {}
 
 # Load the model and tokenizer at module load time
