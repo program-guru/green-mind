@@ -12,6 +12,7 @@ CREATE TABLE chat_sessions (
     id bigserial PRIMARY KEY,
     user_id text NOT NULL,
     title text,
+    summary text,
     created_at timestamptz DEFAULT now()
 );
 

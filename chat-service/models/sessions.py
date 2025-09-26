@@ -8,6 +8,7 @@ class SessionResponse(BaseModel):
     id: int
     user_id: str
     title: str
+    summary: Optional[str] = None
 
 class SessionSummaryResponse(BaseModel):
     session_id: int
