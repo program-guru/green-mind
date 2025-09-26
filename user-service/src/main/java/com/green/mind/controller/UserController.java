@@ -1,7 +1,7 @@
 package com.green.mind.controller;
 
-
 import com.green.mind.dto.DTO;
+import com.green.mind.dto.PasswordUpdateRequest;
 import com.green.mind.dto.UserRequest;
 import com.green.mind.dto.UserResponse;
 import com.green.mind.service.UserService;
@@ -18,7 +18,7 @@ public class UserController {
     private final UserService service;
 
     @GetMapping("/user/email/{email}")
-    public ResponseEntity<DTO<UserResponse>> getUserByEmail(@PathVariable String email){
+    public ResponseEntity<DTO<UserResponse>> getUserByEmail(@PathVariable String email) {
         UserResponse user = service.getUserByEmail(email);
         return ResponseEntity.ok(DTO.<UserResponse>builder()
                 .success(true)
@@ -26,6 +26,7 @@ public class UserController {
                 .data(user)
                 .build());
     }
+
     @GetMapping("/me")
     public ResponseEntity<DTO<UserResponse>> getMyUser(@RequestHeader("X-User-Email") String email) {
         UserResponse user = service.getUserByEmail(email);
@@ -35,6 +36,7 @@ public class UserController {
                 .data(user)
                 .build());
     }
+
     @GetMapping("/users")
     public ResponseEntity<DTO<List<UserResponse>>> getAllUsers() {
         List<UserResponse> users = service.getAllUsers();
@@ -54,18 +56,20 @@ public class UserController {
                 .data(createdUser)
                 .build());
     }
+
     @PutMapping("/user")
-    public ResponseEntity<DTO<UserResponse>> updateUser(@RequestBody UserRequest user, @RequestHeader("X-User-Email") String email){
-        UserResponse updateUser = service.updateUser(user,email);
-        return ResponseEntity.status(201).body(DTO.<UserResponse>builder()
+    public ResponseEntity<DTO<UserResponse>> updateUser(@RequestBody UserRequest user,
+            @RequestHeader("X-User-Email") String email) {
+        UserResponse updateUser = service.updateUser(user, email);
+        return ResponseEntity.status(200).body(DTO.<UserResponse>builder()
                 .success(true)
-                .message("User Created Successfully !")
+                .message("User Updated Successfully !")
                 .data(updateUser)
                 .build());
     }
 
     @DeleteMapping("/me")
-    private ResponseEntity<DTO<String>> deleteUserByEmail(@RequestHeader("X-User-Email") String email){
+    private ResponseEntity<DTO<String>> deleteUserByEmail(@RequestHeader("X-User-Email") String email) {
         service.deleteUserByEmail(email);
         return ResponseEntity.ok(DTO.<String>builder()
                 .success(true)
@@ -75,11 +79,22 @@ public class UserController {
     }
 
     @DeleteMapping("/users")
-    private ResponseEntity<DTO<String>> deleteAllUsers(){
+    private ResponseEntity<DTO<String>> deleteAllUsers() {
         service.deleteAllUsers();
         return ResponseEntity.ok(DTO.<String>builder()
                 .success(true)
                 .message("All Users Deleted Successfully")
+                .data(null)
+                .build());
+    }
+
+    @PostMapping("/user/update-password")
+    public ResponseEntity<DTO<String>> updatePassword(
+            @RequestBody PasswordUpdateRequest request) {
+        service.updatePassword(request.getEmail(), request.getNewPassword());
+        return ResponseEntity.ok(DTO.<String>builder()
+                .success(true)
+                .message("Password updated successfully")
                 .data(null)
                 .build());
     }

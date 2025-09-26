@@ -7,10 +7,6 @@ RAW_DATA_PATH = os.path.join(DATA_DIR, 'data.csv')
 OUTPUT_PATH = os.path.join(DATA_DIR, 'sample_responses.csv')
 
 def transform_dass_data():
-    """
-    Transforms the wide-format DASS data from Kaggle into the long-format
-    needed for the calibration script.
-    """
     print(f"Loading raw data from {RAW_DATA_PATH}...")
     try:
         df_raw = pd.read_csv(RAW_DATA_PATH)

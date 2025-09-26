@@ -15,10 +15,6 @@ emotion_classifier = pipeline(
 )
 
 def analyze_message_emotion(message_id: int, message_text: str):
-    """
-    Analyzes a message for a wide range of emotions and saves all 27 emotion scores.
-    This function is designed to be run as a background task.
-    """
     logger.info(f"Analyzing emotion for message_id: {message_id}")
     try:
         # The classifier returns a list of dictionaries for all labels

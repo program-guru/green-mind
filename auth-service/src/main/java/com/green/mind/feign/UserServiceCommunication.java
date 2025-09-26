@@ -2,6 +2,7 @@ package com.green.mind.feign;
 
 
 import com.green.mind.dto.DTO;
+import com.green.mind.dto.PasswordUpdateRequest;
 import com.green.mind.dto.UserRequest;
 import com.green.mind.dto.UserResponse;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -17,4 +18,7 @@ public interface UserServiceCommunication {
 
     @PostMapping("/api/user")
     public DTO<UserResponse> createUser(@RequestBody UserRequest userRequest);
+
+    @PostMapping("/api/user/update-password")
+    public DTO<String> updatePassword(@RequestBody PasswordUpdateRequest request);
 }

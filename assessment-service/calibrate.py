@@ -13,12 +13,7 @@ RESPONSES_PATH = "assessment-service/data/sample_responses.csv"
 # Chunk size for reading CSV in parts
 CHUNK_SIZE = 100
 
-
 def load_responses_for_items(item_ids):
-    """
-    Load only the responses that match the given item_ids,
-    by streaming through the CSV in chunks.
-    """
     dfs = []
     for chunk in pd.read_csv(
         RESPONSES_PATH,
@@ -35,9 +30,6 @@ def load_responses_for_items(item_ids):
 
 
 def process_dimension(dimension, metadata):
-    """
-    Process calibration + DB ingestion for a single dimension.
-    """
     logger.info(f"Calibrating dimension: {dimension}")
 
     # Get item IDs and content for the current dimension
