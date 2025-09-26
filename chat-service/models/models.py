@@ -17,3 +17,7 @@ class MessageResponse(BaseModel):
     session_id: int
     role: str
     content: str
+
+class SessionSummaryResponse(BaseModel):
+    session_id: int
+    summary: str

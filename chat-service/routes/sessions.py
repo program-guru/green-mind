@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Request, HTTPException
 from typing import List
 
-from ..models import SessionRequest, SessionResponse
+from ..models import SessionRequest, SessionResponse, SessionSummaryResponse
 from ..db.postgres import get_db_cursor
+from ..llm.summarization import summarize_text
 
 router = APIRouter(
     prefix="/sessions",
@@ -77,3 +78,33 @@ async def delete_session(session_id: int, request: Request):
     
     # Return 204 No Content (default for status_code=204)
     return None
+
+@router.get("/{session_id}/summary", response_model=SessionSummaryResponse)
+async def get_session_summary(session_id: int, request: Request):
+    user_id = request.headers.get("x-user-id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+
+    full_conversation_text = ""
+    with get_db_cursor() as cur:
+        # 1. Verify the user owns this session
+        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="Not authorized to access this session")
+
+        # 2. Get all messages for the session
+        cur.execute(
+            "SELECT role, content FROM chat_messages WHERE session_id = %s ORDER BY created_at ASC",
+            (session_id,)
+        )
+        messages = cur.fetchall()
+        if not messages:
+            raise HTTPException(status_code=404, detail="No messages found in this session to summarize.")
+
+        # 3. Format the conversation into a single block of text
+        full_conversation_text = "\n".join([f"{row[0].capitalize()}: {row[1]}" for row in messages])
+
+    # 4. Generate the summary by calling the new function
+    summary = summarize_text(full_conversation_text)
+
+    return {"session_id": session_id, "summary": summary}
