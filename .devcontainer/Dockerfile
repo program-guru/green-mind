@@ -1,6 +1,7 @@
 # Dev Container base
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-22.04
 
+# Avoid prompts from apt
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Install Python, Node.js (LTS) + Java (OpenJDK 21) & build tools
@@ -14,11 +15,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && npm install -g npm@latest \
     && rm -rf /var/lib/apt/lists/*
 
-# Virtual environment
+# This creates a virtual environment for the user,
+# which avoids the "external management" error.
 RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --upgrade pip
 
-# Install required Python packages (CPU optimized)
+# Ensure pip is at the latest stable version
+RUN /opt/venv/bin/pip install --upgrade pip
+
+# Install required Python packages
 RUN /opt/venv/bin/pip install \
     "fastapi[standard]==0.116.2" \
     "pydantic==2.11.9" \
@@ -37,6 +42,10 @@ RUN /opt/venv/bin/pip install \
     "transformers==4.56.2" \
     "accelerate==1.10.1" \
     "huggingface-hub==0.35.0" \
+    \
+    # Model compression / quantization (GPU-only)
+    "bitsandbytes" \
+    "peft" \
     \
     # Sentence embeddings
     "sentence-transformers==5.1.0" \
@@ -59,11 +68,14 @@ RUN /opt/venv/bin/pip install \
     "protobuf==6.32.1" \
     "sentencepiece==0.2.1"
 
-# Change ownership
+# Change ownership of the venv to the non-root 'vscode' user
 RUN chown -R vscode:vscode /opt/venv
 
+# Symlinks for convenience and consistency
 RUN ln -s /usr/bin/python3 /usr/bin/python
 
+# Add the new virtual environment to the PATH
 ENV PATH="/opt/venv/bin:$PATH"
 
+# Default workdir
 WORKDIR /workspace
