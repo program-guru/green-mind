@@ -26,11 +26,10 @@ interface UserProfile {
 }
 
 export default function ProfilePage() {
-	const { user } = useAuth();
+	const { user, loading } = useAuth();
 	const router = useRouter();
 	const [isEditing, setIsEditing] = useState(false);
 	const [formData, setFormData] = useState<UserProfile | null>(null);
-	const [loading, setLoading] = useState(false);
 	useEffect(() => {
 		if (user) {
 			setFormData({
@@ -44,10 +43,10 @@ export default function ProfilePage() {
 	}, [user]);
 
 	useEffect(() => {
-		if (!user) {
+		if (!loading && !user) {
 			router.push("/");
 		}
-	}, [user, router]);
+	}, [user, loading, router]);
 
 	if (!user || !formData) return null;
 
