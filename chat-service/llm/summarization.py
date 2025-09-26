@@ -39,7 +39,12 @@ def summarize_text(text_to_summarize: str) -> str:
     model = summarization_pipeline["model"]
 
     # Format the prompt according to the model's requirements
-    prompt = f"Summarize the following conversation:\n{text_to_summarize}\n\nSummary:"
+    prompt = f"""Summarize the following conversation from a second-person point of view. In the summary, refer to the 'User' as 'you' and the 'Assistant' as the 'GreenMind Therapist'.
+
+Conversation:
+{text_to_summarize}
+
+Summary:"""
     inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
 
     # Generate the summary
