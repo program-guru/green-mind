@@ -37,6 +37,29 @@ async def get_sessions(request: Request):
     
     return [{"id": s[0], "user_id": s[1], "title": s[2]} for s in sessions]
 
+@router.put("/{session_id}", response_model=SessionResponse)
+async def rename_session(session_id: int, session_data: SessionRequest, request: Request):
+    user_id = request.headers.get("x-user-id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+
+    with get_db_cursor(commit=True) as cur:
+        # First, verify the user owns this session
+        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="Not authorized to rename this session")
+
+        # Update the session title
+        cur.execute(
+            "UPDATE chat_sessions SET title = %s WHERE id = %s RETURNING id, user_id, title",
+            (session_data.title, session_id)
+        )
+        updated_session = cur.fetchone()
+        if not updated_session:
+            raise HTTPException(status_code=404, detail="Session not found")
+
+    return {"id": updated_session[0], "user_id": updated_session[1], "title": updated_session[2]}
+
 @router.delete("/{session_id}", status_code=204)
 async def delete_session(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
