@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MoreHorizontal, Plus } from "lucide-react";
-import { getSessions, deleteSession } from "@/services/chat";
+import { getSessions, deleteSession, renameSession } from "@/services/chat";
 import { ChatSession } from "@/lib/types";
 import {
 	DropdownMenu,
@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 import { toast } from "@/components/Layout/Toast";
 import { usePathname } from "next/navigation";
+
 export function NavMain() {
 	const { isMobile } = useSidebar();
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -64,6 +65,7 @@ export function NavMain() {
 			prev.map((s) => (s.id === id ? { ...s, title } : s))
 		);
 		setEditingId(null);
+		renameSession(id, title);
 	};
 
 	const handleDelete = async (id: number) => {

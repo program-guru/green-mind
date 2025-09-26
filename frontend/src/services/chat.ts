@@ -13,7 +13,7 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 	if (!res.ok) {
 		return Promise.reject(data?.message || "Something went wrong");
 	}
-	return data;
+	return data.data;
 };
 
 export const getSessions = async (): Promise<Array<ChatSession>> => {
@@ -96,3 +96,23 @@ export const sendMessage = async (
 		return Promise.reject(err?.toString() || "Could not send message");
 	}
 };
+
+export const renameSession = async (
+	id: number,
+	title: string
+): Promise<ChatSession> => {
+	try {
+		const res = await fetch(
+			`${API_BASE_URL}/chat-service/sessions/${id}`,
+			{
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+				body: JSON.stringify({ title }),
+			}
+		);
+		return await handleResponse<ChatSession>(res);
+	} catch (err: any) {
+		return Promise.reject(err?.toString() || "Could not rename session");
+	}
+}
