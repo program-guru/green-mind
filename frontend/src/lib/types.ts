@@ -51,29 +51,14 @@ export type Message = {
 	content: string;
 };
 
-export interface EmotionData {
-	timestamp: string;
-	emotion: string;
-	intensity: number;
-}
-
-export interface EmotionalShift {
-	from: string;
-	to: string;
-	timestamp: string;
-}
-
-export interface EmotionAnalysis {
-	emotions: EmotionData[];
-	dominantEmotions: string[];
-	emotionalShifts: EmotionalShift[];
+export interface MessageEmotion {
+	messageId: number;
+	scores: Record<string, number>;
 }
 
 export interface SessionSummary {
 	sessionId: number;
 	summary: string;
-	topics: string[];
-	actionItems: string[];
-	emotionalProgress: string;
-	nextSteps: string;
+	messages: Message[];
+	emotions: MessageEmotion[];
 }

@@ -2,8 +2,9 @@ import {
 	ChatSession,
 	Message,
 	SessionSummary,
-	EmotionAnalysis,
 } from "@/lib/types";
+
+import { mockSessionData } from "@/lib/mockData";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -125,6 +126,10 @@ export const renameSession = async (
 export const getSessionSummary = async (
 	id: number
 ): Promise<SessionSummary> => {
+		if (process.env.NODE_ENV === "development") {
+		// Use mock data in development
+		return Promise.resolve(mockSessionData);
+	}
 	try {
 		const res = await fetch(
 			`${API_BASE_URL}/chat-service/sessions/${id}/summary`,
@@ -138,32 +143,6 @@ export const getSessionSummary = async (
 	} catch (err: any) {
 		return Promise.reject(
 			err?.toString() || "Could not fetch session summary"
-		);
-	}
-};
-
-export const getSessionEmotions = async (
-	id: number
-): Promise<EmotionAnalysis> => {
-	if (process.env.NODE_ENV === "development") {
-		// Use mock data in development
-		const { mockEmotionData } = await import("@/lib/mockData");
-		return mockEmotionData;
-	}
-
-	try {
-		const res = await fetch(
-			`${API_BASE_URL}/chat-service/emotions/${id}`,
-			{
-				method: "GET",
-				headers: { "Content-Type": "application/json" },
-				credentials: "include",
-			}
-		);
-		return await handleResponse<EmotionAnalysis>(res);
-	} catch (err: any) {
-		return Promise.reject(
-			err?.toString() || "Could not fetch emotion analysis"
 		);
 	}
 };
