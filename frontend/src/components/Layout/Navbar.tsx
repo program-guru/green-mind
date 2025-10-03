@@ -65,6 +65,18 @@ export function NavbarDemo() {
             </Link>
           ))}
           {user && <ChatbotBadge />}
+          {user && (
+            <Link
+              href="/journal"
+              className="px-3 py-1 rounded-full text-sm font-medium 
+                         text-[#0E5F5F] dark:text-[#B2DFDB] 
+                         hover:text-[#1ABC9C] dark:hover:text-[#4ECDC4] 
+                         hover:bg-white/20 dark:hover:bg-white/10 
+                         transition"
+            >
+              Journal
+            </Link>
+          )}
         </div>
 
         {/* Desktop Buttons & Theme Toggle */}
@@ -191,6 +203,14 @@ export function NavbarDemo() {
                 </Link>
               )}
             </div>
+            {user && (
+              <Link
+                href="/journal"
+                className="mt-3 px-4 py-2 bg-amber-400 text-[#0B3D3D] font-semibold rounded-full text-center shadow-md hover:bg-amber-500 transition"
+              >
+                Journal
+              </Link>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
