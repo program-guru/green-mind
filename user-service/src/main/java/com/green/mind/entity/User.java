@@ -3,6 +3,8 @@ package com.green.mind.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.sql.Date;
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 @Getter
@@ -38,4 +40,8 @@ public class User {
     
     @Column(nullable = false)
     private String emergencyContact;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Journal> journals;
+
 }
