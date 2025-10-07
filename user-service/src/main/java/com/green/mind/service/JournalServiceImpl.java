@@ -7,10 +7,14 @@ import org.springframework.stereotype.Service;
 
 import com.green.mind.dto.JournalRequest;
 import com.green.mind.dto.JournalResponse;
+import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.Journal;
+import com.green.mind.entity.User;
 import com.green.mind.exception.JournalNotFoundException;
 import com.green.mind.exception.NoJournalsFoundException;
+import com.green.mind.exception.UserNotFoundException;
 import com.green.mind.mapper.JournalMapper;
+import com.green.mind.mapper.UserMapper;
 import com.green.mind.repository.JournalRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,10 +25,16 @@ public class JournalServiceImpl implements JournalService {
 
     private final JournalRepository journalRepository;
     private final JournalMapper journalMapper;
+    private final UserService userService;
+    private final UserMapper userMapper;
 
     @Override
-    public JournalResponse createJournal(JournalRequest journalRequest) {
-        Journal journal = journalMapper.mapToModel(journalRequest);
+    public JournalResponse createJournal(JournalRequest journalRequest, String email) {
+        UserResponse existingUser = userService.getUserByEmail(email);
+        if (existingUser == null) {
+            throw new UserNotFoundException("User with Email " + email + " not found.");
+        }
+        Journal journal = journalMapper.mapToModel(journalRequest, userMapper.mapToModel(existingUser));
         return journalMapper.mapToDTO(journalRepository.save(journal));
     }
 
