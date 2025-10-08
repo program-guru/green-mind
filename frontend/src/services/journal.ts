@@ -1,17 +1,94 @@
-export interface JournalEntry {
-  text: string;
-  date: string;
+import {Journal} from "@/lib/types"
+
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const handleResponse = async <T>(res: Response): Promise<T> => {
+	let data: any;
+	try {
+		data = await res.json();
+	} catch {
+		return Promise.reject("Invalid server response");
+	}
+
+	if (!res.ok) {
+		return Promise.reject(data?.message || "Something went wrong");
+	}
+	return data.data;
+};
+
+
+const getAllJournals = async (): Promise<Journal[]> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/user-service/api/user/journals`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+    return await handleResponse<Journal[]>(res);
+  } catch (err: any) {
+    return Promise.reject(err?.toString() || "Could not fetch journals");
+  }
 }
 
-const STORAGE_KEY = "premiumJournal";
+const getJournalById = async (id: number): Promise<Journal> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/user-service/api/journal/${id}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+    return await handleResponse<Journal>(res);
+  } catch (err: any) {
+    return Promise.reject(err?.toString() || "Could not fetch journal");
+  }
+}
 
-export const loadEntries = (): JournalEntry[] => {
-  if (typeof window === "undefined") return [];
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? JSON.parse(saved) : [];
-};
+const createJournal = async (title: string, content: string): Promise<Journal> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/user-service/api/journal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ title, content }),
+    });
+    return await handleResponse<Journal>(res);
+  } catch (err: any) {
+    return Promise.reject(err?.toString() || "Could not create journal");
+  }
+}
 
-export const saveEntries = (entries: JournalEntry[]) => {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-};
+const deleteJournal = async (id: number): Promise<void> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/user-service/api/journal/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+    return await handleResponse<void>(res);
+  } catch (err: any) {
+    return Promise.reject(err?.toString() || "Could not delete journal");
+  }
+}
+
+const updateJournal = async (id: number, title: string, content: string): Promise<Journal> => {
+  try {
+    const res = await fetch(`${API_BASE_URL}/user-service/api/journal/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ title, content }),
+    });
+    return await handleResponse<Journal>(res);
+  } catch (err: any) {
+    return Promise.reject(err?.toString() || "Could not update journal");
+  }
+}
+
+export {
+  getAllJournals,
+  getJournalById,
+  createJournal,
+  deleteJournal,
+  updateJournal
+}

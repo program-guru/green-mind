@@ -62,3 +62,10 @@ export interface SessionSummary {
 	messages: Message[];
 	emotions: MessageEmotion[];
 }
+
+export interface Journal {
+	id: number;
+	title: string;
+	content: string;
+	createdAt: string;
+}
