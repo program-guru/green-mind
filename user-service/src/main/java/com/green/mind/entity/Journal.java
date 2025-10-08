@@ -27,7 +27,7 @@ public class Journal {
     @Column(nullable = false)
     private String content;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private Date createdAt;
 
     @ManyToOne

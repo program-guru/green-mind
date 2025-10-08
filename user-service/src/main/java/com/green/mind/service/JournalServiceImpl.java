@@ -3,13 +3,13 @@ package com.green.mind.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import com.green.mind.dto.JournalRequest;
 import com.green.mind.dto.JournalResponse;
 import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.Journal;
-import com.green.mind.entity.User;
 import com.green.mind.exception.JournalNotFoundException;
 import com.green.mind.exception.NoJournalsFoundException;
 import com.green.mind.exception.UserNotFoundException;
@@ -35,7 +35,11 @@ public class JournalServiceImpl implements JournalService {
             throw new UserNotFoundException("User with Email " + email + " not found.");
         }
         Journal journal = journalMapper.mapToModel(journalRequest, userMapper.mapToModel(existingUser));
-        return journalMapper.mapToDTO(journalRepository.save(journal));
+        try{
+            return journalMapper.mapToDTO(journalRepository.save(journal));
+        } catch (DataIntegrityViolationException e){
+            throw new RuntimeException("Journal entry already exists for this date");
+        }   
     }
 
     @Override

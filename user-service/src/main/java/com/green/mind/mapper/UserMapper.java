@@ -33,7 +33,6 @@ public class UserMapper {
                 .build();
     }
     public User mapToModel(UserResponse user){
-        System.out.println("Control reached here");
         return User.builder()
                 .id(user.getId())
                 .email(user.getEmail())

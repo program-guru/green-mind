@@ -6,6 +6,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class JournalResponse {
+    private int id;
     private String title;
     private String content;
     private String createdAt;

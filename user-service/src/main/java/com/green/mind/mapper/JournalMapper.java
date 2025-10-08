@@ -18,17 +18,16 @@ public class JournalMapper {
                 .content(journal.getContent())
                 .createdAt(String.valueOf(journal.getCreatedAt()))
                 .userId(journal.getUser().getId())
+                .id(journal.getId())
                 .build();
     }
 
     public Journal mapToModel(JournalRequest journalRequest, User user){
-        Journal j = Journal.builder()
+        return Journal.builder()
                 .title(journalRequest.getTitle())
                 .content(journalRequest.getContent())
                 .createdAt(java.sql.Date.valueOf(journalRequest.getCreatedAt()))
                 .user(user)
                 .build();
-        System.out.println("Mapped Journal: " + j);
-        return j;
     }
 }
