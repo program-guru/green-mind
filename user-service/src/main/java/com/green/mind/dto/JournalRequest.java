@@ -8,5 +8,4 @@ import lombok.*;
 public class JournalRequest {
     private String title;
     private String content;
-    private String createdAt;
 }

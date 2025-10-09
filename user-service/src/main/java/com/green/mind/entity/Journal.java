@@ -3,6 +3,8 @@ package com.green.mind.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.sql.Date;
+import java.time.LocalDateTime;
+
 import org.springframework.stereotype.Component;
 
 @Getter
@@ -27,8 +29,9 @@ public class Journal {
     @Column(nullable = false)
     private String content;
 
+    @Builder.Default
     @Column(nullable = false, unique = true)
-    private Date createdAt;
+    private Date createdAt = Date.valueOf(LocalDateTime.now().toLocalDate());
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)

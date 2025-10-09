@@ -12,4 +12,5 @@ public interface JournalService {
     public JournalResponse updateJournal(int id, JournalRequest journalRequest);
     public List<JournalResponse> getAllJournals();
     public List<JournalResponse> getJournalsByUserId(int userId);
+    public Integer getJournalStreakByID(int userId);
 }

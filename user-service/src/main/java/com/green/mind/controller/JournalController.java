@@ -15,6 +15,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JournalController {
     private final JournalService service;
+    
+    @GetMapping("/user/journal/streak")
+    public ResponseEntity<DTO<Integer>> getJournalStreak(@RequestHeader("X-User-Id") int userId) {
+        Integer streak = service.getJournalStreakByID(userId);
+        return ResponseEntity.ok(DTO.<Integer>builder()
+                .success(true)
+                .message("Journal streak fetched successfully")
+                .data(streak)
+                .build());
+    }
 
     @GetMapping("/journal/{id}")
     public ResponseEntity<DTO<JournalResponse>> getJournalById(@PathVariable int id) {

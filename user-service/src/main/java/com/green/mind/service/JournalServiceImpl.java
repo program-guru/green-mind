@@ -65,7 +65,6 @@ public class JournalServiceImpl implements JournalService {
         // Update journal fields
         existingJournal.setTitle(journalRequest.getTitle());
         existingJournal.setContent(journalRequest.getContent());
-        existingJournal.setCreatedAt(java.sql.Date.valueOf(journalRequest.getCreatedAt()));
         // Other fields might need updating depending on your Journal entity
 
         return journalMapper.mapToDTO(journalRepository.save(existingJournal));
@@ -91,5 +90,13 @@ public class JournalServiceImpl implements JournalService {
         return journals.stream()
                 .map(journalMapper::mapToDTO)
                 .collect(Collectors.toList());
+    }
+    @Override
+    public Integer getJournalStreakByID(int userId) {
+        List<Journal> journals = journalRepository.findByUserId(userId);
+        if (journals.isEmpty()) {
+            throw new NoJournalsFoundException("No journals found for user with ID " + userId);
+        }
+        return journalMapper.calculateStreak(journals);
     }
 }
