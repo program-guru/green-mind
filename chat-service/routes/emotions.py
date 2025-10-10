@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Request, HTTPException
-from typing import Dict
 
 from ..db.postgres import get_db_cursor
 from ..models.dto import DTO

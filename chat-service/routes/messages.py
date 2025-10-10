@@ -58,55 +58,8 @@ async def add_message_to_session(session_id: int, message: MessageRequest, reque
         # Trigger emotion analysis in the background
         background_tasks.add_task(analyze_message_emotion, user_message_id, message.content)
 
-    # 2. Retrieve recent chat history to provide context for the model
-    with get_db_cursor() as cur:
-        cur.execute(
-            "SELECT role, content FROM chat_messages WHERE session_id = %s ORDER BY created_at DESC LIMIT 10",
-            (session_id,)
-        )
-        # Fetch and reverse so the oldest message is first
-        history = cur.fetchall()[::-1]
-        chat_history_for_template = [{"role": row[0], "content": row[1]} for row in history]
-
-    # 3. Retrieve RAG Context from your CBT guide
-    rag_context = retrieve_cbt_context(message.content)
-
-    # 4. Construct the prompt with the retrieved context
-    system_prompt = f"""You are an empathetic CBT assistant. If the following context is relevant, use it to inform your response in a supportive and therapeutic way.
----
-CONTEXT FROM CBT GUIDE:
-{rag_context if rag_context else "No specific context found."}
----
-"""
-    messages_for_template = [{"role": "system", "content": system_prompt}]
-    messages_for_template.extend(chat_history_for_template)
-
-    # 5. Generate the AI Response
-    tokenizer = llm_data["tokenizer"]
-    model = llm_data["model"]
-
-    # Format the entire conversation using the model's chat template
-    inputs = tokenizer.apply_chat_template(
-        messages_for_template,
-        add_generation_prompt=True,
-        tokenize=True,
-        return_tensors="pt",
-    ).to(model.device)
-
-    # Generate new tokens
-    outputs = model.generate(
-        inputs,
-        max_new_tokens=256,
-        do_sample=True,
-        temperature=0.6,
-        top_p=0.9,
-        no_repeat_ngram_size=6,     # hard block repeated 6-gram
-        repetition_penalty=1.15,    # soft discouragement of reuse
-        pad_token_id=tokenizer.eos_token_id
-    )
-
-    # Decode only the newly generated part of the response
-    ai_response_text = tokenizer.decode(outputs[0][inputs.shape[-1]:], skip_special_tokens=True)
+    # 2. Generate the AI Response
+    ai_response_text = generate_chat_response(session_id, message.content)
 
     # 3. Save the AI's response and return it
     with get_db_cursor(commit=True) as cur:
