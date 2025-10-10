@@ -258,8 +258,8 @@ const NotebookPage = () => {
               ref={contentRef}
               contentEditable
               suppressContentEditableWarning
-              className="flex-1 w-full border-r-2 border-stone-300 dark:border-zinc-700
-                bg-[repeating-linear-gradient(transparent,transparent_38px,#cbd5e1_39px)] 
+              className="flex-1 w-full
+                bg-[repeating-linear-gradient(transparent,transparent_38px,#93c5fd_39px)]
                 outline-none text-[1.35rem] leading-[2.4rem] text-[#2c2c2c] dark:text-stone-100
                 font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap overflow-y-auto"
               dangerouslySetInnerHTML={{ __html: editContent }}
@@ -289,8 +289,8 @@ const NotebookPage = () => {
               {activeJournal.title}
             </h3>
             <div
-              className="flex-1 w-full border-r-2 border-stone-300 dark:border-zinc-700
-                bg-[repeating-linear-gradient(transparent,transparent_38px,#cbd5e1_39px)] 
+              className="flex-1 w-full
+                bg-[repeating-linear-gradient(transparent,transparent_38px,#93c5fd_39px)]
                 outline-none text-[1.35rem] leading-[2.4rem] text-[#2c2c2c] dark:text-stone-100
                 font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap overflow-y-auto"
               dangerouslySetInnerHTML={{ __html: activeJournal.content }}
