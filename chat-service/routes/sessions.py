@@ -27,7 +27,14 @@ async def create_session(session_data: SessionRequest, request: Request):
     return DTO(
         success=True,
         message="Session created successfully.",
-        data={"id": new_session[0], "user_id": new_session[1], "title": new_session[2], "summary": new_session[3]}
+        data={
+            "id": new_session[0], 
+            "user_id": new_session[1], 
+            "title": new_session[2], 
+            "summary": new_session[3],
+            "messages": [],
+            "emotions": {}
+        }
     )
 
 @router.get("/sessions", response_model=DTO[List[SessionListResponse]])
@@ -95,6 +102,13 @@ async def get_session_details(session_id: int, request: Request):
         if emotion_label and emotion_score is not None:
             emotions_by_message[message_id][emotion_label] = emotion_score
 
+    # Filter out message IDs with empty emotions
+    filtered_emotions = {
+        message_id: emotions 
+        for message_id, emotions in emotions_by_message.items() 
+        if emotions  # Only include if emotions dict is not empty
+    }
+
     # Format the data
     session_data = {
         "id": session_result[0],
@@ -102,7 +116,7 @@ async def get_session_details(session_id: int, request: Request):
         "title": session_result[2],
         "summary": session_result[3],
         "messages": [{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages],
-        "emotions": emotions_by_message
+        "emotions": filtered_emotions
     }
 
     return DTO(
@@ -135,7 +149,14 @@ async def rename_session(session_id: int, session_data: SessionRequest, request:
     return DTO(
         success=True,
         message="Session renamed successfully.",
-        data={"id": updated_session[0], "user_id": updated_session[1], "title": updated_session[2], "summary": updated_session[3]}
+        data={
+            "id": updated_session[0], 
+            "user_id": updated_session[1], 
+            "title": updated_session[2], 
+            "summary": updated_session[3],
+            "messages": [],
+            "emotions": {}
+        }
     )
 
 @router.delete("/session/{session_id}", response_model=DTO)

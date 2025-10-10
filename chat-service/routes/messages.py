@@ -7,7 +7,7 @@ from ..db.postgres import get_db_cursor
 from ..models.dto import DTO
 
 router = APIRouter(
-    prefix="/messages",
+    prefix="/message",
     tags=["chat messages"],
     responses={404: {"description": "Not found"}}
 )
