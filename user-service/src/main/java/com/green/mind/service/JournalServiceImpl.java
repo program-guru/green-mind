@@ -87,7 +87,9 @@ public class JournalServiceImpl implements JournalService {
         if (journals.isEmpty()) {
             throw new NoJournalsFoundException("No journals found for user with ID " + userId);
         }
+        // Assuming Journal has a getDate() method returning a Comparable (e.g., LocalDate or Date)
         return journals.stream()
+                .sorted((j2, j1) -> j1.getCreatedAt().compareTo(j2.getCreatedAt()))
                 .map(journalMapper::mapToDTO)
                 .collect(Collectors.toList());
     }

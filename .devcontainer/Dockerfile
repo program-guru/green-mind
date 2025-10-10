@@ -25,9 +25,10 @@ RUN /opt/venv/bin/pip install --upgrade pip
 
 # Install required Python packages
 RUN /opt/venv/bin/pip install \
-    "fastapi[standard]==0.116.2" \
+    # Core web framework
+    "fastapi[standard]==0.117.1" \
     "pydantic==2.11.9" \
-    "torch==2.3.0+cpu" -f https://download.pytorch.org/whl/cpu/torch_stable.html \
+    "torch==2.8.0" \
     "numpy==2.2.6" \
     "scipy==1.15.3" \
     \
@@ -38,18 +39,22 @@ RUN /opt/venv/bin/pip install \
     "girth==0.8.0" \
     "pandas==2.3.2" \
     \
-    # Transformers + HuggingFace Hub
+    # Transformers + Accelerate + HuggingFace Hub
     "transformers==4.56.2" \
     "accelerate==1.10.1" \
-    "huggingface-hub==0.35.0" \
+    "huggingface-hub==0.35.1" \
+    \
+    # Model compression / quantization (GPU-only)
+    "bitsandbytes==0.47.0" \
+    "peft==0.17.1" \
     \
     # Sentence embeddings
-    "sentence-transformers==5.1.0" \
+    "sentence-transformers==5.1.1" \
     \
     # PDF handling
     "PyPDF2==3.0.1" \
     \
-    # LlamaIndex components
+    # LlamaIndex components (kept in sync with 0.6.x APIs)
     "llama-index-llms-huggingface==0.6.1" \
     "llama-index-embeddings-huggingface==0.6.1" \
     "llama-index-vector-stores-postgres==0.6.8" \
@@ -62,7 +67,10 @@ RUN /opt/venv/bin/pip install \
     \
     # Misc NLP deps
     "protobuf==6.32.1" \
-    "sentencepiece==0.2.1"
+    "sentencepiece==0.2.1" \
+    \
+    # Torch's custom kernel library
+    "triton==3.4.0"
 
 # Change ownership of the venv to the non-root 'vscode' user
 RUN chown -R vscode:vscode /opt/venv

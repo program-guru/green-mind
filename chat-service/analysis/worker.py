@@ -10,7 +10,7 @@ torch.set_float32_matmul_precision('high')
 
 emotion_classifier = pipeline(
     "text-classification",
-    model="bhadresh-savani/distilbert-base-uncased-emotion",
+    model="cirimus/modernbert-large-go-emotions",
     top_k=None # This ensures we get scores for all 27 emotions
 )
 
@@ -20,7 +20,7 @@ def analyze_message_emotion(message_id: int, message_text: str):
         # The classifier returns a list of dictionaries for all labels
         results = emotion_classifier(message_text)
         
-        # results[0] contains all emotions with their scores
+        # results[0] contains all 27 emotions with their scores
         all_emotions = results[0]
         
         # Save all emotions to the database
