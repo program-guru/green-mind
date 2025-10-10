@@ -25,23 +25,19 @@ RUN /opt/venv/bin/pip install --upgrade pip
 
 # Install required Python packages
 RUN /opt/venv/bin/pip install \
-    "fastapi[standard]==0.116.2" \
-    "pydantic==2.11.9" \
-    "torch==2.3.0+cpu" -f https://download.pytorch.org/whl/cpu/torch_stable.html \
-    "numpy==2.2.6" \
-    "scipy==1.15.3" \
+    # Core web framework
+    "fastapi[standard]" \
+    "pydantic" \
+    "torch" \
     \
-    # The CAT simulator library
-    "catsim==0.17.3" \
+    # Transformers + Accelerate + HuggingFace Hub
+    "transformers" \
+    "accelerate" \
+    "huggingface-hub" \
     \
-    # The IRT calibration library for the offline script
-    "girth==0.8.0" \
-    "pandas==2.3.2" \
-    \
-    # Transformers + HuggingFace Hub
-    "transformers==4.56.2" \
-    "accelerate==1.10.1" \
-    "huggingface-hub==0.35.0" \
+    # Model compression / quantization (GPU-only)
+    "bitsandbytes" \
+    "peft" \
     \
     # Sentence embeddings
     "sentence-transformers==5.1.0" \
@@ -49,10 +45,10 @@ RUN /opt/venv/bin/pip install \
     # PDF handling
     "PyPDF2==3.0.1" \
     \
-    # LlamaIndex components
-    "llama-index-llms-huggingface==0.6.1" \
-    "llama-index-embeddings-huggingface==0.6.1" \
-    "llama-index-vector-stores-postgres==0.6.8" \
+    # LlamaIndex components (kept in sync with 0.6.x APIs)
+    "llama-index-llms-huggingface" \
+    "llama-index-embeddings-huggingface" \
+    "llama-index-vector-stores-postgres" \
     \
     # Database
     "psycopg2-binary==2.9.10" \
@@ -61,8 +57,11 @@ RUN /opt/venv/bin/pip install \
     "python-dotenv==1.1.1" \
     \
     # Misc NLP deps
-    "protobuf==6.32.1" \
-    "sentencepiece==0.2.1"
+    "protobuf" \
+    "sentencepiece" \
+    \
+    # Torch's custom kernel library
+    "triton==3.4.0"
 
 # Change ownership of the venv to the non-root 'vscode' user
 RUN chown -R vscode:vscode /opt/venv

@@ -2,7 +2,8 @@ from pydantic import BaseModel
 from typing import Optional
 
 class SessionRequest(BaseModel):
-    title: Optional[str] = 'New Chat'
+    user_id: str
+    session_name: Optional[str] = 'New Chat'
 
 class SessionResponse(BaseModel):
     id: int
