@@ -12,7 +12,7 @@ from huggingface_hub import login
 from .llm import llm_data
 
 # Import the routers
-from .routes import sessions_router, messages_router, emotions_router
+from .routes import sessions_router, messages_router
 
 # --- Configuration ---
 logging.basicConfig(level=logging.INFO)
@@ -75,4 +75,3 @@ app = FastAPI(title="Chat Service", lifespan=lifespan, redirect_slashes=False)
 # Include the routers
 app.include_router(sessions_router)
 app.include_router(messages_router)
-app.include_router(emotions_router)

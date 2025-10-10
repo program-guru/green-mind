@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Request, HTTPException, BackgroundTasks
-from typing import List
 
 from ..analysis.worker import analyze_message_emotion
 from ..llm.generation import generate_chat_response
@@ -12,30 +11,6 @@ router = APIRouter(
     tags=["chat messages"],
     responses={404: {"description": "Not found"}}
 )
-
-@router.get("/{session_id}", response_model=DTO[List[MessageResponse]])
-async def get_session_messages(session_id: int, request: Request):
-    user_id = request.headers.get("x-user-id")
-    if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
-        
-    # Verify the user owns this session
-    with get_db_cursor() as cur:
-        cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
-        if not cur.fetchone():
-            raise HTTPException(status_code=403, detail="Not authorized to access this session")
-            
-        cur.execute(
-            "SELECT id, session_id, role, content FROM chat_messages WHERE session_id = %s ORDER BY created_at ASC", 
-            (session_id,)
-        )
-        messages = cur.fetchall()
-    
-    return DTO(
-        success=True,
-        message="Messages retrieved successfully.",
-        data=[{"id": m[0], "session_id": m[1], "role": m[2], "content": m[3]} for m in messages]
-    )
 
 @router.post("/{session_id}", response_model=DTO[MessageResponse])
 async def add_message_to_session(session_id: int, message: MessageRequest, request: Request, background_tasks: BackgroundTasks):
