@@ -1,10 +1,10 @@
 # main.py
+import logging
 import torch
 import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from transformers import AutoTokenizer, AutoModelForCausalLM
-import logging
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from contextlib import asynccontextmanager
 from huggingface_hub import login
 
@@ -18,7 +18,9 @@ from .routes import sessions_router, messages_router, emotions_router
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "mindpadi/gpt2"
+load_dotenv()
+
+MODEL_ID = "menzo-ai/mental-health-chatbot"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,10 +39,15 @@ async def lifespan(app: FastAPI):
 {{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
 {% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
+        quantization_config = BitsAndBytesConfig(
+            load_in_8bit=True,
+        )
+
         # Load model
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
-            torch_dtype=torch.bfloat16,
+            dtype=torch.float16,
+            quantization_config=quantization_config,
             device_map="auto",
         )
 
