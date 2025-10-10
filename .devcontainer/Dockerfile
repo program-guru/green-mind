@@ -27,42 +27,16 @@ RUN /opt/venv/bin/pip install --upgrade pip
 RUN /opt/venv/bin/pip install \
     "fastapi[standard]==0.116.2" \
     "pydantic==2.11.9" \
-    "torch==2.3.0+cpu" -f https://download.pytorch.org/whl/cpu/torch_stable.html \
     "numpy==2.2.6" \
     "scipy==1.15.3" \
     \
-    # The CAT simulator library
-    "catsim==0.17.3" \
-    \
-    # The IRT calibration library for the offline script
-    "girth==0.8.0" \
     "pandas==2.3.2" \
-    \
-    # Transformers + HuggingFace Hub
-    "transformers==4.56.2" \
-    "accelerate==1.10.1" \
-    "huggingface-hub==0.35.0" \
-    \
-    # Sentence embeddings
-    "sentence-transformers==5.1.0" \
-    \
-    # PDF handling
-    "PyPDF2==3.0.1" \
-    \
-    # LlamaIndex components
-    "llama-index-llms-huggingface==0.6.1" \
-    "llama-index-embeddings-huggingface==0.6.1" \
-    "llama-index-vector-stores-postgres==0.6.8" \
     \
     # Database
     "psycopg2-binary==2.9.10" \
     \
     # Env management
-    "python-dotenv==1.1.1" \
-    \
-    # Misc NLP deps
-    "protobuf==6.32.1" \
-    "sentencepiece==0.2.1"
+    "python-dotenv==1.1.1"
 
 # Change ownership of the venv to the non-root 'vscode' user
 RUN chown -R vscode:vscode /opt/venv
