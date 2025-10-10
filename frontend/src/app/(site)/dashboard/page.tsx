@@ -15,32 +15,14 @@ import {
 } from "lucide-react";
 import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 // Temporary data for demonstration
-const stats = [
-	{
-		title: "Total Sessions",
-		value: "24",
-		icon: MessageCircle,
-		description: "Active chat conversations",
-	},
-	{
-		title: "Mood Score",
-		value: "8.5",
-		icon: Brain,
-		description: "Average emotional wellbeing",
-	},
-	{
-		title: "Streak",
-		value: "7",
-		icon: Activity,
-		description: "Days of continuous engagement",
-	},
-	{
-		title: "Check-ins",
-		value: "15",
-		icon: CalendarDays,
-		description: "Mental wellness assessments",
-	},
-];
+interface Stat {
+	title: string;
+	value: string;
+	icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+	description: string;
+}
+
+
 
 const recentInsights = [
 	{
@@ -63,18 +45,58 @@ const recentInsights = [
 
 const DashboardPage = () => {
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
-
+	const [loading, setLoading] = useState<boolean>(true);
 	useEffect(() => {
 		const fetchSessions = async () => {
+			setLoading(true);
 			try {
 				const data = await getSessions();
 				setSessions(data);
 			} catch (error) {
 				console.error("Failed to fetch sessions:", error);
+			} finally {
+				setLoading(false);
 			}
 		};
 		fetchSessions();
 	}, []);
+
+	if (loading) {
+		return (
+			<div className="min-h-screen bg-gradient-to-br from-green-50 to-white dark:from-gray-900 dark:to-gray-950 transition-colors duration-300 flex items-center justify-center">
+				<div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-500"></div>
+			</div>
+		);
+	}
+
+
+	const stats: Stat[] = [
+		{
+			title: "Total Sessions",
+			value: sessions.length.toString(),
+			icon: MessageCircle,
+			description: "Active chat conversations",
+		},
+		{
+			title: "Mood Score",
+			value: "8.5",
+			icon: Brain,
+			description: "Average emotional wellbeing",
+		},
+		{
+			title: "Streak",
+			value: "7",
+			icon: Activity,
+			description: "Days of continuous engagement",
+		},
+		{
+			title: "Check-ins",
+			value: "15",
+			icon: CalendarDays,
+			description: "Mental wellness assessments",
+		},
+	];
+
 
 	return (
 		<ProtectedRoute>

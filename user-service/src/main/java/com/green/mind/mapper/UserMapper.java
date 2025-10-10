@@ -32,4 +32,15 @@ public class UserMapper {
                 .emergencyContact(user.getEmergencyContact())
                 .build();
     }
+    public User mapToModel(UserResponse user){
+        return User.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .name(user.getName())
+                .password(user.getPassword())
+                .dob(java.sql.Date.valueOf(user.getDob()))
+                .mobileNumber(user.getMobileNumber())
+                .emergencyContact(user.getEmergencyContact())
+                .build();
+    }
 }

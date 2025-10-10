@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
-MODEL_ID = "menzo-ai/mental-health-chatbot"
+MODEL_ID = "mindpadi/gpt2"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -39,15 +39,10 @@ async def lifespan(app: FastAPI):
 {{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
 {% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
-        quantization_config = BitsAndBytesConfig(
-            load_in_8bit=True,
-        )
-
         # Load model
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             dtype=torch.float16,
-            quantization_config=quantization_config,
             device_map="auto",
         )
 

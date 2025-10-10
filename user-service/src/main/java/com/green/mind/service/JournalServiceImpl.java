@@ -1,0 +1,102 @@
+package com.green.mind.service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+
+import com.green.mind.dto.JournalRequest;
+import com.green.mind.dto.JournalResponse;
+import com.green.mind.dto.UserResponse;
+import com.green.mind.entity.Journal;
+import com.green.mind.exception.JournalNotFoundException;
+import com.green.mind.exception.NoJournalsFoundException;
+import com.green.mind.exception.UserNotFoundException;
+import com.green.mind.mapper.JournalMapper;
+import com.green.mind.mapper.UserMapper;
+import com.green.mind.repository.JournalRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class JournalServiceImpl implements JournalService {
+
+    private final JournalRepository journalRepository;
+    private final JournalMapper journalMapper;
+    private final UserService userService;
+    private final UserMapper userMapper;
+
+    @Override
+    public JournalResponse createJournal(JournalRequest journalRequest, String email) {
+        UserResponse existingUser = userService.getUserByEmail(email);
+        if (existingUser == null) {
+            throw new UserNotFoundException("User with Email " + email + " not found.");
+        }
+        Journal journal = journalMapper.mapToModel(journalRequest, userMapper.mapToModel(existingUser));
+        try{
+            return journalMapper.mapToDTO(journalRepository.save(journal));
+        } catch (DataIntegrityViolationException e){
+            throw new RuntimeException("Journal entry already exists for this date");
+        }   
+    }
+
+    @Override
+    public JournalResponse getJournalById(int id) {
+        Journal journal = journalRepository.findById(id)
+                .orElseThrow(() -> new JournalNotFoundException("Journal with ID " + id + " not found"));
+        return journalMapper.mapToDTO(journal);
+    }
+
+    @Override
+    public void deleteJournalById(int id) {
+        if (!journalRepository.existsById(id)) {
+            throw new JournalNotFoundException("Cannot delete. Journal with ID " + id + " not found");
+        }
+        journalRepository.deleteById(id);
+    }
+
+    @Override
+    public JournalResponse updateJournal(int id, JournalRequest journalRequest) {
+        Journal existingJournal = journalRepository.findById(id)
+                .orElseThrow(() -> new JournalNotFoundException("Cannot update. Journal with ID " + id + " not found"));
+
+        // Update journal fields
+        existingJournal.setTitle(journalRequest.getTitle());
+        existingJournal.setContent(journalRequest.getContent());
+        // Other fields might need updating depending on your Journal entity
+
+        return journalMapper.mapToDTO(journalRepository.save(existingJournal));
+    }
+
+    @Override
+    public List<JournalResponse> getAllJournals() {
+        List<Journal> journals = journalRepository.findAll();
+        if (journals.isEmpty()) {
+            throw new NoJournalsFoundException("No journals found");
+        }
+        return journals.stream()
+                .map(journalMapper::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<JournalResponse> getJournalsByUserId(int userId) {
+        List<Journal> journals = journalRepository.findByUserId(userId);
+        if (journals.isEmpty()) {
+            throw new NoJournalsFoundException("No journals found for user with ID " + userId);
+        }
+        return journals.stream()
+                .map(journalMapper::mapToDTO)
+                .collect(Collectors.toList());
+    }
+    @Override
+    public Integer getJournalStreakByID(int userId) {
+        List<Journal> journals = journalRepository.findByUserId(userId);
+        if (journals.isEmpty()) {
+            throw new NoJournalsFoundException("No journals found for user with ID " + userId);
+        }
+        return journalMapper.calculateStreak(journals);
+    }
+}
