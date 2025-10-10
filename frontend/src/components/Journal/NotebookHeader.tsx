@@ -3,26 +3,34 @@
 import { Button } from "@/components/ui/button";
 import { Save } from "lucide-react";
 import { format } from "date-fns";
+import { Input } from "@/components/ui/input";
+import { Patrick_Hand } from "next/font/google";
+
+const patrickHand = Patrick_Hand({ weight: "400", subsets: ["latin"], display: "swap" });
 
 export default function NotebookHeader({
   title,
+  onChangeTitle,
   onSave,
-  onCancel,
-  isCreating = false,
 }: {
   title: string;
   onSave: () => void;
-  onCancel?: () => void;
+  onChangeTitle: (title: string) => void;
   isCreating?: boolean;
 }) {
   return (
     <div className="mb-6 flex justify-between items-center">
       <div>
-        <h2 className="text-3xl font-bold">{isCreating ? "New Journal Entry" : "Edit Journal"}</h2>
-        <p className="text-zinc-500">Today, {format(new Date(), "MMMM d, yyyy")}</p>
+        <h2 className="text-accent-foreground text-2xl font-bold">{format(new Date(), "MMMM d, yyyy")}</h2>
       </div>
       <div className="flex gap-2">
-        {onCancel && <Button onClick={onCancel} variant="outline">Cancel</Button>}
+            <Input
+              type="text"
+              value={title}
+              onChange={(e) => onChangeTitle(e.target.value)}
+              placeholder="Entry Title"
+              className={`!w-full mb-4 !py-2 !text-2xl !font-bold !border-none !outline-none text-zinc-800 dark:text-zinc-100 ${patrickHand.className}`}
+            />
         <Button onClick={onSave} className="bg-teal-600 hover:bg-teal-700">
           <Save size={18} className="mr-1"/> Save
         </Button>

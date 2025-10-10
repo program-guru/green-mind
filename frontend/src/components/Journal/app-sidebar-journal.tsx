@@ -12,7 +12,7 @@ export function AppSidebarJournal({ ...props }: React.ComponentProps<typeof Side
     <Sidebar {...props}>
       <SidebarHeader>
         <div className="w-full flex justify-center items-center">
-          <Link href={"/"}>
+          <Link href={"/"} className="w-full flex justify-center items-center py-4">
             <Image src="/images/logo.png" alt="Logo" width={200} height={200} className="w-[50%] rounded-lg"/>
           </Link>
         </div>
