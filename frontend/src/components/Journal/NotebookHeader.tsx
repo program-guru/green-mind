@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Save } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { Input } from "@/components/ui/input";
 import { Patrick_Hand } from "next/font/google";
 
@@ -12,29 +12,33 @@ export default function NotebookHeader({
   title,
   onChangeTitle,
   onSave,
+  createdAt,
 }: {
   title: string;
   onSave: () => void;
   onChangeTitle: (title: string) => void;
-  isCreating?: boolean;
+  createdAt: string;
 }) {
   return (
-    <div className="mb-6 flex justify-between items-center">
-      <div>
-        <h2 className="text-accent-foreground text-2xl font-bold">{format(new Date(), "MMMM d, yyyy")}</h2>
+    <>
+      <div className="mb-6 flex justify-between items-center">
+        <div>
+          <h2 className="text-accent-foreground text-2xl font-bold">{format(parseISO(createdAt), "MMMM d, yyyy")}</h2>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={onSave} className="bg-teal-600 hover:bg-teal-700">
+            <Save size={18} className="mr-1" /> Save
+          </Button>
+        </div>
+
       </div>
-      <div className="flex gap-2">
-            <Input
-              type="text"
-              value={title}
-              onChange={(e) => onChangeTitle(e.target.value)}
-              placeholder="Entry Title"
-              className={`!w-full mb-4 !py-2 !text-2xl !font-bold !border-none !outline-none text-zinc-800 dark:text-zinc-100 ${patrickHand.className}`}
-            />
-        <Button onClick={onSave} className="bg-teal-600 hover:bg-teal-700">
-          <Save size={18} className="mr-1"/> Save
-        </Button>
-      </div>
-    </div>
+      <Input
+        type="text"
+        value={title}
+        onChange={(e) => onChangeTitle(e.target.value)}
+        placeholder="Entry Title"
+        className={`!w-full mb-4 !py-2 !text-2xl !font-bold !border-none !outline-none text-zinc-800 dark:text-teal-500 ${patrickHand.className}`}
+      />
+    </>
   );
 }

@@ -1,18 +1,13 @@
 "use client"
-
+import Link from "next/link"
 import {
-    BadgeCheck,
-    Bell,
     ChevronsUpDown,
-    CreditCard,
     LogOut,
-    Sparkles,
 } from "lucide-react"
 
 import {
     DropdownMenu,
     DropdownMenuContent,
-    DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
@@ -27,7 +22,7 @@ import {
 import { useAuth } from "@/context/AuthContext"
 export function NavUser() {
 
-    const { user,logout } = useAuth();
+    const { user, logout } = useAuth();
     const { isMobile } = useSidebar()
 
     if (!user) {
@@ -59,7 +54,7 @@ export function NavUser() {
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg gap-y-1"
                         side={isMobile ? "bottom" : "right"}
                         align="end"
                         sideOffset={4}
@@ -86,9 +81,15 @@ export function NavUser() {
                                 onClick={logout}
                                 className="bg-red-400 focus:bg-red-800 focus:text-white cursor-pointer text-white w-full text-left px-2 py-1 rounded duration-200 transition"
                             >
-                                <LogOut color="white"/>
+                                <LogOut color="white" />
                                 Logout
                             </button>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/profile">Profile</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/dashboard">Dashboard</Link>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

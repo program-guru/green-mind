@@ -1,13 +1,22 @@
 "use client";
-
+import React, {useEffect} from "react";
 import { AppSidebarJournal } from "@/components/Journal/app-sidebar-journal";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import Link from "next/link";
 import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 import { Separator } from "@/components/ui/separator";
-
+import { getStreak } from "@/services/journal";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+    const [streak, setStreak] = React.useState<number | null>(null);
+    useEffect(() => {
+        const getStreakFromServer = async () => {
+            const streak = await getStreak();
+            setStreak(streak);
+        }
+        getStreakFromServer();
+
+    }, []);
     return (
         <ProtectedRoute>
             <SidebarProvider>
@@ -22,7 +31,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                                 <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                                 <Link href={"/"}>Green Mind</Link>
                             </div>
-                            <div>
+                            <div className="flex items-center space-x-4">
+                                {streak !== null && (
+                                    <div
+                                        className={`flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                            ${streak >= 5
+                                                ? "bg-orange-500 text-white"
+                                                : streak >= 2
+                                                ? "bg-yellow-200 text-gray-900"
+                                                : "bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+                                            }`}
+                                    >
+                                        <span className="mr-1">🔥</span>
+                                        {streak} {streak === 1 ? "day" : "days"}
+                                    </div>
+                                )}
+                                {/* Theme toggler */}
                                 <AnimatedThemeToggler />
                             </div>
                         </div>
