@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessions } from "@/services/chat";
-import { ChatSession } from "@/lib/types";
+import { ChatSession, Journal } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -14,6 +14,9 @@ import {
 	ArrowRight,
 } from "lucide-react";
 import ProtectedRoute from "@/components/Layout/ProtectedRoute";
+import { toast } from "@/components/Layout/Toast";
+import { getAllJournals, getStreak } from "@/services/journal";
+import { set } from "date-fns";
 // Temporary data for demonstration
 interface Stat {
 	title: string;
@@ -23,29 +26,11 @@ interface Stat {
 }
 
 
-
-const recentInsights = [
-	{
-		title: "Stress Management",
-		description:
-			"You've shown improved coping mechanisms in high-pressure situations",
-		date: "2 days ago",
-	},
-	{
-		title: "Sleep Pattern",
-		description: "Your sleep schedule has been more consistent this week",
-		date: "4 days ago",
-	},
-	{
-		title: "Anxiety Levels",
-		description: "Reduced anxiety symptoms noted in recent conversations",
-		date: "1 week ago",
-	},
-];
-
 const DashboardPage = () => {
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
 	const [loading, setLoading] = useState<boolean>(true);
+	const [journals, setJournals] = useState<Journal[]>([]);
+	const [journalStreak,setJournalStreak] = useState<Number>(0)
 	useEffect(() => {
 		const fetchSessions = async () => {
 			setLoading(true);
@@ -53,12 +38,36 @@ const DashboardPage = () => {
 				const data = await getSessions();
 				setSessions(data);
 			} catch (error) {
-				console.error("Failed to fetch sessions:", error);
+				toast.error("Failed to load chat sessions");
 			} finally {
 				setLoading(false);
 			}
 		};
+		const fetchJournals = async () => {
+			setLoading(true);
+			try {
+				const data = await getAllJournals();
+				setJournals(data);
+			} catch (error) {
+				toast.error("Failed to load journals");
+			} finally {
+				setLoading(false);
+			}
+		};
+		const getJournalStreak = async () => {
+			setLoading(true);
+			try {
+				const streak = await getStreak();
+				setJournalStreak(streak);	
+			} catch (error) {
+				toast.error("Failed to fetch journal streak");
+			} finally {
+				setLoading(false);
+			}
+		};
+		fetchJournals();
 		fetchSessions();
+		getJournalStreak();
 	}, []);
 
 	if (loading) {
@@ -84,8 +93,8 @@ const DashboardPage = () => {
 			description: "Average emotional wellbeing",
 		},
 		{
-			title: "Streak",
-			value: "7",
+			title: "Journal Streak",
+			value: journalStreak?.toString() || "Couldnt Fetch",
 			icon: Activity,
 			description: "Days of continuous engagement",
 		},
@@ -107,11 +116,10 @@ const DashboardPage = () => {
 							Welcome Back
 						</h1>
 						<p className="text-gray-600 dark:text-gray-400 mt-2">
-							Track your mental wellness journey and chat
+							Track your mental wellness journey, chat and journal
 							history
 						</p>
 					</div>
-
 					{/* Stats Grid */}
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
 						{stats.map((stat, index) => (
@@ -138,9 +146,9 @@ const DashboardPage = () => {
 					</div>
 
 					{/* Main Content Grid */}
-					<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 						{/* Recent Chat Sessions */}
-						<Card className="lg:col-span-2 bg-white/80 dark:bg-gray-800/50 border-none shadow-md">
+						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md">
 							<CardHeader>
 								<CardTitle className="text-xl text-gray-900 dark:text-gray-100">
 									Recent Conversations
@@ -207,32 +215,33 @@ const DashboardPage = () => {
 							</CardContent>
 						</Card>
 
-						{/* Wellness Insights */}
-						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md">
+						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md ">
 							<CardHeader>
 								<CardTitle className="text-xl text-gray-900 dark:text-gray-100">
-									Wellness Insights
+									Your Journalling History
 								</CardTitle>
 							</CardHeader>
-							<CardContent>
+							<CardContent className="overflow-auto">
 								<div className="space-y-4">
-									{recentInsights.map(
-										(insight, index) => (
+									{journals.map(
+										(journal, index) => (
 											<div
 												key={index}
 												className="p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50"
 											>
+												<Link href={`/dashboard/journal/${journal.id}`}>
 												<h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
-													{insight.title}
+													{journal.title}
 												</h3>
 												<p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
 													{
-														insight.description
+														journal.content
 													}
 												</p>
 												<span className="text-xs text-gray-500 dark:text-gray-400">
-													{insight.date}
+													{journal.createdAt}
 												</span>
+												</Link>
 											</div>
 										)
 									)}

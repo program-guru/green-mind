@@ -17,7 +17,7 @@ interface NotebookContentProps {
 const NotebookContent = forwardRef<HTMLDivElement, NotebookContentProps>(
   ({ activeJournal, title, onChangeTitle, canEdit, onSave, journalContent }, ref) => {
     const contentRef = useRef<HTMLDivElement>(null);
-
+    console.log("Rendering NotebookContent with canEdit:", canEdit);
     // Expose a method for parent to grab content
     useImperativeHandle(ref, () => contentRef.current!);
 
@@ -37,12 +37,13 @@ const NotebookContent = forwardRef<HTMLDivElement, NotebookContentProps>(
     }
 
     return (
-      <div className="flex-1 flex flex-col p-6 bg-[url('/images/paper-texture.png')] bg-cover relative">
+      <div className="flex-1 flex flex-col p-6 bg-cover relative">
         <NotebookHeader
           title={title}
           onChangeTitle={onChangeTitle}
           onSave={onSave}
           createdAt={activeJournal.createdAt}
+          canEdit={canEdit}
         />
         <div
           ref={contentRef}
@@ -51,7 +52,7 @@ const NotebookContent = forwardRef<HTMLDivElement, NotebookContentProps>(
           className="flex-1 w-full
             bg-[repeating-linear-gradient(transparent,transparent_38px,#93c5fd_39px)]
             outline-none text-[1.35rem] leading-[2.4rem] text-[#2c2c2c] dark:text-stone-100
-            font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap overflow-y-auto"
+            font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap overflow-y-auto min-h-[20vh]"
           dangerouslySetInnerHTML={{ __html: journalContent }}
         />
       </div>

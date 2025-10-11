@@ -13,11 +13,13 @@ export default function NotebookHeader({
   onChangeTitle,
   onSave,
   createdAt,
+  canEdit,
 }: {
   title: string;
   onSave: () => void;
   onChangeTitle: (title: string) => void;
   createdAt: string;
+  canEdit: boolean;
 }) {
   return (
     <>
@@ -25,11 +27,14 @@ export default function NotebookHeader({
         <div>
           <h2 className="text-accent-foreground text-2xl font-bold">{format(parseISO(createdAt), "MMMM d, yyyy")}</h2>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={onSave} className="bg-teal-600 hover:bg-teal-700">
-            <Save size={18} className="mr-1" /> Save
-          </Button>
-        </div>
+        {canEdit && (
+
+          <div className="flex gap-2">
+            <Button onClick={onSave} className="bg-teal-600 hover:bg-teal-700">
+              <Save size={18} className="mr-1" /> Save
+            </Button>
+          </div>
+        )}
 
       </div>
       <Input

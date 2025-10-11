@@ -5,18 +5,16 @@ import NotebookContent from "./NotebookContent";
 import { Journal } from "@/lib/types";
 import { updateJournal } from "@/services/journal";
 import { toast } from "@/components/Layout/Toast";
-import { isToday, isYesterday } from "date-fns";  
 
 interface NotebookPageProps {
   journal: Journal | null;
+  canEdit: boolean;
 }
 
-export default function NotebookPage({ journal }: NotebookPageProps) {
+export default function NotebookPage({ journal, canEdit }: NotebookPageProps) {
   const [activeJournal, setActiveJournal] = useState<Journal | null>(journal);
-  const [editTitle, setEditTitle] = useState(journal?.title || "");
-  const [canEdit, setCanEdit] = useState(true); 
+  const [editTitle, setEditTitle] = useState(journal?.title || ""); 
   const [journalContent, setJournalContent] = useState(journal?.content || "");
-
   const contentRef = useRef<HTMLDivElement>(null);
 
   const handleSave = async () => {
@@ -36,19 +34,10 @@ export default function NotebookPage({ journal }: NotebookPageProps) {
     }
   };
 
-  const canEditFunction = () => {
-    if (!activeJournal) return false;
-    const date = new Date(activeJournal.createdAt);
-    return isToday(date) || isYesterday(date);
-  }
-
-  useEffect(() => {
-    setCanEdit(canEditFunction());
-  }, []);
 
   if (!activeJournal) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-white dark:bg-gray-900">
+      <div className="w-full h-screen flex items-center justify-center bg-teal-300 dark:bg-gray-900">
         <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow text-center max-w-md border border-gray-200 dark:border-gray-700">
           <h2 className="text-2xl font-semibold mb-2 text-gray-900 dark:text-gray-100">
             No Journal Selected
