@@ -1,6 +1,6 @@
 import * as React from "react";
 import Image from "next/image";
-import { NavMain } from "@/components/ui/nav-main-chat";
+import { NavMain } from "@/components/Chat/nav-main-chat";
 import {
 	Sidebar,
 	SidebarContent,

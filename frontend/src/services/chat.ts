@@ -4,9 +4,10 @@ import {
 	SessionSummary,
 } from "@/lib/types";
 
-import { mockSessionData } from "@/lib/mockData";
+import { mockSessionData, mockSessions } from "@/lib/mockData";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const USE_MOCK_CHAT_SERVICE = process.env.NEXT_PUBLIC_CHATSERVICE === "false";
 
 const handleResponse = async <T>(res: Response): Promise<T> => {
 	let data: any;
@@ -23,6 +24,9 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 };
 
 export const getSessions = async (): Promise<Array<ChatSession>> => {
+	if (USE_MOCK_CHAT_SERVICE) {
+		return Promise.resolve(mockSessions);
+	}
 	try {
 		const res = await fetch(`${API_BASE_URL}/chat-service/sessions`, {
 			method: "GET",
@@ -38,6 +42,10 @@ export const getSessions = async (): Promise<Array<ChatSession>> => {
 export const getSessionMessages = async (
 	id: number
 ): Promise<Array<Message>> => {
+	if (USE_MOCK_CHAT_SERVICE) {
+		// Use mock data in development
+		return Promise.resolve(mockSessionData.messages);
+	}
 	try {
 		const res = await fetch(
 			`${API_BASE_URL}/chat-service/messages/${id}`,
@@ -126,7 +134,7 @@ export const renameSession = async (
 export const getSessionSummary = async (
 	id: number
 ): Promise<SessionSummary> => {
-		if (process.env.NODE_ENV === "development") {
+		if (USE_MOCK_CHAT_SERVICE) {
 		// Use mock data in development
 		return Promise.resolve(mockSessionData);
 	}

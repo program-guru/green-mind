@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/components/ui/app-sidebar-chat"
+import { AppSidebar } from "@/components/Chat/app-sidebar-chat"
 import Link from "next/link"
 import { Separator } from "@/components/ui/separator"
 import {

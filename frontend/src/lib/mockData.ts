@@ -202,3 +202,8 @@ export const mockJournalEmotions = {
   frustration: 0,
   nostalgia: 0,
 };
+
+export const mockSessions = [
+  { id: 1, title: "Coping with Work Stress" },
+  { id: 2, title: "Managing Anxiety" },
+]

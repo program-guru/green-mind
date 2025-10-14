@@ -38,7 +38,7 @@ export function NavMain() {
 			console.log("Fetched sessions:", data);
 			setSessions(data);
 		} catch (error) {
-			console.error("Failed to fetch chat sessions:", error);
+			toast.error("Could not load chat sessions. Please try again.");
 			setSessions([]);
 		} finally {
 			setIsLoading(false);
