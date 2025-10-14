@@ -1,0 +1,44 @@
+[
+    {
+        "item_id": "gad1",
+        "Text": "Feeling nervous, anxious, or on edge",
+        "A": 2.4574704377998,
+        "B": [-0.349698771222953, 0.954530146600178, 1.67700397892284]
+    },
+    {
+        "item_id": "gad2",
+        "Text": "Not being able to stop or control worrying",
+        "A": 3.87637041078517,
+        "B": [0.07765717600431, 0.98867463516914, 1.63669445632916]
+    },
+    {
+        "item_id": "gad3",
+        "Text": "Worrying too much about different things",
+        "A": 2.76691403574605,
+        "B": [-0.421683430841598, 0.692081466553201, 1.46806009274343]
+    },
+    {
+        "item_id": "gad4",
+        "Text": "Trouble relaxing",
+        "A": 1.86643163758311,
+        "B": [-0.0122291558594258, 1.15368834154206, 2.00953276826973]
+    },
+    {
+        "item_id": "gad5",
+        "Text": "Being so restless that it is hard to sit still",
+        "A": 0.976208413508074,
+        "B": [0.843355597813512, 2.26056050345717, 3.36040136079861]
+    },
+    {
+        "item_id": "gad6",
+        "Text": "Becoming easily annoyed or irritable",
+        "A": 0.930025780076294,
+        "B": [-0.697912695627014, 1.39025719435544, 2.89114789077426]
+    },
+    {
+        "item_id": "gad7",
+        "Text": "Feeling afraid as if something awful might happen",
+        "A": 1.85410033921819,
+        "B": [0.332911846652616, 1.31980369883985, 2.1028845166926]
+    }
+]

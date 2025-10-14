@@ -1,0 +1,142 @@
+[
+    {
+        "item_id": "dass3",
+        "Text": "I couldn't seem to experience any positive feeling at all",
+        "A": 2.51472628442276,
+        "B": [
+            -0.631131366492189,
+            0.409716716991281,
+            1.10600362973366
+        ]
+    },
+    {
+        "item_id": "dass5",
+        "Text": "I just couldn't seem to get going",
+        "A": 2.07076005293078,
+        "B": [
+            -1.16462637824899,
+            -0.218438902903841,
+            0.641497069192165
+        ]
+    },
+    {
+        "item_id": "dass10",
+        "Text": "I felt that I had nothing to look forward to",
+        "A": 2.3640131031531,
+        "B": [
+            -0.670307335647051,
+            0.181051979312814,
+            0.746184820444366
+        ]
+    },
+    {
+        "item_id": "dass13",
+        "Text": "I felt sad and depressed",
+        "A": 3.79114519629795,
+        "B": [
+            -0.958749704886189,
+            -0.122398078075482,
+            0.296470944924128
+        ]
+    },
+    {
+        "item_id": "dass16",
+        "Text": "I felt that I had lost interest in just about everything",
+        "A": 2.26614632937521,
+        "B": [
+            -0.866524606704544,
+            0.0717386309922163,
+            0.947632778821459
+        ]
+    },
+    {
+        "item_id": "dass17",
+        "Text": "I felt I wasn't worth much as a person",
+        "A": 2.48882886540577,
+        "B": [
+            -0.754079229164737,
+            0.0196627275751775,
+            0.726342330445591
+        ]
+    },
+    {
+        "item_id": "dass21",
+        "Text": "I felt that life wasn't worthwhile",
+        "A": 2.59621922007752,
+        "B": [
+            -0.416538765659882,
+            0.183779341615795,
+            0.77858808428091
+        ]
+    },
+    {
+        "item_id": "dass24",
+        "Text": "I couldn't seem to get any enjoyment out of the things I did",
+        "A": 2.49725968070275,
+        "B": [
+            -0.874346813036706,
+            0.182113765577143,
+            0.856699704708391
+        ]
+    },
+    {
+        "item_id": "dass26",
+        "Text": "I felt down-hearted and blue",
+        "A": 2.47911199483938,
+        "B": [
+            -0.952182423020239,
+            -0.175197456607913,
+            0.600549742705575
+        ]
+    },
+    {
+        "item_id": "dass31",
+        "Text": "I was unable to become enthusiastic about anything",
+        "A": 2.44312266449722,
+        "B": [
+            -0.712590683175022,
+            0.0961340131800462,
+            0.787347509056301
+        ]
+    },
+    {
+        "item_id": "dass34",
+        "Text": "I felt I was pretty worthless",
+        "A": 2.88639768973294,
+        "B": [
+            -0.684673583626765,
+            0.134960563230906,
+            0.623546073848879
+        ]
+    },
+    {
+        "item_id": "dass37",
+        "Text": "I could see nothing in the future to be hopeful about",
+        "A": 3.07232531431098,
+        "B": [
+            -0.337085402884936,
+            0.233899765606783,
+            0.680783225126615
+        ]
+    },
+    {
+        "item_id": "dass38",
+        "Text": "I felt that life was meaningless",
+        "A": 2.57346761267763,
+        "B": [
+            -0.490767058997162,
+            0.298932496797736,
+            0.76144824130579
+        ]
+    },
+    {
+        "item_id": "dass42",
+        "Text": "I found it difficult to work up the initiative to do things",
+        "A": 2.01287670186981,
+        "B": [
+            -1.67611751307278,
+            -0.554814284332071,
+            0.35426922602737
+        ]
+    }
+]

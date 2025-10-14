@@ -2,11 +2,10 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import uuid
 
-from assessment_service.session_store import create_session, get_session
-from assessment_service.utils import select_next_question
-from assessment_service.irt import update_theta
-from assessment_service.question_bank import ALL_QUESTIONS
-from assessment_service.model import Question, Session
+from .session_store import create_session, get_session
+from .utils import select_next_question
+from .irt import update_theta
+from .data.question_bank import ALL_QUESTIONS
 
 app = FastAPI()
 
