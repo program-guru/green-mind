@@ -13,7 +13,8 @@ CREATE TABLE chat_sessions (
     user_id text NOT NULL,
     title text,
     summary text,
-    created_at timestamptz DEFAULT now()
+    created_at timestamptz DEFAULT now(),
+    updated_at timestamptz DEFAULT now()
 );
 
 -- Table to store every message within a session

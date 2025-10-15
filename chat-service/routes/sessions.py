@@ -44,7 +44,7 @@ async def get_sessions(request: Request):
         raise HTTPException(status_code=401, detail="User not authenticated")
     
     with get_db_cursor() as cur:
-        cur.execute("SELECT id, title FROM chat_sessions WHERE user_id = %s ORDER BY created_at DESC", (user_id,))
+        cur.execute("SELECT id, title FROM chat_sessions WHERE user_id = %s ORDER BY updated_at DESC", (user_id,))
         sessions = cur.fetchall()
     
     return DTO(

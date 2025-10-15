@@ -44,6 +44,12 @@ async def add_message_to_session(session_id: int, message: MessageRequest, reque
         )
         new_ai_message = cur.fetchone()
 
+        # Update the session's updated_at timestamp again
+        cur.execute(
+            "UPDATE chat_sessions SET updated_at = now() WHERE id = %s",
+            (session_id,)
+        )
+
     return DTO(
         success=True,
         message="Message added successfully.",
