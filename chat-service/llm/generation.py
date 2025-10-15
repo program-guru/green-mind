@@ -1,6 +1,6 @@
 # /chat-service/llm/generation.py
 from . import llm_data
-from .rag import retrieve_cbt_context
+from .retrieve import retrieve_cbt_context
 from ..db.postgres import get_db_cursor
 
 def generate_chat_response(session_id: int, message_content: str) -> str:
