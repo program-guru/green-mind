@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getSessionSummary } from "@/services/chat";
+import { getSessionById } from "@/services/chat";
 import { Message } from "@/lib/types";
 import {
     Chart as ChartJS,
@@ -19,6 +19,7 @@ import { Line } from "react-chartjs-2";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { get } from "http";
 
 // Register ChartJS components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
@@ -99,7 +100,8 @@ export default function ChatSessionPage() {
                 setLoading(true);
 
                 // Fetch session summary which includes messages and emotions
-                const sessionData = await getSessionSummary(sessionId);
+                const sessionData = await getSessionById(sessionId);
+                console.log("Fetched session data:", sessionData);
                 // Validate sessionData structure
                 if (!sessionData) {
                     throw new Error("No session data received");
@@ -119,6 +121,8 @@ export default function ChatSessionPage() {
 
                 // Validate emotions data structure
                 const firstEmotion = sessionData.emotions[0];
+                console.log("First emotion data:", sessionData.emotions);
+
                 if (!firstEmotion?.scores || typeof firstEmotion.scores !== 'object') {
                     setEmotionData({ labels: [], datasets: [] });
                     setError(null);

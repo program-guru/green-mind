@@ -102,12 +102,12 @@ async def get_session_details(session_id: int, request: Request):
         if emotion_label and emotion_score is not None:
             emotions_by_message[message_id][emotion_label] = emotion_score
 
-    # Filter out message IDs with empty emotions
-    filtered_emotions = {
-        message_id: emotions 
+    # Filter out message IDs with empty emotions and convert to list format
+    filtered_emotions = [
+        {message_id: emotions}
         for message_id, emotions in emotions_by_message.items() 
         if emotions  # Only include if emotions dict is not empty
-    }
+    ]
 
     # Format the data
     session_data = {

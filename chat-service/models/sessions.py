@@ -11,7 +11,7 @@ class SessionResponse(BaseModel):
     title: str
     summary: Optional[str] = None
     messages: List[MessageResponse] = []
-    emotions: Dict[int, Dict[str, float]] = {}
+    emotions: List[Dict[int, Dict[str, float]]] = []
 
 class SessionSummaryResponse(BaseModel):
     session_id: int
