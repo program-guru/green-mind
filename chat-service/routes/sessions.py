@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Request, HTTPException, BackgroundTasks
 from typing import List
 
 from ..models.sessions import SessionRequest, SessionResponse, SessionSummaryResponse, SessionListResponse
 from ..db.postgres import get_db_cursor
 from ..llm.summarization import summarize_text
+from ..analysis.worker import generate_summary_background
 from ..models.dto import DTO
 
 router = APIRouter(
@@ -177,40 +178,23 @@ async def delete_session(session_id: int, request: Request):
     return DTO(success=True, message="Session deleted successfully.")
 
 @router.post("/session/{session_id}/summary", response_model=DTO[SessionSummaryResponse])
-async def generate_session_summary(session_id: int, request: Request):
+async def generate_session_summary(session_id: int, request: Request, background_tasks: BackgroundTasks):
     user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
 
-    with get_db_cursor(commit=True) as cur:
-        # 1. Verify the user owns this session
+    with get_db_cursor() as cur:
+        # Verify the user owns this session
         cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
         if not cur.fetchone():
             raise HTTPException(status_code=403, detail="Not authorized to access this session")
 
-        # 2. Get all messages for the session
-        cur.execute(
-            "SELECT role, content FROM chat_messages WHERE session_id = %s ORDER BY created_at ASC",
-            (session_id,)
-        )
-        messages = cur.fetchall()
-        if not messages:
-            summary = "This session is empty."
-        else:
-            # Combine messages into a single string for the LLM
-            full_conversation_text = "\n".join([f"{m[0]}: {m[1]}" for m in messages])
-            # Generate summary using LLM
-            summary = summarize_text(full_conversation_text)
-
-        # 3. Store the summary in the database
-        cur.execute(
-            "UPDATE chat_sessions SET summary = %s WHERE id = %s",
-            (summary, session_id)
-        )
+    # Trigger summary generation in the background
+    background_tasks.add_task(generate_summary_background, session_id)
 
     return DTO(
         success=True,
-        message="Summary generated and stored successfully.",
-        data={"session_id": session_id, "summary": summary}
+        message="Summary is being generated",
+        data=None
     )
 
