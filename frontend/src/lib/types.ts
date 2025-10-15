@@ -45,6 +45,15 @@ export type ChatSession = {
 	title: string;
 };
 
+export type SessionById = {
+	id: number;
+	user_id: number;
+	title: string;
+	messages: Message[];
+	summary: string;
+	emotions: MessageEmotion[];
+}
+
 export type Message = {
 	id: number;
 	role: "assistant" | "user";
@@ -54,13 +63,6 @@ export type Message = {
 export interface MessageEmotion {
 	messageId: number;
 	scores: Record<string, number>;
-}
-
-export interface SessionSummary {
-	sessionId: number;
-	summary: string;
-	messages: Message[];
-	emotions: MessageEmotion[];
 }
 
 export interface Journal {

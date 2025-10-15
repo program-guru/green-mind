@@ -1,7 +1,7 @@
 import {
 	ChatSession,
 	Message,
-	SessionSummary,
+	SessionById,
 } from "@/lib/types";
 
 import { mockSessionData, mockSessions } from "@/lib/mockData";
@@ -39,27 +39,6 @@ export const getSessions = async (): Promise<Array<ChatSession>> => {
 	}
 };
 
-export const getSessionMessages = async (
-	id: number
-): Promise<Array<Message>> => {
-	if (USE_MOCK_CHAT_SERVICE) {
-		// Use mock data in development
-		return Promise.resolve(mockSessionData.messages);
-	}
-	try {
-		const res = await fetch(
-			`${API_BASE_URL}/chat-service/messages/${id}`,
-			{
-				method: "GET",
-				headers: { "Content-Type": "application/json" },
-				credentials: "include",
-			}
-		);
-		return await handleResponse<Array<Message>>(res);
-	} catch (err: any) {
-		return Promise.reject(err?.toString() || "Could not fetch sessions");
-	}
-};
 
 export const createSession = async (title: string): Promise<ChatSession> => {
 	try {
@@ -131,26 +110,20 @@ export const renameSession = async (
 	}
 };
 
+export const getSessionMessages = async (
+	sessionId: number
+): Promise<Array<Message>> => {
+		return Promise.resolve(mockSessionData.messages);
+
+}
 export const getSessionSummary = async (
-	id: number
-): Promise<SessionSummary> => {
-		if (USE_MOCK_CHAT_SERVICE) {
-		// Use mock data in development
-		return Promise.resolve(mockSessionData);
-	}
-	try {
-		const res = await fetch(
-			`${API_BASE_URL}/chat-service/sessions/${id}/summary`,
-			{
-				method: "GET",
-				headers: { "Content-Type": "application/json" },
-				credentials: "include",
-			}
-		);
-		return await handleResponse<SessionSummary>(res);
-	} catch (err: any) {
-		return Promise.reject(
-			err?.toString() || "Could not fetch session summary"
-		);
-	}
+	sessionId: number
+): Promise<string> => {
+		return Promise.resolve(mockSessionData.summary);
 };
+
+export const getSessionById = async (
+	id: number
+): Promise<SessionById> => {
+		return Promise.resolve(mockSessionData);
+}

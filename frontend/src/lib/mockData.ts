@@ -1,5 +1,11 @@
+import { title } from "process";
+
 export const mockSessionData = {
-  sessionId: 101,
+  id: 101,
+  title: "Coping with Work Stress",
+  created_at: "2024-10-01T10:00:00Z",
+  updated_at: "2024-10-01T11:00:00Z",
+  user_id: 1,
   summary:
     "In this session, the client discussed their stress at work and family dynamics. Strategies explored included mindfulness, deep breathing, and cognitive reframing. Emotional shifts indicate a move from high anxiety to calm and hopeful states.",
   messages: [
