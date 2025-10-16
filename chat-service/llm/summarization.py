@@ -1,4 +1,3 @@
-# /chat-service/llm/summarization.py
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
