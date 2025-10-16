@@ -1,12 +1,64 @@
 # /chat-service/llm/generation.py
-from . import llm_data
+import os
+import logging
+import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from huggingface_hub import login
 from .retrieve import retrieve_cbt_context
 from ..db.postgres import get_db_cursor
 
+logger = logging.getLogger(__name__)
+
+MODEL_ID = "menzo-ai/mental-health-chatbot"
+
+llm_data = {}
+
+def load_chat_model():
+    logger.info(f"Loading chat model: {MODEL_ID}")
+    try:
+        hf_token = os.getenv("HUGGING_FACE_TOKEN")
+        if not hf_token:
+            raise ValueError("HUGGING_FACE_TOKEN not found in .env file")
+        login(token=hf_token)
+
+        tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+
+        # Define custom chat template
+        tokenizer.chat_template = """{% for message in messages %}
+{{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
+{% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
+
+        quantization_config = BitsAndBytesConfig(
+            load_in_8bit=True,
+        )
+
+        # Load model
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL_ID,
+            dtype=torch.float16,
+            quantization_config=quantization_config,
+            device_map="auto",
+        )
+
+        # Set pad token if not already set (AFTER model is loaded)
+        if tokenizer.pad_token is None:
+            tokenizer.add_special_tokens({'pad_token': '[PAD]'})
+            model.resize_token_embeddings(len(tokenizer))
+
+        llm_data["tokenizer"] = tokenizer
+        llm_data["model"] = model
+
+        logger.info("Chat model loaded successfully.")
+    except Exception as e:
+        logger.error(f"Failed to load chat model: {e}")
+        raise RuntimeError(f"Could not load chat model: {e}")
+
+
+def unload_chat_model():
+    logger.info("Cleaning up LLM resources.")
+    llm_data.clear()
+
 def generate_chat_response(session_id: int, message_content: str) -> str:
-    """
-    Generates a chat response from the LLM.
-    """
     # 1. Retrieve recent chat history to provide context for the model
     with get_db_cursor() as cur:
         cur.execute(
