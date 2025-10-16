@@ -1,13 +1,10 @@
 from pydantic import BaseModel
-from typing import Optional, List, Dict
+from typing import Optional, List
 from .messages import MessageResponse
+from .emotions import EmotionScores
 
 class SessionRequest(BaseModel):
     title: Optional[str] = 'New Chat'
-
-class EmotionScores(BaseModel):
-    messageId: int
-    scores: Dict[str, float]
 
 class SessionResponse(BaseModel):
     id: int
