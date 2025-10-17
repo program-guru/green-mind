@@ -1,12 +1,16 @@
 import os
 import logging
 import torch
+from dotenv import load_dotenv
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from huggingface_hub import login
 from .retrieve import retrieve_cbt_context
 from ..db.postgres import get_db_cursor
 
 logger = logging.getLogger(__name__)
+
+# Load environment variables from .env file
+load_dotenv()
 
 MODEL_ID = "menzo-ai/mental-health-chatbot"
 chat_llm = {}

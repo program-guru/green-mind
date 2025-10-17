@@ -1,4 +1,3 @@
-# /chat-service/llm/rag.py
 from sentence_transformers import SentenceTransformer
 from ..db.postgres import get_db_cursor
 

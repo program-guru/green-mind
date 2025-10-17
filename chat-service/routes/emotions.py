@@ -12,7 +12,7 @@ router = APIRouter(
     tags=["emotions"]
 )
 
-@router.post("/classify", response_model=DTO[EmotionResponse])
+@router.post("", response_model=DTO[EmotionResponse])
 async def classify_text_emotion(request: EmotionRequest):
     try:
         if not request.content or not request.content.strip():

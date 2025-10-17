@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, RootModel
 from typing import Dict
 
 class EmotionScores(BaseModel):
@@ -8,5 +8,5 @@ class EmotionScores(BaseModel):
 class EmotionRequest(BaseModel):
     content: str
 
-class EmotionResponse(BaseModel):
-    emotions: Dict[str, float]
+class EmotionResponse(RootModel):
+    root: Dict[str, float]
