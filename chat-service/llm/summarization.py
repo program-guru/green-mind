@@ -1,4 +1,3 @@
-# /chat-service/llm/summarization.py
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
@@ -27,9 +26,6 @@ except Exception as e:
     summarization_pipeline["model"] = None # Indicate failure
 
 def summarize_text(text_to_summarize: str) -> str:
-    """
-    Summarizes a given block of text using the SummLlama3.2-3B model.
-    """
     # Check if the model was loaded successfully
     if summarization_pipeline.get("model") is None:
         logger.error("Summarization model is not available.")

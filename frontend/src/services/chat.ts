@@ -76,7 +76,7 @@ export const sendMessage = async (
 ): Promise<Message> => {
 	try {
 		const res = await fetch(
-			`${API_BASE_URL}/chat-service/messages/${sessionId}`,
+			`${API_BASE_URL}/chat-service/message/${sessionId}`,
 			{
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -110,20 +110,23 @@ export const renameSession = async (
 	}
 };
 
-export const getSessionMessages = async (
-	sessionId: number
-): Promise<Array<Message>> => {
-		return Promise.resolve(mockSessionData.messages);
-
-}
-export const getSessionSummary = async (
-	sessionId: number
-): Promise<string> => {
-		return Promise.resolve(mockSessionData.summary);
-};
-
 export const getSessionById = async (
 	id: number
 ): Promise<SessionById> => {
+	if (USE_MOCK_CHAT_SERVICE) {
 		return Promise.resolve(mockSessionData);
+	}
+	try {
+		const res = await fetch(
+			`${API_BASE_URL}/chat-service/session/${id}`,
+			{
+				method: "GET",
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+			}
+		);
+		return await handleResponse<SessionById>(res);
+	} catch (err: any) {
+		return Promise.reject(err?.toString() || "Could not fetch session");
+	}
 }

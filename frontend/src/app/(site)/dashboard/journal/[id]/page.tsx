@@ -16,7 +16,7 @@ import {
   Legend
 } from 'chart.js'
 import { Bar } from 'react-chartjs-2'
-
+import { emotionColors } from '@/lib/utils'
 
 // Register ChartJS components
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
@@ -45,36 +45,7 @@ const chartOptions = {
   },
 };
 
-// Color palette for emotions
-const emotionColors: Record<string, { border: string; background: string }> = {
-  anxiety: { border: "rgb(239, 68, 68)", background: "rgba(239, 68, 68, 0.2)" },
-  calm: { border: "rgb(34, 197, 94)", background: "rgba(34, 197, 94, 0.2)" },
-  hopeful: { border: "rgb(59, 130, 246)", background: "rgba(59, 130, 246, 0.2)" },
-  fear: { border: "rgb(168, 85, 247)", background: "rgba(168, 85, 247, 0.2)" },
-  sadness: { border: "rgb(249, 115, 22)", background: "rgba(249, 115, 22, 0.2)" },
-  joy: { border: "rgb(34, 197, 94)", background: "rgba(34, 197, 94, 0.2)" },
-  trust: { border: "rgb(249, 115, 22)", background: "rgba(249, 115, 22, 0.2)" },
-  anger: { border: "rgb(220, 38, 38)", background: "rgba(220, 38, 38, 0.2)" },
-  disgust: { border: "rgb(101, 163, 13)", background: "rgba(101, 163, 13, 0.2)" },
-  surprise: { border: "rgb(234, 179, 8)", background: "rgba(234, 179, 8, 0.2)" },
-  anticipation: { border: "rgb(16, 185, 129)", background: "rgba(16, 185, 129, 0.2)" },
-  contempt: { border: "rgb(107, 114, 128)", background: "rgba(107, 114, 128, 0.2)" },
-  pride: { border: "rgb(236, 72, 153)", background: "rgba(236, 72, 153, 0.2)" },
-  shame: { border: "rgb(112, 41, 99)", background: "rgba(112, 41, 99, 0.2)" },
-  guilt: { border: "rgb(67, 56, 202)", background: "rgba(67, 56, 202, 0.2)" },
-  love: { border: "rgb(244, 63, 94)", background: "rgba(244, 63, 94, 0.2)" },
-  envy: { border: "rgb(5, 150, 105)", background: "rgba(5, 150, 105, 0.2)" },
-  jealousy: { border: "rgb(220, 38, 38)", background: "rgba(220, 38, 38, 0.2)" },
-  optimism: { border: "rgb(20, 184, 166)", background: "rgba(20, 184, 166, 0.2)" },
-  pessimism: { border: "rgb(220, 38, 38)", background: "rgba(220, 38, 38, 0.2)" },
-  relief: { border: "rgb(34, 197, 94)", background: "rgba(34, 197, 94, 0.2)" },
-  boredom: { border: "rgb(107, 114, 128)", background: "rgba(107, 114, 128, 0.2)" },
-  excitement: { border: "rgb(234, 179, 8)", background: "rgba(234, 179, 8, 0.2)" },
-  embarrassment: { border: "rgb(239, 68, 68)", background: "rgba(239, 68, 68, 0.2)" },
-  confusion: { border: "rgb(168, 85, 247)", background: "rgba(168, 85, 247, 0.2)" },
-  frustration: { border: "rgb(220, 38, 38)", background: "rgba(220, 38, 38, 0.2)" },
-  nostalgia: { border: "rgb(59, 130, 246)", background: "rgba(59, 130, 246, 0.2)" },
-};
+
 
 const page = () => {
   const { id } = useParams()

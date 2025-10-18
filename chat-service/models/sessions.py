@@ -1,6 +1,7 @@
 from pydantic import BaseModel
-from typing import Optional, List, Dict
+from typing import Optional, List
 from .messages import MessageResponse
+from .emotions import EmotionScores
 
 class SessionRequest(BaseModel):
     title: Optional[str] = 'New Chat'
@@ -11,7 +12,7 @@ class SessionResponse(BaseModel):
     title: str
     summary: Optional[str] = None
     messages: List[MessageResponse] = []
-    emotions: Dict[int, Dict[str, float]] = {}
+    emotions: List[EmotionScores] = []
 
 class SessionSummaryResponse(BaseModel):
     session_id: int
