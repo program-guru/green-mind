@@ -5,15 +5,16 @@ from ..model import Question
 ALL_QUESTIONS: List[Question] = [
     
     # Depression 
-    Question("phq1", "Little interest or pleasure in doing things", "depression", 2.843, [0.731, 1.459, 2.189, 1.459, 0.009, 0.724]),
-    Question("phq2", "Feeling down, depressed, or hopeless", "depression", 3.456, [0.778, 1.444, 2.143, 1.455, 0.008, 0.711]),
-    Question("phq3", "Trouble falling or staying asleep, or sleeping too much", "depression", 2.651, [0.820, 1.490, 1.993, 1.434, 0.008, 0.704]),
-    Question("phq4", "Feeling tired or having little energy", "depression", 3.320, [0.717, 1.426, 2.031, 1.391, 0.007, 0.755]),
-    Question("phq5", "Poor appetite or overeating", "depression", 2.531, [0.946, 1.658, 2.237, 1.613, 0.012, 0.672]),
-    Question("phq6", "Feeling bad about yourself", "depression", 2.813, [0.693, 1.362, 1.879, 1.311, 0.008, 0.733]),
-    Question("phq7", "Trouble concentrating on things", "depression", 1.927, [0.982, 1.722, 2.439, 1.714, 0.009, 0.595]),
-    Question("phq8", "Moving or speaking so slowly that other people could have noticed", "depression", 2.467, [1.045, 1.688, 2.302, 1.678, 0.006, 0.664]),
-    Question("phq9", "Thoughts that you would be better off dead or of hurting yourself", "depression", 2.725, [1.167, 1.701, 2.318, 1.728, 0.012, 0.671]),
+    Question("phq1", "Little interest or pleasure in doing things", "depression", 2.843, [0.731, 1.459, 2.189]),
+    Question("phq2", "Feeling down, depressed, or hopeless", "depression", 3.456, [0.778, 1.444, 2.143]),
+    Question("phq3", "Trouble falling or staying asleep or sleeping too much", "depression", 2.651, [0.820, 1.490, 1.993]),
+    Question("phq4", "Feeling tired or having little energy", "depression", 3.320, [0.717, 1.426, 2.031]),
+    Question("phq5", "Poor appetite or overeating", "depression", 2.531, [0.946, 1.658, 2.237]),
+    Question("phq6", "Feeling bad about yourself, that you are a failure, or that you have let yourself or your family down", "depression", 2.813, [0.693, 1.362, 1.879]),
+    Question("phq7", "Trouble concentrating on things, such as reading or watching television", "depression", 1.927, [0.982, 1.722, 2.439]),
+    Question("phq8", "Moving or speaking so slowly that other people could have noticed", "depression", 2.467, [1.045, 1.688, 2.302]),
+    Question("phq9", "Thoughts that you would be better off dead or of hurting yourself in some way", "depression", 2.725, [1.167, 1.701, 2.318]),
+
 
     Question("dass3",  "I couldn't seem to experience any positive feeling at all","depression", 2.96016520529847, [-0.626016000858439, 0.431221084603296, 1.11392798032852]),
     Question("dass5",  "I just couldn't seem to get going","depression", 2.00158813122154, [-1.19946321547968, -0.226196279114075, 0.686163851673489]),
