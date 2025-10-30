@@ -46,3 +46,8 @@ async def classify_text_emotion(request: EmotionRequest):
     except Exception as e:
         logger.error(f"Error in emotion classification endpoint: {e}")
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+    
+@router.get("/wordcloud")
+def get_emotion_wordcloud():
+    pass
+ 
