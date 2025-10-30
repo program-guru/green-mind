@@ -7,7 +7,7 @@ class WordCloudEntry(BaseModel):
     emotion: str 
 
 class WordCloudRequest(BaseModel):
-    emotions: List[str] | None
+    emotions: List[str] = None
     limit: int = 50
 
 class WordCloudResponse(BaseModel):

@@ -46,7 +46,7 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
     headers = {"x-user-id": user_id}
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.get(USER_SERVICE_URL, headers=headers)
+            response = await client.get(f"{USER_SERVICE_URL}/api/user/journals", headers=headers)
             response.raise_for_status() # Raise an exception for 4xx/5xx errors
             
             response_data = response.json()
@@ -66,6 +66,9 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
 
     if not texts:
         return []
+    
+    logger.info(f"Processing {len(texts)} text entries for wordcloud generation for user {user_id}")
+    logger.info(f"Texts: {texts}")
     
     emotion_words = [] # This will be a list of tuples (word, emotion)
 
