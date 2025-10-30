@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   app:
     build:
@@ -8,6 +10,13 @@ services:
     command: sleep infinity
     depends_on:
       - postgres
+      - redis
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: postgres
     networks:
       - green-mind-network
 
@@ -26,6 +35,18 @@ services:
     networks:
       - green-mind-network
 
+  redis:
+    image: redis:7.2
+    container_name: redis
+    hostname: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - green-mind-network
+
   n8n:
     image: n8nio/n8n:latest
     container_name: n8n
@@ -39,12 +60,11 @@ services:
       N8N_PORT: 5678
       N8N_PROTOCOL: "http"
       N8N_EDITOR_BASE_URL: "http://localhost:5678/"
-      # Path to automatically import workflow JSON
       N8N_IMPORT: /home/node/.n8n/import/EmailWorkflow.json
     restart: unless-stopped
     volumes:
-      - n8n-data:/home/node/.n8n # Persist workflows, credentials, executions
-      - ../scripts/:/home/node/.n8n/import # Your workflow JSON(s)
+      - n8n-data:/home/node/.n8n
+      - ../scripts/:/home/node/.n8n/import
     networks:
       - green-mind-network
 
@@ -55,3 +75,4 @@ networks:
 volumes:
   postgres-data:
   n8n-data:
+  redis-data:
