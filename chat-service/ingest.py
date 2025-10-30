@@ -4,7 +4,7 @@ from PyPDF2 import PdfReader
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core import Document
 import logging
-from db.postgres import get_db_cursor
+from db.chat import get_db_cursor
 
 # --- Configuration ---
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')

@@ -3,16 +3,16 @@ import logging
 
 from ..models.emotions import EmotionRequest, EmotionResponse
 from ..models.dto import DTO
-from ..llm.classification import classify_emotion
+from ..services.classification import classify_emotion
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(
-    prefix="/emotions",
-    tags=["emotions"]
+    prefix="/insights",
+    tags=["insights"]
 )
 
-@router.post("", response_model=DTO[EmotionResponse])
+@router.post("/emotions", response_model=DTO[EmotionResponse])
 async def classify_text_emotion(request: EmotionRequest):
     try:
         if not request.content or not request.content.strip():

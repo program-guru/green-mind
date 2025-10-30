@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from huggingface_hub import login
 from .retrieve import retrieve_cbt_context
-from ..db.postgres import get_db_cursor
+from ..db.chat import get_db_cursor
 
 logger = logging.getLogger(__name__)
 
