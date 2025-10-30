@@ -29,6 +29,10 @@ class Session(BaseModel):
     theta: Dict[str, float]
     answers: Dict[str, int] = Field(default_factory=dict)
     asked_questions: Set[str] = Field(default_factory=set)
+    # per-question time spent in seconds
+    times: Dict[str, float] = Field(default_factory=dict)
+    # mark whether the whole assessment is completed
+    completed: bool = Field(default=False)
     started_at: datetime = Field(default_factory=datetime.utcnow)
     last_question_time: Optional[datetime] = None
 
