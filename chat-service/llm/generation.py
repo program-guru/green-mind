@@ -31,7 +31,7 @@ try:
 {% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
     quantization_config = BitsAndBytesConfig(
-        load_in_8bit=True,
+        load_in_4bit=True,
     )
 
     # Load model
