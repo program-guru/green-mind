@@ -1,74 +1,99 @@
+# app/services/selector.py
 import random
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Any
 from app.services.scoring import IRTScoring
 
 
 class QuestionSelector:
     """
     Adaptive question selector using GRM-based Fisher Information and round-robin interleaving
-    across multiple domains (e.g., anxiety, depression, etc.)
+    across multiple domains.
+    Works with question items provided as dicts or objects.
     """
 
     def __init__(self):
+        # use the shared scoring wrapper
         self.scoring = IRTScoring()
 
-    def _get_domain_progress(
-        self, asked_questions: set, questions: List[Dict[str, str]]
-    ) -> Dict[str, int]:
+    def initial_question(self, questions: List[Any]) -> Any:
         """
-        Count how many questions per domain have been answered.
+        Choose an initial question from the bank.
+        Heuristic: choose item with max discrimination a (if available).
+        `questions` may be list of dicts or objects.
+        Return the original item (dict or object) that was passed in.
         """
+        if not questions:
+            return None
+        # read a robustly
+        def _get_a(q):
+            if isinstance(q, dict):
+                return q.get("a", 0.0)
+            return getattr(q, "a", 0.0)
+        return max(questions, key=_get_a)
+
+    def _get_domain_progress(self, asked_questions: set, questions: List[Any]) -> Dict[str, int]:
         domain_counts = {}
         for q in questions:
-            if q["id"] in asked_questions:
-                domain_counts[q["disorder"]] = domain_counts.get(q["disorder"], 0) + 1
+            qid = q.get("id") if isinstance(q, dict) else getattr(q, "id", None)
+            domain = q.get("disorder") if isinstance(q, dict) else getattr(q, "disorder", None)
+            if qid in asked_questions:
+                domain_counts[domain] = domain_counts.get(domain, 0) + 1
         return domain_counts
 
     def select_next_question(
         self,
-        questions: List[Dict],
+        questions: List[Any],
         theta: Dict[str, float],
         asked_questions: set,
         last_domain: Optional[str],
         se: Dict[str, float],
         se_threshold: float = 0.3,
-    ) -> Optional[Dict]:
+    ) -> Optional[Any]:
         """
-        Chooses next question adaptively using a hybrid approach:
-          - Prefers domains where SE > threshold (uncertain thetas)
-          - Within that domain, selects the question with max Fisher Information
-          - Round-robin style interleaving to ensure exploration across domains
+        Chooses next question adaptively using:
+          - Prefer domains where SE > threshold
+          - Round-robin interleaving across candidate domains
+          - Within chosen domain, pick question with max Fisher information
+        `questions` can be list of dicts or objects.
+        Returns the chosen question as it appears in `questions` (dict/object).
         """
 
-        remaining = [q for q in questions if q["id"] not in asked_questions]
+        # build remaining list (same shape as input)
+        remaining = []
+        for q in questions:
+            qid = q.get("id") if isinstance(q, dict) else getattr(q, "id", None)
+            if qid not in asked_questions:
+                remaining.append(q)
+
         if not remaining:
-            return None  # All questions exhausted
-
-        # Step 1: Identify domains that still need refinement
-        candidate_domains = [d for d, s in se.items() if s > se_threshold]
-        if not candidate_domains:
-            # All domains sufficiently precise → end test
             return None
 
-        # Step 2: Pick which domain to explore next
-        # Round-robin interleaving to avoid overfitting on one domain
-        if last_domain and len(candidate_domains) > 1:
-            try:
-                last_index = candidate_domains.index(last_domain)
-                next_domain = candidate_domains[(last_index + 1) % len(candidate_domains)]
-            except ValueError:
-                next_domain = random.choice(candidate_domains)
+        # candidate domains = those with high SE
+        candidate_domains = [d for d, s in se.items() if s > se_threshold]
+        if not candidate_domains:
+            return None
+
+        # round-robin selection of domain
+        if last_domain and len(candidate_domains) > 1 and last_domain in candidate_domains:
+            last_index = candidate_domains.index(last_domain)
+            next_domain = candidate_domains[(last_index + 1) % len(candidate_domains)]
         else:
             next_domain = random.choice(candidate_domains)
 
-        # Step 3: Among remaining questions in that domain, pick one with max Fisher Info
-        domain_questions = [q for q in remaining if q["disorder"] == next_domain]
+        # filter remaining questions belonging to that domain
+        domain_questions = []
+        for q in remaining:
+            domain = q.get("disorder") if isinstance(q, dict) else getattr(q, "disorder", None)
+            if domain == next_domain:
+                domain_questions.append(q)
+
         if not domain_questions:
-            # If that domain is exhausted, fallback to any remaining question
+            # fallback to any remaining
             domain_questions = remaining
 
-        best_q = max(
-            domain_questions,
-            key=lambda q: self.scoring.fisher_information(theta[next_domain], q["a"], q["b"]),
-        )
+        # compute fisher info for each candidate using scoring wrapper (which adapts dicts)
+        # ensure theta has an entry for next_domain (fallback to 0.0)
+        theta_val = theta.get(next_domain, 0.0)
+        # pick question with max fisher
+        best_q = max(domain_questions, key=lambda q: self.scoring.fisher_information(theta_val, q))
         return best_q
