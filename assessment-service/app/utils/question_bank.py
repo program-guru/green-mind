@@ -1,5 +1,5 @@
 from typing import List
-from ..model import Question
+from app.models.dto import Question
 
 
 ALL_QUESTIONS: List[Question] = [
