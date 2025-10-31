@@ -1,62 +1,56 @@
 from fastapi import APIRouter, Header, HTTPException, Depends
-import uuid, json
 from datetime import datetime
-from app.config.redis_client import r
+from app.config.database import get_session
 from app.models.dto import (
-    DTO, StartResponse, AnswerRequest, AnswerResponse,
-    CompleteAssessmentResponse, Session, Question
+    DTO, StartResponse, AnswerRequest, AnswerResponse, 
+    CompleteAssessmentResponse, Question
 )
 from app.models.assessment_session import AssessmentSession
-from app.config.database import get_session
 from sqlmodel import Session as DBSession
 
+# --- Adaptive Components ---
+from app.services.session_manager import SessionManager
+from app.services.scoring import IRTScoring
+from app.services.selector import QuestionSelector
 
 router = APIRouter(prefix="/assessment", tags=["Assessment"])
 
-# --- Static Questions for Demo ---
+# --- Demo Question Bank ---
 QUESTIONS = [
     Question(id="phq1", text="Little interest or pleasure in doing things?", disorder="depression", a=1.2, b=[-1.0, 0.0, 1.0]),
+    Question(id="phq2", text="Feeling down, depressed, or hopeless?", disorder="depression", a=1.1, b=[-0.5, 0.5, 1.5]),
     Question(id="gad1", text="Feeling nervous, anxious or on edge?", disorder="anxiety", a=1.0, b=[-0.5, 0.5, 1.5]),
     Question(id="stress1", text="I found it hard to wind down.", disorder="stress", a=1.1, b=[-0.8, 0.2, 1.2]),
 ]
 
+# --- Initialize IRT Components ---
+session_mgr = SessionManager()
+scoring = IRTScoring()
+selector = QuestionSelector()
 
-def _decode(raw):
-    if raw is None:
-        return None
-    if isinstance(raw, bytes):
-        return raw.decode()
-    return str(raw)
-
-
-# --- Start Assessment ---
+# =====================================================
+#  START ASSESSMENT
+# =====================================================
 @router.post("/start", response_model=DTO[StartResponse])
 def start_assessment(x_user_id: int = Header(...)):
-    key = f"session:{x_user_id}"
-    qstart_key = f"session:{x_user_id}:qstart"
-
-    # Delete any existing session
-    r.delete(key)
-    r.delete(qstart_key)
-
-    # Create new session
+    """
+    Create a new adaptive session and return the first question.
+    """
     domains = {q.disorder for q in QUESTIONS}
-    theta = {d: 0.0 for d in domains}
-    session = Session(
-        session_id=str(uuid.uuid4()),
-        user_id=x_user_id,
-        disorders=domains,
-        theta=theta,
-    )
 
-    first_q = QUESTIONS[0]
-    now = datetime.utcnow()
-    r.set(qstart_key, now.isoformat())
-    r.set(key, session.model_dump_json())
+    # Choose first question adaptively or random
+    first_q = selector.initial_question(QUESTIONS)
+
+    # Create fresh session (via SessionManager)
+    session = session_mgr.start_fresh_session(
+        user_id=x_user_id,
+        domains=list(domains),
+        first_question_id=first_q.id
+    )
 
     return DTO(
         success=True,
-        message="New assessment started.",
+        message="New adaptive assessment started.",
         data=StartResponse(
             session_id=session.session_id,
             question={
@@ -67,50 +61,53 @@ def start_assessment(x_user_id: int = Header(...)):
         ),
     )
 
-
-# --- Answer Question (auto-complete flow) ---
+# =====================================================
+#  ANSWER QUESTION
+# =====================================================
 @router.post("/answer", response_model=DTO[AnswerResponse])
 def answer_question(
     request: AnswerRequest,
     x_user_id: int = Header(...),
-    db: DBSession = Depends(get_session)
+    db: DBSession = Depends(get_session),
 ):
-    key = f"session:{x_user_id}"
-    qstart_key = f"session:{x_user_id}:qstart"
+    """
+    Record an answer, update theta, and get next question.
+    """
+    # Record answer and get updated session from SessionManager
+    result = session_mgr.record_answer(
+        user_id=x_user_id, 
+        question_id=request.question_id, 
+        answer=request.answer
+    )
+    session = result["session"]
 
-    session_raw = r.get(key)
-    if not session_raw:
-        raise HTTPException(status_code=404, detail="No active assessment found")
+    # Fetch the answered question
+    q = next((q for q in QUESTIONS if q.id == request.question_id), None)
+    if not q:
+        raise HTTPException(status_code=400, detail="Invalid question ID")
 
-    session = Session.model_validate_json(_decode(session_raw))
-    now = datetime.utcnow()
+    # Update theta for that domain
+    updated_theta = scoring.update_theta_eap(
+        theta=session.theta[q.disorder],
+        item=q,
+        response=request.answer
+    )
+    session.theta[q.disorder] = updated_theta
 
-    # Compute time spent on last question
-    time_spent = 0.0
-    qstart_raw = r.get(qstart_key)
-    if qstart_raw:
-        try:
-            start_time = datetime.fromisoformat(_decode(qstart_raw))
-            time_spent = (now - start_time).total_seconds()
-        except Exception:
-            pass
+    # Select next question adaptively
+    next_q = selector.select_next_question(
+        session=session,
+        question_bank=QUESTIONS,
+        scoring_engine=scoring
+    )
 
-    # Update session
-    session.answers[request.question_id] = request.answer
-    session.asked_questions.add(request.question_id)
-    session.times[request.question_id] = time_spent
-    session.last_question_time = now
-
-    # Determine next question
-    next_q = next((q for q in QUESTIONS if q.id not in session.asked_questions), None)
-
+    # Continue if next question exists
     if next_q:
-        r.set(qstart_key, now.isoformat())
-        r.set(key, session.model_dump_json())
-
+        session_mgr.save_session(session)
+        session_mgr.mark_next_question_started(x_user_id)
         return DTO(
             success=True,
-            message="Answer recorded",
+            message="Answer recorded. Next question generated.",
             data=AnswerResponse(
                 item_id=next_q.id,
                 domain=next_q.disorder,
@@ -119,45 +116,46 @@ def answer_question(
             ),
         )
 
-    # ---- No next question → Auto complete ----
-    session.completed = True
-    total_q = len(session.answers)
-    avg_time = sum(session.times.values()) / total_q if total_q else 0.0
-    domains_result = {d: {"theta": session.theta.get(d, 0.0), "se": 0.0} for d in session.theta}
+    # =====================================================
+    #  ASSESSMENT COMPLETE
+    # =====================================================
+    summary = session_mgr.complete_session(x_user_id)
+    if not summary:
+        raise HTTPException(status_code=400, detail="No active session to complete")
 
-    # Save in DB (optional)
+    # Compute final SEs per domain
+    domains_result = {
+        d: {"theta": t, "se": scoring.estimate_se(t)} 
+        for d, t in session.theta.items()
+    }
+
+    # Save final summary to DB
     try:
         record = AssessmentSession(
             user_id=session.user_id,
             completed_at=datetime.utcnow(),
             responses=[
-                {"item_id": q, "answer": a, "time": t}
-                for q, a, t in zip(session.answers.keys(), session.answers.values(), session.times.values())
+                {"item_id": qid, "answer": ans, "time": session.times.get(qid, 0)}
+                for qid, ans in session.answers.items()
             ],
-            total_questions=total_q,
-            avg_time_per_question=avg_time,
+            total_questions=len(session.answers),
+            avg_time_per_question=summary["avg_time_per_question"],
         )
         db.add(record)
         db.commit()
-    except Exception:
-        pass
-
-    # Clean Redis
-    r.delete(key)
-    r.delete(qstart_key)
+    except Exception as e:
+        print(f"[DB ERROR] {e}")
+        db.rollback()
 
     return DTO(
         success=True,
-        message="Assessment completed automatically",
+        message="Assessment completed.",
         data=AnswerResponse(
-            item_id=None,
-            domain=None,
             completed=True,
-            next_question=None,
             final_result=CompleteAssessmentResponse(
                 session_id=session.session_id,
-                total_questions=total_q,
-                avg_time_per_question=avg_time,
+                total_questions=summary["total_questions"],
+                avg_time_per_question=summary["avg_time_per_question"],
                 domains=domains_result,
             ),
         ),

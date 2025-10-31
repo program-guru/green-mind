@@ -26,15 +26,15 @@ class Session(BaseModel):
     session_id: str
     user_id: int
     disorders: Set[str]
-    theta: Dict[str, float]
-    answers: Dict[str, int] = Field(default_factory=dict)
-    asked_questions: Set[str] = Field(default_factory=set)
-    # per-question time spent in seconds
-    times: Dict[str, float] = Field(default_factory=dict)
-    # mark whether the whole assessment is completed
-    completed: bool = Field(default=False)
-    started_at: datetime = Field(default_factory=datetime.utcnow)
+    theta: Dict[str, float]               # domain -> theta
+    se: Dict[str, float]                  # domain -> standard error
+    answers: Dict[str, int]               # question_id -> response
+    asked_questions: Set[str]
+    times: Dict[str, float]
+    completed: bool
+    started_at: datetime
     last_question_time: Optional[datetime] = None
+    last_domain: Optional[str] = None  
 
 
 # --- 4️⃣ API Request/Response DTOs ---
