@@ -1,29 +1,36 @@
-import random
+import numpy as np
+from typing import List, Dict, Any
+from app.irt import grm
 
-QUESTIONS = [
-    {"item_id": "phq1", "domain": "depression", "text": "Little interest or pleasure in doing things?"},
-    {"item_id": "gad1", "domain": "anxiety", "text": "Feeling nervous, anxious or on edge?"},
-    {"item_id": "dass1", "domain": "stress", "text": "I find it hard to wind down."},
-    {"item_id": "swl1", "domain": "wellness", "text": "I am satisfied with my life."}
-]
 
-def next_question(session_data):
-    answered_ids = {r["item_id"] for r in session_data["responses"]}
-    remaining = [q for q in QUESTIONS if q["item_id"] not in answered_ids]
-    return random.choice(remaining) if remaining else None
+class IRTScoring:
+    """
+    Wrapper class for GRM-based scoring, Fisher information, and EAP estimation.
+    Supports domain-specific theta estimation and precision tracking.
+    """
 
-def compute_results(session_data):
-    total_time = sum(r["time"] for r in session_data["responses"])
-    avg_time = total_time / len(session_data["responses"]) if session_data["responses"] else 0
+    def __init__(self):
+        pass
 
-    # Fake domain results for now
-    domains = {
-        "stress": {"theta": 0.3, "se": 0.2, "risk_level": "moderate"},
-        "anxiety": {"theta": 0.1, "se": 0.25, "risk_level": "low"},
-    }
+    def compute_eap(self, items: List[Any], responses: List[int]) -> Dict[str, float]:
+        """
+        Estimate theta (ability) and SE using EAP for a given domain.
+        Each `item` must have .a and .b attributes.
+        """
+        if not items or not responses:
+            return {"theta": 0.0, "se": 1.0}
 
-    return {
-        "domains": domains,
-        "avg_time_per_question": avg_time,
-        "total_questions": len(session_data["responses"])
-    }
+        theta_hat, se, _, _ = grm.eap_estimate(items, responses)
+        return {"theta": float(theta_hat), "se": float(se)}
+
+    def fisher_information(self, theta: float, item: Any) -> float:
+        """
+        Compute Fisher information for a single item.
+        """
+        return grm.fisher_information(theta, item)
+
+    def batch_information(self, thetas: np.ndarray, items: List[Any]) -> np.ndarray:
+        """
+        Vectorized Fisher information for efficiency.
+        """
+        return grm.batch_fisher_information(thetas, items)
