@@ -47,16 +47,17 @@ class AnswerRequest(BaseModel):
     question_id: str
     answer: int = Field(..., ge=0, le=3, description="Answer range 0–3")
 
-
-class AnswerResponse(BaseModel):
-    item_id: str
-    domain: str
-    next_question: Optional[Dict[str, str]] = None  # next question or None
-
-
 # --- 5️⃣ Example final submission payload (for later use) ---
 class CompleteAssessmentResponse(BaseModel):
     session_id: str
     total_questions: int
     avg_time_per_question: float
     domains: Dict[str, Dict[str, float]]  # e.g., {"stress": {"theta": 0.5, "se": 0.2}}
+
+
+class AnswerResponse(BaseModel):
+    item_id: Optional[str] = None
+    domain: Optional[str] = None
+    next_question: Optional[str] = None  # next question or None
+    completed: bool = Field(default=False, description="Whether the assessment is completed")
+    final_result: Optional[CompleteAssessmentResponse] = None  # present if completed
