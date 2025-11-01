@@ -18,13 +18,10 @@ from app.services.selector import QuestionSelector
 
 router = APIRouter(prefix="/assessment", tags=["Assessment"])
 
+from app.utils.question_bank import ALL_QUESTIONS
+
 # --- Demo Question Bank (pydantic Question objects) ---
-QUESTIONS: List[Question] = [
-    Question(id="phq1", text="Little interest or pleasure in doing things?", disorder="depression", a=1.2, b=[-1.0, 0.0, 1.0]),
-    Question(id="phq2", text="Feeling down, depressed, or hopeless?", disorder="depression", a=1.1, b=[-0.5, 0.5, 1.5]),
-    Question(id="gad1", text="Feeling nervous, anxious or on edge?", disorder="anxiety", a=1.0, b=[-0.5, 0.5, 1.5]),
-    Question(id="stress1", text="I found it hard to wind down.", disorder="stress", a=1.1, b=[-0.8, 0.2, 1.2]),
-]
+QUESTIONS: List[Question] = ALL_QUESTIONS
 
 # Initialize managers (singletons per module import)
 session_mgr = SessionManager()
