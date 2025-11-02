@@ -4,11 +4,12 @@ from datetime import datetime
 from typing import List
 
 from app.config.database import get_session
+from app.config.assessment_config import AssessmentConfig
 from app.models.dto import (
     DTO, StartResponse, AnswerRequest, AnswerResponse,
     CompleteAssessmentResponse, Question
 )
-from app.models.assessment_session import AssessmentSession
+from app.models.assessment_session import AssessmentSession, DomainState
 from sqlmodel import Session as DBSession
 
 # Adaptive components
@@ -97,8 +98,6 @@ def answer_question(
         )
     except RuntimeError:
         raise HTTPException(status_code=404, detail="No active session found")
-    
-    print(record)
 
     session = record["session"]
 
@@ -110,9 +109,14 @@ def answer_question(
     domain = answered_item.disorder
 
     # 3) Recompute domain-specific theta & SE using all answers for that domain
+    # Get the disorder state
+    disorder_state = session.per_disorder.get(domain)
+    if not disorder_state:
+        raise HTTPException(status_code=400, detail=f"Domain {domain} not found in session")
+
     # gather domain items that have been answered (preserve canonical question bank order)
-    domain_items = [q for q in QUESTIONS if q.disorder == domain and q.id in session.answers]
-    domain_responses = [int(session.answers[q.id]) for q in domain_items]
+    domain_items = [q for q in QUESTIONS if q.disorder == domain and q.id in disorder_state.answers]
+    domain_responses = [int(disorder_state.answers[q.id]) for q in domain_items]
 
     # call scoring engine
     eap_result = scoring.compute_eap(domain_items, domain_responses)
@@ -120,33 +124,45 @@ def answer_question(
     new_theta = float(eap_result.get("theta", 0.0))
     new_se = float(eap_result.get("se", 1.0))
 
-    # persist into session (ensure session has se dict)
-    if not getattr(session, "se", None):
-        session.se = {d: 1.0 for d in session.theta.keys()}
+    # Calculate theta stability
+    old_theta = disorder_state.theta
+    theta_delta = abs(new_theta - old_theta)
+    
+    # Update theta stability tracking
+    disorder_state.recent_theta_deltas.append(theta_delta)
+    
+    # Keep only recent history (last 5 changes)
+    if len(disorder_state.recent_theta_deltas) > 5:
+        disorder_state.recent_theta_deltas = disorder_state.recent_theta_deltas[-5:]
+    
+    # Check if this theta change was stable
+    if theta_delta <= AssessmentConfig.THETA_STABILITY_THRESHOLD:
+        disorder_state.stable_theta_count += 1
+    else:
+        # Reset the counter if theta changed significantly
+        disorder_state.stable_theta_count = 0
+    
+    # Update the disorder state
+    disorder_state.theta = new_theta
+    disorder_state.se = new_se
 
-    session.theta[domain] = new_theta
-    session.se[domain] = new_se
-
-    # optional: update last_domain (used for round-robin)
+    # Update session state
     session.last_domain = domain
-    session.theta_history.setdefault(domain, []).append({request.question_id: new_theta})
+    disorder_state.theta_history.append({request.question_id: new_theta})
+
     # 4) Build a dict-form question bank for selector (selector expects dict-like items)
     question_bank_dicts = [q.model_dump() for q in QUESTIONS]
 
-    # ensure asked_questions is a set (pydantic may have validated it correctly already)
-    asked = session.asked_questions if isinstance(session.asked_questions, set) else set(session.asked_questions)
-
-    # 5) Ask selector for the next question
-    # selector.select_next_question signature: (questions, theta, asked_questions, last_domain, se, se_threshold)
-    # Supply conservative se defaults if missing in session.
-    se_map = getattr(session, "se", {d: 1.0 for d in session.theta.keys()})
-
+    # 5) Ask selector for the next question using the properties from our Session model
+    # These properties aggregate data from all disorder states automatically
     next_q_dict = selector.select_next_question(
         questions=question_bank_dicts,
-        theta=session.theta,
-        asked_questions=asked,
-        last_domain=getattr(session, "last_domain", None),
-        se=se_map,
+        theta=session.theta,  # property returns merged theta dict
+        theta_history=session.theta_history,  # property returns merged history
+        asked_questions=session.all_asked_questions,  # property returns merged asked questions
+        last_domain=session.last_domain,
+        se=session.se,  # property returns merged SE dict
+        per_disorder=session.per_disorder  # pass the full disorder state dictionary
     )
 
     # 6) If next question exists -> save session, mark qstart and return it
@@ -186,18 +202,33 @@ def answer_question(
 
     # Save record to DB (best-effort)
     try:
-        record = AssessmentSession(
+        # Create the DB session record with the new structure
+        from app.models.assessment_session import DomainState
+        
+        db_session = AssessmentSession(
+            id=summary["session_id"],
             user_id=session.user_id,
+            started_at=session.started_at,
             completed_at=datetime.utcnow(),
-            responses=[
-                {"item_id": qid, "answer": ans, "time": session.times.get(qid, 0)}
-                for qid, ans in session.answers.items()
-            ],
-            total_questions=summary["total_questions"],
+            disorders=session.disorders,
+            # Convert DisorderState to DomainState for each domain
+            per_disorder={
+                domain: DomainState(
+                    theta=state.theta,
+                    se=state.se,
+                    answers=state.answers,
+                    asked_questions=list(state.asked_questions),  # Convert set to list for JSON
+                    times=state.times,
+                    theta_history=state.theta_history,
+                    risk_level=scoring.calculate_risk_level(state.theta)
+                )
+                for domain, state in session.per_disorder.items()
+            },
             avg_time_per_question=summary["avg_time_per_question"],
-            domains=domains_result
+            total_questions=summary["total_questions"]
         )
-        db.add(record)
+        
+        db.add(db_session)
         db.commit()
     except Exception as e:
         # do not fail the response on DB errors; log & rollback
@@ -219,5 +250,75 @@ def answer_question(
                 avg_time_per_question=summary["avg_time_per_question"],
                 domains=domains_result,
             ),
+        ),
+    )
+
+
+@router.post("/complete", response_model=DTO[CompleteAssessmentResponse])
+def force_complete_assessment(x_user_id: int = Header(...), db: DBSession = Depends(get_session)):
+    """
+    Forcefully complete an assessment using the current Redis state and store it in the database.
+    """
+    # Get the current session from Redis
+    try:
+        summary = session_mgr.complete_session(x_user_id)
+        if not summary:
+            raise HTTPException(status_code=404, detail="No active session found")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    # Get the session state before it's cleared
+    session = session_mgr.get_session(x_user_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session state not found")
+
+    # Compute final domain results
+    domains_result = {}
+    for domain, state in session.per_disorder.items():
+        domains_result[domain] = {
+            "theta": float(state.theta),
+            "se": float(state.se),
+            "risk_level": scoring.calculate_risk_level(state.theta)
+        }
+
+    try:
+        # Create the DB session record
+        db_session = AssessmentSession(
+            id=summary["session_id"],
+            user_id=session.user_id,
+            started_at=session.started_at,
+            completed_at=datetime.utcnow(),
+            disorders=session.disorders,
+            per_disorder={
+                domain: DomainState(
+                    theta=state.theta,
+                    se=state.se,
+                    answers=state.answers,
+                    asked_questions=list(state.asked_questions),
+                    times=state.times,
+                    theta_history=state.theta_history,
+                    risk_level=scoring.calculate_risk_level(state.theta)
+                )
+                for domain, state in session.per_disorder.items()
+            },
+            avg_time_per_question=summary["avg_time_per_question"],
+            total_questions=summary["total_questions"]
+        )
+        
+        db.add(db_session)
+        db.commit()
+    except Exception as e:
+        print(f"[DB SAVE ERROR] {e}")
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Failed to save assessment to database")
+
+    return DTO(
+        success=True,
+        message="Assessment forcefully completed and stored.",
+        data=CompleteAssessmentResponse(
+            session_id=summary["session_id"],
+            total_questions=summary["total_questions"],
+            avg_time_per_question=summary["avg_time_per_question"],
+            domains=domains_result,
         ),
     )

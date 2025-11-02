@@ -4,13 +4,25 @@ from datetime import datetime
 from typing import Optional, Dict, Any, List
 
 from app.config.redis_client import r
-from app.models.dto import Session as SessionModel
+from app.models.dto import Session as SessionModel, DisorderState
 
 
 class SessionManager:
     """
     Manages user testing sessions (stateful, stored in Redis).
     """
+    
+    def _get_question_domain(self, question_id: str) -> Optional[str]:
+        """
+        Helper method to determine which disorder a question belongs to.
+        In practice, you might want to:
+        1. Cache this mapping at startup
+        2. Pass it in with the answer
+        3. Look it up from your question bank
+        """
+        from app.utils.question_bank import ALL_QUESTIONS
+        question = next((q for q in ALL_QUESTIONS if q.id == question_id), None)
+        return question.disorder if question else None
 
     SESSION_TTL = 60 * 60 * 2  # 2 hours
 
@@ -28,19 +40,26 @@ class SessionManager:
         r.delete(key)
         r.delete(qkey)
 
-        theta = {d: 0.0 for d in domains}
-        se = {d: 1.0 for d in domains}
+        # Initialize DisorderState for each domain
+        per_disorder = {
+            domain: DisorderState(
+                theta=0.0,
+                se=1.0,
+                answers={},
+                asked_questions=set(),
+                theta_history=[],
+                times={},
+                last_asked_at=None,
+                completed=False
+            )
+            for domain in domains
+        }
 
         session = SessionModel(
             session_id=str(datetime.utcnow().timestamp()).replace(".", "") + f"_{user_id}",
             user_id=int(user_id),
             disorders=set(domains),
-            theta=theta,
-            se=se,
-            answers={},
-            asked_questions=set(),
-            times={},
-            theta_history={},
+            per_disorder=per_disorder,
             completed=False,
             started_at=datetime.utcnow(),
             last_question_time=None,
@@ -104,15 +123,24 @@ class SessionManager:
         qstart = self.get_qstart(user_id)
         time_spent = 0.0
 
-        if qstart:
-            time_spent = (now - qstart).total_seconds()
-        elif session.last_question_time:
+        if session.last_question_time:
             time_spent = (now - session.last_question_time).total_seconds()
+        elif qstart:
+            time_spent = (now - qstart).total_seconds()
 
-        session.answers[question_id] = int(answer)
-        session.asked_questions.add(question_id)
-        session.times[question_id] = float(time_spent)
+        # Update state for the specific disorder this question belongs to
+        # Note: In practice, you'll need to determine which disorder the question belongs to
+        # This could be passed as a parameter or looked up from your question bank
+        current_domain = self._get_question_domain(question_id)  # You'll need to implement this
+        if current_domain and current_domain in session.per_disorder:
+            disorder_state = session.per_disorder[current_domain]
+            disorder_state.answers[question_id] = int(answer)
+            disorder_state.asked_questions.add(question_id)
+            disorder_state.times[question_id] = float(time_spent)
+            disorder_state.last_asked_at = now
+            
         session.last_question_time = now
+        session.last_domain = current_domain
 
         self.save_session(session)
         r.delete(self._qstart_key(user_id))
@@ -125,23 +153,51 @@ class SessionManager:
             return None
 
         session.completed = True
-        total_questions = len(session.answers)
-        avg_time = sum(session.times.values()) / total_questions if total_questions else 0.0
+        
+        # Calculate total questions across all domains
+        total_questions = sum(len(state.answers) for state in session.per_disorder.values())
+        
+        # Calculate average time from all domains' times
+        total_time = sum(
+            sum(times.values())
+            for state in session.per_disorder.values()
+            for times in [state.times]
+        )
+        avg_time = total_time / total_questions if total_questions else 0.0
 
-        responses = [
-            {"item_id": k, "domain": "auto", "answer": v, "time": float(session.times.get(k, 0.0))}
-            for k, v in session.answers.items()
-        ]
+        # Build complete response with per-domain results
+        responses = []
+        domain_results = {}
+        
+        for domain, state in session.per_disorder.items():
+            # Add all responses from this domain
+            for item_id, answer in state.answers.items():
+                responses.append({
+                    "item_id": item_id,
+                    "domain": domain,
+                    "answer": answer,
+                    "time": float(state.times.get(item_id, 0.0))
+                })
+            
+            # Add domain results
+            domain_results[domain] = {
+                "theta": state.theta,
+                "se": state.se,
+                "completed": state.completed,
+                "completion_reason": state.completion_reason,
+                "questions_answered": len(state.answers)
+            }
 
         summary = {
             "session_id": session.session_id,
             "user_id": session.user_id,
             "started_at": session.started_at.isoformat(),
             "completed_at": datetime.utcnow().isoformat(),
-            "domains": session.theta,
+            "domains": domain_results,
             "responses": responses,
             "avg_time_per_question": float(avg_time),
             "total_questions": total_questions,
+            "completed": session.completed
         }
 
         self.delete_session(user_id)
