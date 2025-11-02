@@ -46,11 +46,3 @@ class IRTScoring:
         """
         item_obj = self._as_item_obj(item)
         return grm.fisher_information(theta, item_obj)
-
-    def batch_information(self, thetas: np.ndarray, items: List[Any]) -> np.ndarray:
-        """
-        Vectorized Fisher information for efficiency.
-        Converts items into objects for grm.
-        """
-        item_objs = [self._as_item_obj(it) for it in items]
-        return grm.batch_fisher_information(thetas, item_objs)
