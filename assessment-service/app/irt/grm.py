@@ -128,23 +128,3 @@ def fisher_information(theta: float, item: Any, delta: float = 1e-4) -> float:
             continue
         info += (dp ** 2) / pk
     return float(info)
-
-
-def batch_fisher_information(thetas: np.ndarray, items: List[Any], delta: float = 1e-4) -> np.ndarray:
-    """
-    Compute Fisher information for each (theta, item) pair.
-    Returns an array of shape (len(items), len(thetas)) with information values.
-    """
-    thetas = np.atleast_1d(thetas)
-    infos = np.zeros((len(items), thetas.size), dtype=float)
-    for i, item in enumerate(items):
-        # compute probs at t, t+delta, t-delta in vectorized form
-        probs = p_category(thetas, float(item.a), list(item.b))  # (T, C)
-        probs_plus = p_category(thetas + delta, float(item.a), list(item.b))
-        probs_minus = p_category(thetas - delta, float(item.a), list(item.b))
-        dpk = (probs_plus - probs_minus) / (2.0 * delta)  # (T, C)
-        # sum over categories
-        with np.errstate(divide="ignore", invalid="ignore"):
-            info_t = np.sum((dpk ** 2) / (probs + _EPS), axis=1)
-        infos[i, :] = info_t
-    return infos

@@ -40,6 +40,7 @@ class SessionManager:
             answers={},
             asked_questions=set(),
             times={},
+            theta_history={},
             completed=False,
             started_at=datetime.utcnow(),
             last_question_time=None,

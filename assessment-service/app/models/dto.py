@@ -26,9 +26,10 @@ class Session(BaseModel):
     session_id: str
     user_id: int
     disorders: Set[str]
-    theta: Dict[str, float]               # domain -> theta
-    se: Dict[str, float]                  # domain -> standard error
-    answers: Dict[str, int]               # question_id -> response
+    theta: Dict[str, float]               
+    se: Dict[str, float]                  
+    answers: Dict[str, int]
+    theta_history: Dict[str, List[Dict[str, float]]]  # {domain -> [{question_id -> theta}]}
     asked_questions: Set[str]
     times: Dict[str, float]
     completed: bool

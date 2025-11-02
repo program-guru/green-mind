@@ -30,15 +30,27 @@ class QuestionSelector:
                 return q.get("a", 0.0)
             return getattr(q, "a", 0.0)
         return max(questions, key=_get_a)
+    
+    def should_stop(state, se, min_items=5, max_items=20, se_threshold=0.3, delta_threshold=0.02, stable_limit=3):
+        responses = state.get("responses", [])
+        theta_history = state.get("theta_history", [])
+        stability_counter = state.get("stability_counter", 0)
 
-    def _get_domain_progress(self, asked_questions: set, questions: List[Any]) -> Dict[str, int]:
-        domain_counts = {}
-        for q in questions:
-            qid = q.get("id") if isinstance(q, dict) else getattr(q, "id", None)
-            domain = q.get("disorder") if isinstance(q, dict) else getattr(q, "disorder", None)
-            if qid in asked_questions:
-                domain_counts[domain] = domain_counts.get(domain, 0) + 1
-        return domain_counts
+        # Compute θ stability
+        if len(theta_history) > 1:
+            delta = abs(theta_history[-1] - theta_history[-2])
+            if delta < delta_threshold:
+                stability_counter += 1
+            else:
+                stability_counter = 0
+            state["stability_counter"] = stability_counter
+
+        # Apply combined stop logic
+        if len(responses) >= min_items:
+            if se < se_threshold or len(responses) >= max_items or stability_counter >= stable_limit:
+                return True
+
+        return False
 
     def select_next_question(
         self,
@@ -72,6 +84,7 @@ class QuestionSelector:
         candidate_domains = [d for d, s in se.items() if s > se_threshold]
         if not candidate_domains:
             return None
+        
 
         # round-robin selection of domain
         if last_domain and len(candidate_domains) > 1 and last_domain in candidate_domains:
@@ -89,7 +102,7 @@ class QuestionSelector:
 
         if not domain_questions:
             # fallback to any remaining
-            domain_questions = remaining
+            return None
 
         # compute fisher info for each candidate using scoring wrapper (which adapts dicts)
         # ensure theta has an entry for next_domain (fallback to 0.0)

@@ -1,7 +1,7 @@
 # app/routes/assessment.py
 from fastapi import APIRouter, Header, HTTPException, Depends
 from datetime import datetime
-from typing import List, Dict, Optional
+from typing import List
 
 from app.config.database import get_session
 from app.models.dto import (
@@ -78,9 +78,6 @@ def start_assessment(x_user_id: int = Header(...)):
     )
 
 
-# =====================================================
-# ANSWER QUESTION (auto-complete if no next item)
-# =====================================================
 @router.post("/answer", response_model=DTO[AnswerResponse])
 def answer_question(
     request: AnswerRequest,
@@ -100,9 +97,10 @@ def answer_question(
         )
     except RuntimeError:
         raise HTTPException(status_code=404, detail="No active session found")
+    
+    print(record)
 
     session = record["session"]
-    time_spent = record["time_spent"]
 
     # 2) Resolve answered item object from bank
     answered_item = next((q for q in QUESTIONS if q.id == request.question_id), None)
@@ -131,7 +129,7 @@ def answer_question(
 
     # optional: update last_domain (used for round-robin)
     session.last_domain = domain
-
+    session.theta_history.setdefault(domain, []).append({request.question_id: new_theta})
     # 4) Build a dict-form question bank for selector (selector expects dict-like items)
     question_bank_dicts = [q.model_dump() for q in QUESTIONS]
 
