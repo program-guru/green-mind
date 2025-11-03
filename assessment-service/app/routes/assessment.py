@@ -10,14 +10,14 @@ from app.models.dto import (
     CompleteAssessmentResponse, Question
 )
 from app.models.assessment_session import AssessmentSession, DomainState
-from sqlmodel import Session as DBSession
+from sqlmodel import Session as DBSession, select
 
 # Adaptive components
 from app.services.session_manager import SessionManager
 from app.services.scoring import IRTScoring
 from app.services.selector import QuestionSelector
 
-router = APIRouter(prefix="/assessment", tags=["Assessment"])
+router = APIRouter(tags=["Assessment"])
 
 from app.utils.question_bank import ALL_QUESTIONS
 
@@ -259,66 +259,101 @@ def force_complete_assessment(x_user_id: int = Header(...), db: DBSession = Depe
     """
     Forcefully complete an assessment using the current Redis state and store it in the database.
     """
-    # Get the current session from Redis
-    try:
-        summary = session_mgr.complete_session(x_user_id)
-        if not summary:
-            raise HTTPException(status_code=404, detail="No active session found")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    # Get the session state before it's cleared
+    # First get the session to ensure it exists
     session = session_mgr.get_session(x_user_id)
     if not session:
-        raise HTTPException(status_code=404, detail="Session state not found")
+        print(f"[DEBUG] No session found for user {x_user_id} in force_complete_assessment")
+        raise HTTPException(status_code=404, detail="No active session found")
+        
+    print(f"[DEBUG] Found session {session.session_id} for user {x_user_id} in force_complete_assessment")
+    
+    # Complete the session but don't delete it yet
+    try:
+        summary = session_mgr.complete_session(x_user_id, delete_session=False)
+        if not summary:
+            raise HTTPException(status_code=404, detail="Failed to complete session")
+    except Exception as e:
+        print(f"[ERROR] Failed to complete session: {str(e)}")
+        raise HTTPException(status_code=400, detail=str(e))
 
-    # Compute final domain results
-    domains_result = {}
-    for domain, state in session.per_disorder.items():
-        domains_result[domain] = {
-            "theta": float(state.theta),
-            "se": float(state.se),
-            "risk_level": scoring.calculate_risk_level(state.theta)
-        }
+    # Verify session is still available
+    session = session_mgr.get_session(x_user_id)
+    if not session:
+        print(f"[ERROR] Session state lost during completion for user {x_user_id}")
+        raise HTTPException(status_code=500, detail="Session state was lost during completion")
 
     try:
-        # Create the DB session record
+        # Process the domains data
+        disorders_list = list(session.disorders)
+        per_disorder_data = {}
+        
+        for domain, state in session.per_disorder.items():
+            # Get values from state object
+            theta_val = float(state.theta) if hasattr(state, 'theta') else 0.0
+            se_val = float(state.se) if hasattr(state, 'se') else 1.0
+            risk_level = scoring.calculate_risk_level(theta_val)
+            
+            # Convert all data to basic Python types for JSON serialization
+            per_disorder_data[domain] = {
+                "theta": theta_val,
+                "se": se_val,
+                "risk_level": risk_level,
+                "answers": {str(k): int(v) for k, v in state.answers.items()},
+                "asked_questions": list(state.asked_questions),
+                "times": {str(k): float(v) for k, v in state.times.items()},
+                "theta_history": [
+                    {str(k): float(v) for k, v in entry.items()}
+                    for entry in state.theta_history
+                ]
+            }
+            print(f"[DEBUG] Processed domain {domain} with theta={theta_val}, se={se_val}, risk={risk_level}")
+            
+        print(f"[DEBUG] Processed domain data: {per_disorder_data}")
+        
+        # Create and save DB session
         db_session = AssessmentSession(
-            id=summary["session_id"],
-            user_id=session.user_id,
+            id=str(summary["session_id"]),
+            user_id=int(session.user_id),
             started_at=session.started_at,
             completed_at=datetime.utcnow(),
-            disorders=session.disorders,
-            per_disorder={
-                domain: DomainState(
-                    theta=state.theta,
-                    se=state.se,
-                    answers=state.answers,
-                    asked_questions=list(state.asked_questions),
-                    times=state.times,
-                    theta_history=state.theta_history,
-                    risk_level=scoring.calculate_risk_level(state.theta)
-                )
-                for domain, state in session.per_disorder.items()
-            },
-            avg_time_per_question=summary["avg_time_per_question"],
-            total_questions=summary["total_questions"]
+            disorders=disorders_list,
+            per_disorder=per_disorder_data,
+            avg_time_per_question=float(summary["avg_time_per_question"]),
+            total_questions=int(summary["total_questions"])
         )
         
         db.add(db_session)
         db.commit()
+        print(f"[DEBUG] Successfully saved session {session.session_id} to database")
+        
+        # Delete Redis session after successful save
+        session_mgr.delete_session(x_user_id)
+        print(f"[DEBUG] Successfully deleted Redis session {session.session_id}")
+        
+        # Create response data
+        domain_results = {
+            domain: {
+                "theta": state["theta"],
+                "se": state["se"],
+                "risk_level": state["risk_level"]
+            }
+            for domain, state in per_disorder_data.items()
+        }
+        
+        return DTO(
+            success=True,
+            message="Assessment completed successfully",
+            data=CompleteAssessmentResponse(
+                session_id=db_session.id,
+                total_questions=db_session.total_questions,
+                avg_time_per_question=db_session.avg_time_per_question,
+                domains=domain_results
+            )
+        )
+        
     except Exception as e:
-        print(f"[DB SAVE ERROR] {e}")
+        print(f"[DB ERROR] Failed to save session to database: {str(e)}")
+        import traceback
+        print(f"[DB ERROR] Traceback: {traceback.format_exc()}")
         db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to save assessment to database")
-
-    return DTO(
-        success=True,
-        message="Assessment forcefully completed and stored.",
-        data=CompleteAssessmentResponse(
-            session_id=summary["session_id"],
-            total_questions=summary["total_questions"],
-            avg_time_per_question=summary["avg_time_per_question"],
-            domains=domains_result,
-        ),
-    )
+        raise HTTPException(status_code=500, detail=f"Failed to save assessment to database: {str(e)}")
