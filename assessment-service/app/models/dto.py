@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Set, Generic, TypeVar
+from typing import Optional, List, Dict, Set, Generic, TypeVar, Any
 from pydantic import BaseModel, Field
 from datetime import datetime
 
@@ -119,7 +119,7 @@ class CompleteAssessmentResponse(BaseModel):
     session_id: str
     total_questions: int
     avg_time_per_question: float
-    domains: Dict[str, Dict[str, float]]  # e.g., {"stress": {"theta": 0.5, "se": 0.2}}
+    domains: Dict[str, Dict[str, Any]]  # e.g., {"stress": {"theta": 0.5, "se": 0.2, "risk_level": "mild"}}
 
 
 class AnswerResponse(BaseModel):

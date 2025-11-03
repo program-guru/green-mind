@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings
 import os
 from dotenv import load_dotenv
 # Force .env to load from project root explicitly
-dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+dotenv_path = os.path.join(os.path.dirname(__file__), "..", ".env")
 load_dotenv(dotenv_path, override=True)
 
 class Settings(BaseSettings):

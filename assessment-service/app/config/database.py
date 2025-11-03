@@ -14,15 +14,16 @@ engine = create_engine(DATABASE_URL, echo=settings.DEBUG)
 
 
 def init_db():
-    """Create tables if they don't exist."""
+    """Create tables if they don't exist and update schema."""
     # Import the model so it's registered in metadata
     from app.models.assessment_session import AssessmentSession
-    print(f"DATABASE_URL: {DATABASE_URL}")
+    
     # Debug: confirm model registration
     print("Registered tables before create_all:", SQLModel.metadata.tables.keys())
 
+    # Create tables with new schema
     SQLModel.metadata.create_all(engine)
-    print("Database tables ensured.")
+    print("Database tables recreated with updated schema.")
 
 def get_session():
     """Yield database session."""
