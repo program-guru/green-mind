@@ -16,7 +16,7 @@ import {
 import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 import { toast } from "@/components/Layout/Toast";
 import { getAllJournals, getStreak } from "@/services/journal";
-import { set } from "date-fns";
+import SimpleWordcloud from "@/components/Dashboard/Cloud";
 // Temporary data for demonstration
 interface Stat {
 	title: string;
@@ -250,6 +250,7 @@ const DashboardPage = () => {
 						</Card>
 					</div>
 				</div>
+				<SimpleWordcloud />
 			</div>
 		</ProtectedRoute>
 	);

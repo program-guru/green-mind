@@ -71,3 +71,30 @@ export interface Journal {
 	content: string;
 	createdAt: string;
 }
+
+export interface AssessmentQuestion {
+	item_id: string;
+	domain: string;
+	text: string;
+}
+
+export interface StartResponse {
+	session_id: string;
+	question: AssessmentQuestion;
+
+};
+
+export interface CompletedAssessment {
+	session_id: string;
+	total_questions: number;
+	avg_time_per_question: number;
+	domains: Record<string, Record<string, number>>; //e.g., {"stress": {"theta": 0.5, "se": 0.2}}
+}
+
+export interface SubmitAnswerResponse {
+	item_id?: string;
+	domain?: string;
+	next_question?: string;
+	completed: boolean;
+	final_result?: CompletedAssessment;
+}

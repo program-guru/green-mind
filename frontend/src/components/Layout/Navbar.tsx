@@ -77,6 +77,17 @@ export function NavbarDemo() {
               Journal
             </Link>
           )}
+          {user && (
+            <Link
+              href="/assessment"
+              className="px-3 py-1 rounded-full text-sm font-medium 
+                         text-[#0E5F5F] dark:text-[#B2DFDB] 
+                         hover:text-[#1ABC9C] dark:hover:text-[#4ECDC4] 
+                         hover:bg-white/20 dark:hover:bg-white/10 
+                         transition" >
+              CAT Test
+            </Link>
+          )}
         </div>
 
         {/* Desktop Buttons & Theme Toggle */}
@@ -163,52 +174,59 @@ export function NavbarDemo() {
             ))}
 
             <div className="flex flex-col gap-2 mt-2">
-              {user ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <div
-                      className="w-10 h-10 rounded-full bg-green-200 dark:bg-white/10 
-                                 flex items-center justify-center font-bold text-[#0B3D3D] dark:text-[#E4F9F5] 
-                                 shadow-md hover:-translate-y-0.5 transition cursor-pointer"
-                    >
-                      {user.name[0]}
-                    </div>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-40">
-                    <DropdownMenuItem asChild>
-                      <Link href="/profile">Profile</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard">Dashboard</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <button
-                        onClick={logout}
-                        className="bg-red-500 text-white w-full text-left px-2 py-1 rounded duration-200 hover:bg-red-600 transition"
-                      >
-                        Logout
-                      </button>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <Link
-                  href="/login"
-                  className="w-full px-4 py-2 rounded-full font-bold 
-                             text-[#0B3D3D] dark:text-[#E4F9F5] 
-                             bg-white/80 dark:bg-white/10 
-                             shadow-md hover:-translate-y-0.5 transition"
-                >
-                  Login
-                </Link>
-              )}
             </div>
             {user && (
               <Link
                 href="/journal"
-                className="mt-3 px-4 py-2 bg-amber-400 text-[#0B3D3D] font-semibold rounded-full text-center shadow-md hover:bg-amber-500 transition"
+                className="py-2 text-[#0B3D3D] dark:text-[#E4F9F5] rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition"
               >
                 Journal
+              </Link>
+            )}
+            {user && (
+              <Link
+                href="/assessment"
+                className="py-2 text-[#0B3D3D] dark:text-[#E4F9F5] rounded-md hover:bg-white/20 dark:hover:bg-white/10 transition"  >
+                CAT Test
+              </Link>
+            )}
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <div
+                    className="w-10 h-10 rounded-full bg-green-200 dark:bg-white/10 
+                         flex items-center justify-center font-bold text-[#0B3D3D] dark:text-[#E4F9F5] 
+                         shadow-md hover:-translate-y-0.5 transition cursor-pointer"
+                  >
+                    {user.name[0]}
+                  </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-40">
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile">Profile</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard">Dashboard</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <button
+                      onClick={logout}
+                      className="bg-red-500 text-white w-full text-left px-2 py-1 rounded duration-200 hover:bg-red-600 transition"
+                    >
+                      Logout
+                    </button>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link
+                href="/login"
+                className="w-full px-4 py-2 rounded-full font-bold 
+                     text-[#0B3D3D] dark:text-[#E4F9F5] 
+                     bg-white/80 dark:bg-white/10 
+                     shadow-md hover:-translate-y-0.5 transition"
+              >
+                Login
               </Link>
             )}
           </motion.div>
