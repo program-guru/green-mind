@@ -3,7 +3,7 @@ import random
 from typing import List, Dict, Optional, Any, Tuple
 from app.services.scoring import IRTScoring
 from app.config.assessment_config import AssessmentConfig
-
+from app.models.dto import DisorderState
 
 class QuestionSelector:
     """
@@ -25,7 +25,7 @@ class QuestionSelector:
     def _check_domain_completion(
         self,
         domain: str,
-        per_disorder: Dict[str, Any],
+        per_disorder: Dict[str, DisorderState],
         total_questions: int,
         all_questions: List[Any]
     ) -> Tuple[bool, Optional[str]]:
@@ -96,15 +96,12 @@ class QuestionSelector:
             return getattr(q, "a", 0.0)
         return max(questions, key=_get_a)
     
-
     def select_next_question(
         self,
         questions: List[Any],
         theta: Dict[str, float],
-        theta_history: Dict[str, List[Dict[str, float]]],
         asked_questions: set,
         last_domain: Optional[str],
-        se: Dict[str, float],
         per_disorder: Dict[str, Any],
     ) -> Optional[Any]:
         """
