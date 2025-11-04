@@ -2,6 +2,7 @@ from datetime import datetime
 from app.models.dto import Session, CompleteAssessmentResponse
 from app.models.assessment_session import AssessmentSession, DomainState
 from app.config.assessment_config import AssessmentConfig
+from app.config.domain_polarity import DOMAIN_POLARITY
 
 class AssessmentMapper:
     """
@@ -21,7 +22,9 @@ class AssessmentMapper:
         per_disorder_db = {}
         for domain, state in session.per_disorder.items():
             # Calculate risk level based on theta value using AssessmentConfig thresholds
-            theta_abs = abs(float(state.theta))
+            polarity = DOMAIN_POLARITY.get(domain, 1)
+            theta_adjusted = float(state.theta) * polarity
+            theta_abs = abs(theta_adjusted)
             risk_level = "normal"
             for level, threshold in AssessmentConfig.RISK_LEVELS.items():
                 if theta_abs <= threshold:
@@ -29,7 +32,7 @@ class AssessmentMapper:
                     break
             
             domain_state = DomainState(
-                theta=float(state.theta),
+                theta=theta_adjusted,
                 se=float(state.se),
                 risk_level=risk_level,
                 answers={str(k): int(v) for k, v in state.answers.items()},
