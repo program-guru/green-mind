@@ -19,8 +19,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
 
-  private JavaMailSender javaMailSender;
-  private EmailMapper emailMapper;
+  private final JavaMailSender javaMailSender;
+  private final EmailMapper emailMapper;
 
   @Value("${spring.mail.username}")
   private String sender;
