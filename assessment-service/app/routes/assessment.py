@@ -226,7 +226,7 @@ def force_complete_assessment(x_user_id: int = Header(...), db: DBSession = Depe
 
     try:
         # Convert Redis session to DB model using mapper
-        db_session = AssessmentMapper.redis_to_db(session, risk_calculator=scoring.calculate_risk_level)
+        db_session = AssessmentMapper.redis_to_db(session)
         
         # Add to DB and commit
         db.add(db_session)
@@ -243,10 +243,7 @@ def force_complete_assessment(x_user_id: int = Header(...), db: DBSession = Depe
         return DTO(
             success=True,
             message="Assessment completed successfully",
-            data=AnswerResponse(
-                completed=True,
-                final_result=response
-            ),
+            data=response
         )
         
     except Exception as e:
