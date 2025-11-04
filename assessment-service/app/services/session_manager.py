@@ -96,12 +96,7 @@ class SessionManager:
         if isinstance(raw, bytes):
             raw = raw.decode()
         try:
-            print(f"[DEBUG] Getting session from Redis, raw data length: {len(raw)}")
             session = SessionModel.model_validate_json(raw)
-            print(f"[DEBUG] Loaded session, question sequence length: {len(session.question_sequence)}")
-            if session.question_sequence:
-                print(f"[DEBUG] First question in sequence: {session.question_sequence[0]}")
-                print(f"[DEBUG] Last question in sequence: {session.question_sequence[-1]}")
             # Extend TTL when session is accessed
             r.expire(self._key(user_id), self.SESSION_TTL)
             r.expire(self._qstart_key(user_id), self.SESSION_TTL)
@@ -121,10 +116,6 @@ class SessionManager:
             session_json = session.model_dump_json()
             # Set the value and TTL in a single operation using setex
             r.setex(key, self.SESSION_TTL, session_json)
-            print(f"[DEBUG] Successfully saved session for user {session.user_id}, key: {key}")
-            print(f"[DEBUG] Current question sequence length: {len(session.question_sequence)}")
-            if session.question_sequence:
-                print(f"[DEBUG] Last question in sequence: {session.question_sequence[-1]}")
         except Exception as e:
             print(f"[ERROR] Failed to save session: {str(e)}")
 

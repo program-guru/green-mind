@@ -18,7 +18,17 @@ class AssessmentMapper:
         Args:
             session: Redis session data
         """
+        if not session:
+            raise ValueError("Cannot convert None session to DB model")
+
+        if not session.session_id:
+            raise ValueError("Session must have an ID")
+
+        if not session.per_disorder:
+            raise ValueError("Session must have disorder states")
+
         # Convert disorder states to DB-friendly format
+        print(f"[DEBUG] Converting Redis session {session.session_id} to DB model")
         per_disorder_db = {}
         for domain, state in session.per_disorder.items():
             polarity = DOMAIN_POLARITY.get(domain, 1)
@@ -61,9 +71,22 @@ class AssessmentMapper:
 
                 # Helper function to ensure we have datetime objects
         def ensure_datetime(ts):
+            if ts is None:
+                return datetime.now(timezone.utc)
+            if isinstance(ts, datetime):
+                return ts
             if isinstance(ts, str):
-                return datetime.fromisoformat(ts.replace('Z', '+00:00'))
-            return ts
+                # Handle various string formats
+                ts = ts.replace('Z', '+00:00')
+                try:
+                    return datetime.fromisoformat(ts)
+                except ValueError:
+                    # If parsing fails, return current time
+                    print(f"[WARNING] Failed to parse timestamp {ts}, using current time")
+                    return datetime.now(timezone.utc)
+            # For any other type, return current time
+            print(f"[WARNING] Unexpected timestamp type {type(ts)}, using current time")
+            return datetime.now(timezone.utc)
 
         # Build chronological question sequence by sorting all domains
         all_questions = []
@@ -74,15 +97,21 @@ class AssessmentMapper:
                 if theta_entry:
                     # Convert timestamp string to datetime if needed
                     timestamp = ensure_datetime(theta_entry["timestamp"])
+                    # Immediately convert timestamp to ISO format string
+                    timestamp_str = timestamp.isoformat() if isinstance(timestamp, datetime) else timestamp
                     
                     all_questions.append({
-                        "timestamp": timestamp,
+                        "timestamp": timestamp_str,
                         "question_id": qid,
                         "domain": domain,
                         "answer": answer,
                         "time_spent": 0.0  # Will be updated below
                     })
         
+        # Convert timestamps to datetime objects for sorting and calculation
+        for q in all_questions:
+            q["timestamp"] = ensure_datetime(q["timestamp"])
+            
         # Sort questions by timestamp
         all_questions.sort(key=lambda x: x["timestamp"])
         
@@ -100,9 +129,10 @@ class AssessmentMapper:
                 time_spent = (curr_time - prev_time).total_seconds()
             all_questions[i]["time_spent"] = time_spent
             
-        # Convert all timestamps to ISO format strings for JSON serialization
+        # Convert timestamps to ISO format strings for JSON serialization
         for q in all_questions:
-            q["timestamp"] = q["timestamp"].isoformat()
+            if isinstance(q["timestamp"], datetime):
+                q["timestamp"] = q["timestamp"].isoformat()
 
         # Calculate session metrics
         total_questions = len(all_questions)
@@ -126,6 +156,15 @@ class AssessmentMapper:
         """
         Convert a database assessment session to an API response DTO.
         """
+        if not db_session:
+            raise ValueError("Cannot convert None session to response")
+
+        if not db_session.per_disorder:
+            raise ValueError("DB session must have disorder states")
+
+        if not db_session.id:
+            raise ValueError("DB session must have an ID")
+
         domains = {}
         for domain, state in db_session.per_disorder.items():
             domains[domain] = {

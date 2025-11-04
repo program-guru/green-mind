@@ -144,8 +144,9 @@ def answer_question(
 
     # Record theta history with timestamp
     now = datetime.now(timezone.utc)
+    # Convert timestamp to ISO format string immediately
     disorder_state.theta_history.append({
-        "timestamp": now,
+        "timestamp": now.isoformat(),
         "theta": new_theta,
         "se": new_se,
         "question_id": request.question_id
@@ -167,8 +168,9 @@ def answer_question(
         per_disorder=session.per_disorder  # pass the full disorder state dictionary
     )
 
-        # 6) If next question exists -> save session, mark qstart and return it
+    # 6) If next question exists -> save session, mark qstart and return it
     if next_q_dict:
+        print(f"[DEBUG] Next question selected: {next_q_dict['id']} for user {x_user_id}")
         # Add the next question to the sequence
         now = datetime.now(timezone.utc)
         session.question_sequence.append({
@@ -179,18 +181,6 @@ def answer_question(
             "time_spent": 0.0  # Will be calculated when answered
         })
         
-        session_mgr.save_session(session)
-        session_mgr.mark_next_question_started(x_user_id)
-        
-        return DTO(
-            success=True,
-            message="Answer recorded.",
-            data=AnswerResponse(
-                item_id=next_q_dict["id"],
-                domain=next_q_dict["disorder"],
-                next_question=next_q_dict["text"]
-            ),
-        )
         session_mgr.save_session(session)
         session_mgr.mark_next_question_started(x_user_id)
 
@@ -209,6 +199,7 @@ def answer_question(
 
     # Use mapper to convert session to DB model and get final result
     # Save record to DB (best-effort)
+    print(f"[DEBUG] No further questions. Finalizing assessment for user {x_user_id}")
     try:
         # Convert Redis session to DB model using mapper
         db_session = AssessmentMapper.redis_to_db(session)
