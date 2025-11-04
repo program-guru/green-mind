@@ -28,20 +28,18 @@ class DisorderState(BaseModel):
     - theta, se: current estimate and standard error for the domain
     - answers: map question_id -> chosen answer (0-3)
     - asked_questions: set of question IDs already asked for this domain
-    - theta_history: ordered history entries like [{"q_id": "Q1", "theta": 0.12}, ...]
-    - times: map question_id -> time taken (seconds) for that domain
-    - last_asked_at: when the last question for this domain was presented
+    - theta_history: ordered history entries with timestamps
     - completed: whether this domain's assessment is complete
     - completion_reason: why the domain assessment was completed
-    - last_theta_delta: absolute change in theta from last estimate
     """
     theta: float = 0.0
     se: float = 0.0
     answers: Dict[str, int] = Field(default_factory=dict)
     asked_questions: Set[str] = Field(default_factory=set)
-    theta_history: List[Dict[str, float]] = Field(default_factory=list)
-    times: Dict[str, float] = Field(default_factory=dict)
-    last_asked_at: Optional[datetime] = None
+    theta_history: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="[{'timestamp': datetime, 'theta': float, 'se': float, 'question_id': str}, ...]"
+    )
     completed: bool = False
     completion_reason: Optional[str] = None
     stable_theta_count: int = 0  # Count of consecutive questions with stable theta
@@ -62,6 +60,7 @@ class Session(BaseModel):
     - last_question_time: Timestamp of when the last question was presented
     - last_domain: Most recently assessed disorder (for round-robin)
     - completed: Whether the assessment is finished
+    - question_sequence: Global chronological record of all questions with timing
     """
     session_id: str
     user_id: int
@@ -71,6 +70,10 @@ class Session(BaseModel):
     last_question_time: Optional[datetime] = None
     last_domain: Optional[str] = None
     completed: bool = False
+    question_sequence: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="[{'timestamp': datetime, 'question_id': str, 'domain': str, 'answer': int, 'time_spent': float}, ...]"
+    )
 
     @property
     def global_answers(self) -> Dict[str, int]:
