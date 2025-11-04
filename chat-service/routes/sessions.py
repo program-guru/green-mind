@@ -33,7 +33,7 @@ async def create_session(session_data: SessionRequest, request: Request):
             "title": new_session[2], 
             "summary": new_session[3],
             "messages": [],
-            "emotions": {}
+            "emotions": []
         }
     )
 
