@@ -97,4 +97,26 @@ export interface SubmitAnswerResponse {
 	next_question?: string;
 	completed: boolean;
 	final_result?: CompletedAssessment;
+	questionsCompleted: number;
+}
+
+export interface AssessmentDomain {
+	theta: number;
+	se: number;
+	risk_level: string;
+	answers: Record<string, number>;
+	asked_questions: string[];
+	times: Record<string, number>;
+	theta_history: Record<string, number>[];
+
+}
+
+export interface AssessmentSession {
+	started_at: string;
+	completed_at: string | null;
+	id: string;
+	disorders: string[];
+	avg_time_per_question: number | null;
+	per_disorder: Record<string, AssessmentDomain>;
+	total_questions: number;
 }

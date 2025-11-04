@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { startAssessment, submitAnswer } from "@/services/assessment";
+import { startAssessment, submitAnswer, forceCompleteAssessment } from "@/services/assessment";
 import { AssessmentQuestion, CompletedAssessment } from "@/lib/types";
 
 interface AnswerOption {
@@ -21,13 +21,13 @@ const PHQ_DAS_GAD_OPTIONS: AnswerOption[] = [
 ];
 
 const SWL_OPTIONS: AnswerOption[] = [
-  { text: "Strongly agree", value: 7 },
-  { text: "Agree", value: 6 },
-  { text: "Slightly agree", value: 5 },
-  { text: "Neither agree nor disagree", value: 4 },
-  { text: "Slightly disagree", value: 3 },
-  { text: "Disagree", value: 2 },
-  { text: "Strongly disagree", value: 1 },
+  { text: "Strongly agree", value: 6 },
+  { text: "Agree", value: 5 },
+  { text: "Slightly agree", value: 4 },
+  { text: "Neither agree nor disagree", value: 3 },
+  { text: "Slightly disagree", value: 2 },
+  { text: "Disagree", value: 1 },
+  { text: "Strongly disagree", value: 0 },
 ];
 
 const MainAssessment = () => {
@@ -38,6 +38,20 @@ const MainAssessment = () => {
   const [isFinished, setIsFinished] = useState(false);
   const [assessmentResult, setAssessmentResult] = useState<CompletedAssessment | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [completedQuestions, setCompletedQuestions] = useState<number>(0);
+
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
 
   // Load initial question
   useEffect(() => {
@@ -64,6 +78,23 @@ const MainAssessment = () => {
       return SWL_OPTIONS;
     }
     return PHQ_DAS_GAD_OPTIONS;
+  };
+
+  const handleForceComplete = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await forceCompleteAssessment();
+      if (response.completed && response.final_result) {
+        setIsFinished(true);
+        setAssessmentResult(response.final_result);
+      }
+    } catch (err) {
+      setError("Failed to end assessment. Please try again.");
+      console.error("Error ending assessment:", err);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSubmitAnswer = async () => {
@@ -93,6 +124,7 @@ const MainAssessment = () => {
           text: response.next_question
         });
       }
+      setCompletedQuestions(response.questionsCompleted);
       setSelectedValue(null);
     } catch (err) {
       setError("Failed to submit answer. Please try again.");
@@ -259,26 +291,43 @@ const MainAssessment = () => {
                     </RadioGroup>
                   </div>
 
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2 text-xs text-gray-400">
-                      <code className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
-                        {currentQuestion.item_id}
-                      </code>
-                      <span className="capitalize">{currentQuestion.domain}</span>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
+                      <span>Questions completed: {completedQuestions}</span>
                     </div>
 
-                    <Button
-                      className="bg-emerald-500 hover:bg-emerald-600 min-w-[120px] transition-all"
-                      onClick={handleSubmitAnswer}
-                      disabled={selectedValue === null || isLoading}
-                    >
-                      {isLoading ? (
-                        <span className="flex items-center gap-2">
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          Submitting...
-                        </span>
-                      ) : "Submit Answer"}
-                    </Button>
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2 text-xs text-gray-400">
+                        <code className="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                          {currentQuestion.item_id}
+                        </code>
+                        <span className="capitalize">{currentQuestion.domain}</span>
+                      </div>
+
+                      <div className="flex gap-2">
+                        {completedQuestions > 5 && (
+                          <Button
+                            variant="secondary"
+                            onClick={handleForceComplete}
+                            disabled={isLoading}
+                          >
+                            End Assessment
+                          </Button>
+                        )}
+                        <Button
+                          className="bg-emerald-500 hover:bg-emerald-600 min-w-[120px] transition-all"
+                          onClick={handleSubmitAnswer}
+                          disabled={selectedValue === null || isLoading}
+                        >
+                          {isLoading ? (
+                            <span className="flex items-center gap-2">
+                              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              Submitting...
+                            </span>
+                          ) : "Submit Answer"}
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </motion.div>

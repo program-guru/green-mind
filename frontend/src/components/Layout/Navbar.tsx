@@ -13,7 +13,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { RiRobot3Fill } from "react-icons/ri";
 import ChatbotBadge from "../ui/chatbot-badge";
 
 interface NavbarItem {
@@ -64,7 +63,6 @@ export function NavbarDemo() {
               {item.name}
             </Link>
           ))}
-          {user && <ChatbotBadge />}
           {user && (
             <Link
               href="/journal"
@@ -88,6 +86,7 @@ export function NavbarDemo() {
               CAT Test
             </Link>
           )}
+          {user && <ChatbotBadge />}
         </div>
 
         {/* Desktop Buttons & Theme Toggle */}

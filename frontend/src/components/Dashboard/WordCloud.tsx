@@ -26,12 +26,11 @@ const WordCloudClient: React.FC<WordCloudClientProps> = ({ data }) => {
     const fill = useCallback((_: any, i: number) => scaleOrdinal(schemeCategory10)(String(i)), []);
 
     return (
-        <div className="w-full h-fit flex justify-center items-center">
             <div style={{ width: '100%', height: '100%' }}>
                 <WordCloud
                     data={data}
                     width={window.innerWidth * 0.8}
-                    height={400}
+                    height={700}
                     font="Inter"
                     fontWeight="bold"
                     fontSize={fontSize}
@@ -40,7 +39,6 @@ const WordCloudClient: React.FC<WordCloudClientProps> = ({ data }) => {
                     padding={5}
                 />
             </div>
-        </div>
     );
 };
 
