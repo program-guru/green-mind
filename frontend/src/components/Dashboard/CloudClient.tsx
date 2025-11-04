@@ -1,38 +1,55 @@
-import WordCloudClient from "@/components/Dashboard/WordCloud";
-import { useEffect, useState } from "react";
+"use client";
 
-export default function Home() {
-    const [mounted, setMounted] = useState(false);
+import dynamic from "next/dynamic";
+import React, { useCallback } from "react";
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-    const data = [
-        { text: "Mindfulness", value: 1000 },
-        { text: "Meditation", value: 800 },
-        { text: "Peace", value: 750 },
-        { text: "Wellness", value: 900 },
-        { text: "Balance", value: 850 },
-        { text: "Growth", value: 700 },
-        { text: "Healing", value: 600 },
-        { text: "Harmony", value: 550 },
-        { text: "Calm", value: 500 },
-        { text: "Positivity", value: 450 },
-        { text: "Focus", value: 400 },
-        { text: "Energy", value: 350 },
-        { text: "Health", value: 300 },
-        { text: "Joy", value: 250 },
-        { text: "Gratitude", value: 200 },
-    ];
 
+// Dynamically import react-d3-cloud to avoid SSR crash
+const WordCloud = dynamic(() => import("react-d3-cloud"), {
+    ssr: false,
+    loading: () => <div className="flex items-center justify-center h-[400px]">Loading word cloud...</div>
+});
+
+interface WordData {
+    text: string;
+    value: number;
+}
+
+interface WordCloudClientProps {
+    data: WordData[];
+}
+
+const WordCloudClient: React.FC<WordCloudClientProps> = ({ data }) => {
+    // map value to a visible size range (otherwise it’ll be tiny)
+    const fontSizeMapper = (word: WordData) => Math.sqrt(word.value) * 15;
+    const rotate = useCallback(() => ~~(Math.random() * 2) * 90, []);
+    const palette = [
+        "#14b8a6", // TEAL (primary brand-ish)
+        "#3b82f6", // BLUISH — compliments teal but brighter, neon feel
+        "#ec4899", // PINK — brings energy
+        "#ef4444", // RED — attention anchor
+        "#f59e0b", // YELLOW/AMBER — warmth and contrast
+        "#64748b", // SLATE — keeps it grounded, matches your gray UI elegantly
+    ]
+
+    const fill = useCallback((word: any, i: number) => {
+        return palette[i % palette.length]
+    }, [])
     return (
-        <div className="w-full py-8">
-            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Wellness Keywords</h2>
-            {mounted && (
-                <div className="min-h-[500px] w-full border rounded-lg bg-white/80 dark:bg-gray-800/50">
-                    <WordCloudClient data={data} />
-                </div>
-            )}
+        <div style={{ width: '100%', height: '100%' }}>
+            <WordCloud
+                data={data}
+                width={window.innerWidth * 0.8}
+                height={700}
+                font="Inter"
+                fontWeight="bold"
+                fontSize={fontSizeMapper}
+                rotate={rotate}
+                fill={fill}
+                padding={5}
+            />
         </div>
     );
-}
+};
+
+export default WordCloudClient;

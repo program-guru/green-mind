@@ -17,7 +17,7 @@ import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 import { toast } from "@/components/Layout/Toast";
 import { getAllJournals, getStreak } from "@/services/journal";
 import { getUserAssessments } from "@/services/assessment";
-import SimpleWordcloud from "@/components/Dashboard/CloudClient";
+import SimpleWordcloud from "@/components/Dashboard/WordCloud";
 // Temporary data for demonstration
 interface Stat {
 	title: string;
@@ -26,6 +26,32 @@ interface Stat {
 	description: string;
 }
 
+
+const getRiskLevelBadgeColor = (risk: string, domain: string) => {
+	// Normalize the risk level by converting to lowercase and replacing underscores with spaces
+	const normalizedRisk = risk.toLowerCase().replace(/_/g, ' ');
+
+	// For wellbeing domain
+	if (domain === 'wellbeing') {
+		const wellbeingColors = {
+			'very low': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200',
+			'low': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+			'average': 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200',
+			'good': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200',
+			'excellent': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
+		}
+		return wellbeingColors[normalizedRisk as keyof typeof wellbeingColors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
+	}
+
+	// For distress domains (depression, anxiety, stress)
+	const distressColors = {
+		'severe': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200',
+		'moderate': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+		'mild': 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200',
+		'normal': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
+	}
+	return distressColors[normalizedRisk as keyof typeof distressColors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
+};
 
 const DashboardPage = () => {
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -198,12 +224,8 @@ const DashboardPage = () => {
 																	<span className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
 																		{disorder.replace('_', ' ')}
 																	</span>
-																	<span className={`text-sm ${data.risk_level === 'severe' ? 'text-red-500' :
-																		data.risk_level === 'moderate' ? 'text-orange-500' :
-																			data.risk_level === 'mild' ? 'text-yellow-500' :
-																				'text-green-500'
-																		}`}>
-																		{data.risk_level.charAt(0).toUpperCase() + data.risk_level.slice(1)} {disorder.replace('_', ' ')}
+																	<span className={`text-sm px-2 w-fit  py-0.5 my-2 rounded-full ${getRiskLevelBadgeColor(data.risk_level, disorder)}`}>
+																		{data.risk_level.toUpperCase()}
 																	</span>
 																</div>
 															))}

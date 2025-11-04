@@ -100,6 +100,21 @@ export interface SubmitAnswerResponse {
 	questionsCompleted: number;
 }
 
+export interface ThetaHistory {
+	timestamp: string | null;
+	theta: number;
+	se: number;
+	question_id: string;
+}
+
+export interface QuestionSequence {
+	timestamp: string;
+	question_id: string;
+	domain: string;
+	answer: number;
+	time_spent: number;
+}
+
 export interface AssessmentDomain {
 	theta: number;
 	se: number;
@@ -119,4 +134,10 @@ export interface AssessmentSession {
 	avg_time_per_question: number | null;
 	per_disorder: Record<string, AssessmentDomain>;
 	total_questions: number;
+	question_sequence: QuestionSequence[];
+}
+
+export interface WordCloudData {
+	text: string;
+	value: number;
 }

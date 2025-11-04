@@ -133,7 +133,6 @@ const MainAssessment = () => {
       setIsLoading(false);
     }
   };
-  console.log(assessmentResult)
 
   if (isFinished) {
     return (
