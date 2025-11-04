@@ -1,7 +1,8 @@
 from sqlmodel import SQLModel, Field, Column, JSON
 from typing import Optional, Dict, List, Set
-from datetime import datetime
+from datetime import datetime,timezone
 import uuid
+from sqlalchemy import DateTime
 
 
 class DomainState(SQLModel):
@@ -55,8 +56,16 @@ class AssessmentSession(SQLModel, table=True):
 
     id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     user_id: int = Field(index=True)
-    started_at: datetime = Field(default_factory=datetime.utcnow)
-    completed_at: Optional[datetime] = None
+    started_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True))   # ✅ Force WITH TIME ZONE
+    )
+
+    completed_at: Optional[datetime] = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True))   # ✅ Force WITH TIME ZONE
+    )
+    
     
     # Store disorder-specific data in a structured way
     disorders: Optional[List[str]] = Field(

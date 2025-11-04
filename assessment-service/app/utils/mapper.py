@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from app.models.dto import Session, CompleteAssessmentResponse
 from app.models.assessment_session import AssessmentSession, DomainState
 from app.config.assessment_config import AssessmentConfig
@@ -21,16 +21,34 @@ class AssessmentMapper:
         # Convert disorder states to DB-friendly format
         per_disorder_db = {}
         for domain, state in session.per_disorder.items():
-            # Calculate risk level based on theta value using AssessmentConfig thresholds
             polarity = DOMAIN_POLARITY.get(domain, 1)
-            theta_adjusted = float(state.theta) * polarity
-            theta_abs = abs(theta_adjusted)
-            risk_level = "normal"
-            for level, threshold in AssessmentConfig.RISK_LEVELS.items():
-                if theta_abs <= threshold:
-                    risk_level = level
-                    break
-            
+            theta = float(state.theta)
+
+            # Adjust direction
+            theta_adjusted = theta * polarity
+
+            # Decide risk level differently for wellbeing
+            if polarity == -1:
+                # For wellbeing: higher theta = better wellbeing → lower risk
+                if theta >= 2.0:
+                    risk_level = "excellent"
+                elif theta >= 1.0:
+                    risk_level = "good"
+                elif theta >= -1.0:
+                    risk_level = "average"
+                elif theta >= -2.0:
+                    risk_level = "low"
+                else:
+                    risk_level = "very_low"
+            else:
+                # For distress domains (PHQ, GAD, DASS)
+                theta_abs = abs(theta_adjusted)
+                risk_level = "normal"
+                for level, threshold in AssessmentConfig.RISK_LEVELS.items():
+                    if theta_abs <= threshold:
+                        risk_level = level
+                        break
+                    
             domain_state = DomainState(
                 theta=theta_adjusted,
                 se=float(state.se),
@@ -58,7 +76,7 @@ class AssessmentMapper:
             id=session.session_id,
             user_id=session.user_id,
             started_at=session.started_at,
-            completed_at=datetime.utcnow(),
+            completed_at=datetime.now(timezone.utc),
             disorders=list(session.disorders),
             per_disorder=per_disorder_db,
             total_questions=total_questions,

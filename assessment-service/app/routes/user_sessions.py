@@ -13,7 +13,7 @@ def get_user_sessions(x_user_id: int = Header(...), db: DBSession = Depends(get_
     Get all assessment sessions for a user.
     """
     try:
-        statement = select(AssessmentSession).where(AssessmentSession.user_id == x_user_id)
+        statement = select(AssessmentSession).where(AssessmentSession.user_id == x_user_id).order_by(AssessmentSession.started_at.desc())
         results = db.exec(statement).all()
         
         return DTO(

@@ -1,6 +1,6 @@
 # app/services/session_manager.py
 import json
-from datetime import datetime
+from datetime import datetime,timezone
 from typing import Optional, Dict, Any, List
 
 from app.config.redis_client import r
@@ -56,18 +56,18 @@ class SessionManager:
         }
 
         session = SessionModel(
-            session_id=str(datetime.utcnow().timestamp()).replace(".", "") + f"_{user_id}",
+            session_id=str(datetime.now(timezone.utc).timestamp()).replace(".", "") + f"_{user_id}",
             user_id=int(user_id),
             disorders=set(domains),
             per_disorder=per_disorder,
             completed=False,
-            started_at=datetime.utcnow(),
+            started_at=datetime.now(timezone.utc),
             last_question_time=None,
             last_domain=None,
         )
 
         if first_question_id:
-            r.set(qkey, datetime.utcnow().isoformat())
+            r.set(qkey, datetime.now(timezone.utc).isoformat())
             r.expire(qkey, self.SESSION_TTL)
 
         r.set(key, session.model_dump_json())
@@ -123,7 +123,7 @@ class SessionManager:
             print(f"[DEBUG] No session found to delete for user {user_id}")
 
     def set_qstart(self, user_id: int) -> None:
-        r.set(self._qstart_key(user_id), datetime.utcnow().isoformat())
+        r.set(self._qstart_key(user_id), datetime.now(timezone.utc).isoformat())
         r.expire(self._qstart_key(user_id), self.SESSION_TTL)
 
     def get_qstart(self, user_id: int) -> Optional[datetime]:
@@ -145,7 +145,7 @@ class SessionManager:
         if not session:
             raise RuntimeError("No active session found")
 
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         qstart = self.get_qstart(user_id)
         time_spent = 0.0
 
@@ -172,79 +172,3 @@ class SessionManager:
         r.delete(self._qstart_key(user_id))
 
         return {"session": session, "time_spent": time_spent}
-        """
-        Complete a session and return the summary.
-        
-        Args:
-            user_id: The user's ID
-            delete_session: Whether to delete the session from Redis after completion
-        """
-        session = self.get_session(user_id)
-        if not session:
-            # Try to read the key directly to debug the issue
-            key = self._key(user_id)
-            raw = r.get(key)
-            print(f"[DEBUG] Trying to read session key {key}, raw value: {raw}")
-            return None
-
-        # Mark as completed but don't delete yet
-        session.completed = True
-        self.save_session(session)  # Save immediately to prevent race conditions
-        
-        print(f"[DEBUG] Processing completion for session {session.session_id}")
-        
-        # Calculate total questions across all domains
-        total_questions = sum(len(state.answers) for state in session.per_disorder.values())
-        
-        # Calculate average time from all domains' times
-        total_time = sum(
-            sum(times.values())
-            for state in session.per_disorder.values()
-            for times in [state.times]
-        )
-        avg_time = total_time / total_questions if total_questions else 0.0
-
-        # Build complete response with per-domain results
-        responses = []
-        domain_results = {}
-        
-        for domain, state in session.per_disorder.items():
-            # Add all responses from this domain
-            for item_id, answer in state.answers.items():
-                responses.append({
-                    "item_id": item_id,
-                    "domain": domain,
-                    "answer": answer,
-                    "time": float(state.times.get(item_id, 0.0))
-                })
-            
-            # Add domain results
-            domain_results[domain] = {
-                "theta": state.theta,
-                "se": state.se,
-                "completed": True,  # Explicitly mark as completed
-                "completion_reason": state.completion_reason or "manual_completion",
-                "questions_answered": len(state.answers)
-            }
-
-        summary = {
-            "session_id": session.session_id,
-            "user_id": session.user_id,
-            "started_at": session.started_at.isoformat(),
-            "completed_at": datetime.utcnow().isoformat(),
-            "domains": domain_results,
-            "responses": responses,
-            "avg_time_per_question": float(avg_time),
-            "total_questions": total_questions,
-            "completed": True  # Explicitly mark as completed
-        }
-        
-        # Only delete the session if explicitly requested
-        if delete_session:
-            print(f"[DEBUG] Deleting session {session.session_id} after completion")
-            self.delete_session(user_id)
-            
-        return summary
-
-        self.delete_session(user_id)
-        return summary
