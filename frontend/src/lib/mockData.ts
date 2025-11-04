@@ -234,3 +234,79 @@ export const mockSessions = [
 	{ id: 1, title: "Coping with Work Stress" },
 	{ id: 2, title: "Managing Anxiety" },
 ];
+
+export const mockTopEmotions = {
+	nervousness: 0.120,
+	remorse: 0.95,
+	annoyance: 0.80,
+	sadness: 0.60,
+	anger: 0.50,
+};
+
+export const mockWordCloudDataNervousness = [
+	{ text: "anxiety", value: 100 },
+	{ text: "stress", value: 80 },
+	{ text: "worry", value: 60 },
+	{ text: "fear", value: 40 },
+	{ text: "nervousness", value: 20 },
+	{ text: "panic", value: 10 },
+];
+
+export const mockWordCloudDataAnnoyance = [
+	{ text: "annoyance", value: 80 },
+	{ text: "worry", value: 60 },
+	{ text: "fear", value: 40 },
+	{ text: "nervousness", value: 20 },
+	{ text: "panic", value: 10 },
+	{ text: "irritation", value: 95 },
+	{ text: "frustration", value: 85 },
+	{ text: "bother", value: 70 },
+	{ text: "irked", value: 58 },
+	{ text: "peeved", value: 50 },
+	{ text: "exasperation", value: 45 },
+	{ text: "aggravation", value: 38 },
+	{ text: "vexation", value: 30 },
+	{ text: "resentment", value: 28 },
+	{ text: "displeasure", value: 24 },
+	{ text: "discontent", value: 22 },
+	{ text: "agitation", value: 16 },
+	{ text: "grumble", value: 13 },
+	{ text: "pet peeve", value: 8 },
+	{ text: "snappy", value: 6 },
+	{ text: "aggravation", value: 38 },
+	{ text: "vexation", value: 30 },
+	{ text: "resentment", value: 28 },
+	{ text: "displeasure", value: 24 },
+	{ text: "discontent", value: 22 },
+	{ text: "agitation", value: 16 },
+	{ text: "grumble", value: 13 },
+	{ text: "pet peeve", value: 8 },
+	{ text: "snappy", value: 6 },
+];
+
+export const mockWordCloudDataSadness = [
+	{ text: "sadness", value: 100 },
+	{ text: "stress", value: 80 },
+	{ text: "worry", value: 60 },
+	{ text: "fear", value: 40 },
+	{ text: "nervousness", value: 20 },
+	{ text: "panic", value: 10 },
+];
+
+export const mockWordCloudDataRemorse = [
+	{ text: "death", value: 100 },
+	{ text: "shame", value: 80 },
+	{ text: "regret", value: 60 },
+	{ text: "sorrow", value: 40 },
+	{ text: "remorse", value: 20 },
+	{ text: "contrition", value: 10 },
+];
+
+export const mockWordCloudDataAnger = [
+	{ text: "anger", value: 100 },
+	{ text: "shame", value: 80 },
+	{ text: "regret", value: 60 },
+	{ text: "sorrow", value: 40 },
+	{ text: "remorse", value: 20 },
+	{ text: "contrition", value: 10 },
+];

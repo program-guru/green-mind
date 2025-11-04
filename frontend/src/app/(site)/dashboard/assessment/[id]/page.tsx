@@ -2,15 +2,20 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { getAssessmentById } from '@/services/assessment'
-import { AssessmentSession } from '@/lib/types'
+import { AssessmentSession, QuestionSequence } from '@/lib/types'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { formatDistanceToNow, format, differenceInMinutes, differenceInSeconds } from 'date-fns'
-import { Loader2, Clock, HelpCircle } from 'lucide-react'
+import { Loader2, Clock, HelpCircle, LineChart } from 'lucide-react'
 import { toast } from '@/components/Layout/Toast'
+import QuestionGraph from '@/components/Dashboard/QuestionGraph'
+import ThetaGraph from '@/components/Dashboard/ThetaGraph'
+import StandardErrorGraph from '@/components/Dashboard/StandardErrorGraph'
+import QuestionResponses from '@/components/Dashboard/QuestionResponses'
 
 const AssessmentPage = () => {
     const { id } = useParams()
     const [session, setSession] = useState<AssessmentSession | null>(null)
+    const [questionSequence, setQuestionSequence] = useState<QuestionSequence[]>([])
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
@@ -18,6 +23,7 @@ const AssessmentPage = () => {
             try {
                 const data = await getAssessmentById(id as string)
                 setSession(data)
+                setQuestionSequence(data.question_sequence)
             } catch (err) {
                 toast.error(err as string || 'Failed to load assessment')
             } finally {
@@ -37,13 +43,30 @@ const AssessmentPage = () => {
 
     if (!session) return null
 
-    const getRiskLevelColor = (risk: string) => {
-        const colors = {
-            'low': 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200',
-            'moderate': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
-            'high': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200'
+    const getRiskLevelColor = (risk: string, domain: string) => {
+        // Normalize the risk level by converting to lowercase and replacing underscores with spaces
+        const normalizedRisk = risk.toLowerCase().replace(/_/g, ' ');
+
+        // For wellbeing domain
+        if (domain === 'wellbeing') {
+            const wellbeingColors = {
+                'very low': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200',
+                'low': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+                'average': 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200',
+                'good': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200',
+                'excellent': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
+            }
+            return wellbeingColors[normalizedRisk as keyof typeof wellbeingColors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
         }
-        return colors[risk as keyof typeof colors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
+
+        // For distress domains (depression, anxiety, stress)
+        const distressColors = {
+            'severe': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200',
+            'moderate': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+            'mild': 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200',
+            'normal': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
+        }
+        return distressColors[normalizedRisk as keyof typeof distressColors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
     }
 
     const calculateActualDuration = () => {
@@ -131,24 +154,26 @@ const AssessmentPage = () => {
             </Card>
 
             {/* Questions Card */}
-            <Card className="mb-6 bg-white/80 dark:bg-gray-800/50 border-none shadow-md hover:shadow-lg transition-shadow duration-300">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-gray-100">
-                        <HelpCircle className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                        Questions Overview
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-6">
-                    <div className="text-center">
-                        <p className="text-4xl font-bold text-emerald-600 dark:text-emerald-400">
-                            {session?.total_questions}
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                            Total Questions Answered
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-6">
+                <Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md hover:shadow-lg transition-shadow duration-300">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-gray-100">
+                            <HelpCircle className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                            Questions Overview
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-6">
+                        <div className="text-center">
+                            <p className="text-4xl font-bold text-emerald-600 dark:text-emerald-400">
+                                {session?.total_questions}
+                            </p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                Total Questions Answered
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
 
             {/* Domain Results */}
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
@@ -177,7 +202,7 @@ const AssessmentPage = () => {
                                     </p>
                                 </div>
                                 <div className="pt-2">
-                                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${getRiskLevelColor(data.risk_level)}`}>
+                                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${getRiskLevelColor(data.risk_level, domain)}`}>
                                         {data.risk_level.toUpperCase()}
                                     </span>
                                 </div>
@@ -185,6 +210,19 @@ const AssessmentPage = () => {
                         </CardContent>
                     </Card>
                 ))}
+            </div>
+
+            <div className="mt-8">
+                <QuestionGraph sequences={questionSequence} />
+            </div>
+            <div className="mt-8">
+                <ThetaGraph perDisorder={session!.per_disorder} />
+            </div>
+            <div className="mt-8">
+                <StandardErrorGraph perDisorder={session!.per_disorder} />
+            </div>
+            <div className='my-8'>
+                <QuestionResponses sequences={questionSequence} />
             </div>
         </div>
     )
