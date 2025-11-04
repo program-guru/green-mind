@@ -1,6 +1,7 @@
 # app/routes/assessment.py
 from fastapi import APIRouter, Header, HTTPException, Depends
 from typing import List
+from datetime import datetime, timezone
 
 from app.config.database import get_session
 from app.config.assessment_config import AssessmentConfig
@@ -141,9 +142,17 @@ def answer_question(
     disorder_state.theta = new_theta
     disorder_state.se = new_se
 
+    # Record theta history with timestamp
+    now = datetime.now(timezone.utc)
+    disorder_state.theta_history.append({
+        "timestamp": now,
+        "theta": new_theta,
+        "se": new_se,
+        "question_id": request.question_id
+    })
+
     # Update session state
     session.last_domain = domain
-    disorder_state.theta_history.append({request.question_id: new_theta})
 
     # 4) Build a dict-form question bank for selector (selector expects dict-like items)
     question_bank_dicts = [q.model_dump() for q in QUESTIONS]
@@ -158,9 +167,30 @@ def answer_question(
         per_disorder=session.per_disorder  # pass the full disorder state dictionary
     )
 
-    # 6) If next question exists -> save session, mark qstart and return it
+        # 6) If next question exists -> save session, mark qstart and return it
     if next_q_dict:
-        # update session metadata and persist
+        # Add the next question to the sequence
+        now = datetime.now(timezone.utc)
+        session.question_sequence.append({
+            "timestamp": now,
+            "question_id": next_q_dict["id"],
+            "domain": next_q_dict["disorder"],
+            "answer": None,  # Will be filled when answered
+            "time_spent": 0.0  # Will be calculated when answered
+        })
+        
+        session_mgr.save_session(session)
+        session_mgr.mark_next_question_started(x_user_id)
+        
+        return DTO(
+            success=True,
+            message="Answer recorded.",
+            data=AnswerResponse(
+                item_id=next_q_dict["id"],
+                domain=next_q_dict["disorder"],
+                next_question=next_q_dict["text"]
+            ),
+        )
         session_mgr.save_session(session)
         session_mgr.mark_next_question_started(x_user_id)
 

@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel, Field, Column, JSON
-from typing import Optional, Dict, List, Set
+from typing import Optional, Dict, List, Set, Any
 from datetime import datetime,timezone
 import uuid
 from sqlalchemy import DateTime
@@ -15,8 +15,10 @@ class DomainState(SQLModel):
     risk_level: Optional[str] = None
     answers: Dict[str, int] = Field(default_factory=dict)
     asked_questions: List[str] = Field(default_factory=list)  # Using List instead of Set for JSON compatibility
-    times: Dict[str, float] = Field(default_factory=dict)
-    theta_history: List[Dict[str, float]] = Field(default_factory=list)
+    theta_history: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="[{'timestamp': datetime, 'theta': float, 'se': float, 'question_id': str}, ...]"
+    )
 
     @staticmethod
     def from_dict(data: dict) -> dict:
@@ -27,10 +29,14 @@ class DomainState(SQLModel):
             "risk_level": data.get('risk_level', 'normal'),
             "answers": {str(k): int(v) for k, v in data.get('answers', {}).items()},
             "asked_questions": list(data.get('asked_questions', [])),
-            "times": {str(k): float(v) for k, v in data.get('times', {}).items()},
             "theta_history": [
-                {str(k): float(v) for k, v in hist_entry.items()}
-                for hist_entry in data.get('theta_history', [])
+                {
+                    "timestamp": entry.get("timestamp").isoformat() if entry.get("timestamp") else None,
+                    "theta": float(entry.get("theta", 0.0)),
+                    "se": float(entry.get("se", 1.0)),
+                    "question_id": str(entry.get("question_id", ""))
+                }
+                for entry in data.get('theta_history', [])
             ]
         }
 
@@ -42,7 +48,6 @@ class DomainState(SQLModel):
             "risk_level": self.risk_level,
             "answers": self.answers,
             "asked_questions": self.asked_questions,
-            "times": self.times,
             "theta_history": self.theta_history
         })
 
@@ -80,13 +85,16 @@ class AssessmentSession(SQLModel, table=True):
         description="Stores per-disorder state and responses"
     )
     
+    # Global chronological record of questions
+    question_sequence: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        sa_column=Column(JSON),
+        description="[{'timestamp': datetime, 'question_id': str, 'domain': str, 'answer': int, 'time_spent': float}, ...]"
+    )
+    
     # Session metrics
     avg_time_per_question: Optional[float] = Field(default=None)
     total_questions: Optional[int] = Field(default=None)
-    
-    # Session summary metrics
-    avg_time_per_question: Optional[float] = None
-    total_questions: Optional[int] = None
 
     @property
     def all_answers(self) -> Dict[str, int]:

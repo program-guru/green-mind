@@ -55,21 +55,58 @@ class AssessmentMapper:
                 risk_level=risk_level,
                 answers={str(k): int(v) for k, v in state.answers.items()},
                 asked_questions=list(state.asked_questions),
-                times={str(k): float(v) for k, v in state.times.items()},
-                theta_history=[
-                    {str(k): float(v) for k, v in entry.items()}
-                    for entry in state.theta_history
-                ]
+                theta_history=state.theta_history  # Now includes timestamp, theta, se, and question_id
             )
             per_disorder_db[domain] = domain_state.dict()
 
+                # Helper function to ensure we have datetime objects
+        def ensure_datetime(ts):
+            if isinstance(ts, str):
+                return datetime.fromisoformat(ts.replace('Z', '+00:00'))
+            return ts
+
+        # Build chronological question sequence by sorting all domains
+        all_questions = []
+        for domain, state in session.per_disorder.items():
+            for qid, answer in state.answers.items():
+                # Find the matching theta_history entry to get the timestamp
+                theta_entry = next((th for th in state.theta_history if th["question_id"] == qid), None)
+                if theta_entry:
+                    # Convert timestamp string to datetime if needed
+                    timestamp = ensure_datetime(theta_entry["timestamp"])
+                    
+                    all_questions.append({
+                        "timestamp": timestamp,
+                        "question_id": qid,
+                        "domain": domain,
+                        "answer": answer,
+                        "time_spent": 0.0  # Will be updated below
+                    })
+        
+        # Sort questions by timestamp
+        all_questions.sort(key=lambda x: x["timestamp"])
+        
+        # Calculate time spent for each question
+        start_time = ensure_datetime(session.started_at)
+        
+        for i in range(len(all_questions)):
+            curr_time = all_questions[i]["timestamp"]
+            if i == 0:
+                # For first question, time is from session start
+                time_spent = (curr_time - start_time).total_seconds()
+            else:
+                # For other questions, time is difference between timestamps
+                prev_time = all_questions[i-1]["timestamp"]
+                time_spent = (curr_time - prev_time).total_seconds()
+            all_questions[i]["time_spent"] = time_spent
+            
+        # Convert all timestamps to ISO format strings for JSON serialization
+        for q in all_questions:
+            q["timestamp"] = q["timestamp"].isoformat()
+
         # Calculate session metrics
-        total_questions = sum(len(state.answers) for state in session.per_disorder.values())
-        total_time = sum(
-            sum(times.values())
-            for state in session.per_disorder.values()
-            for times in [state.times]
-        )
+        total_questions = len(all_questions)
+        total_time = sum(q["time_spent"] for q in all_questions)
         avg_time = total_time / total_questions if total_questions > 0 else 0.0
 
         return AssessmentSession(
@@ -79,6 +116,7 @@ class AssessmentMapper:
             completed_at=datetime.now(timezone.utc),
             disorders=list(session.disorders),
             per_disorder=per_disorder_db,
+            question_sequence=all_questions,  # Add the reconstructed question sequence
             total_questions=total_questions,
             avg_time_per_question=avg_time
         )

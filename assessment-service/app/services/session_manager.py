@@ -55,19 +55,33 @@ class SessionManager:
             for domain in domains
         }
 
+        now = datetime.now(timezone.utc)
         session = SessionModel(
-            session_id=str(datetime.now(timezone.utc).timestamp()).replace(".", "") + f"_{user_id}",
+            session_id=str(now.timestamp()).replace(".", "") + f"_{user_id}",
             user_id=int(user_id),
             disorders=set(domains),
             per_disorder=per_disorder,
             completed=False,
-            started_at=datetime.now(timezone.utc),
+            started_at=now,
             last_question_time=None,
             last_domain=None,
+            question_sequence=[]  # Initialize empty question sequence
         )
 
         if first_question_id:
-            r.set(qkey, datetime.now(timezone.utc).isoformat())
+            # Record the first question in the sequence
+            domain = self._get_question_domain(first_question_id)
+            print(f"[DEBUG] Starting session with first question {first_question_id} in domain {domain}")
+            first_question = {
+                "timestamp": now,
+                "question_id": first_question_id,
+                "domain": domain,
+                "answer": None,  # Will be filled when answered
+                "time_spent": 0.0  # Will be calculated when answered
+            }
+            session.question_sequence.append(first_question)
+            print(f"[DEBUG] Added first question to sequence: {first_question}")
+            r.set(qkey, now.isoformat())
             r.expire(qkey, self.SESSION_TTL)
 
         r.set(key, session.model_dump_json())
@@ -82,7 +96,12 @@ class SessionManager:
         if isinstance(raw, bytes):
             raw = raw.decode()
         try:
+            print(f"[DEBUG] Getting session from Redis, raw data length: {len(raw)}")
             session = SessionModel.model_validate_json(raw)
+            print(f"[DEBUG] Loaded session, question sequence length: {len(session.question_sequence)}")
+            if session.question_sequence:
+                print(f"[DEBUG] First question in sequence: {session.question_sequence[0]}")
+                print(f"[DEBUG] Last question in sequence: {session.question_sequence[-1]}")
             # Extend TTL when session is accessed
             r.expire(self._key(user_id), self.SESSION_TTL)
             r.expire(self._qstart_key(user_id), self.SESSION_TTL)
@@ -103,6 +122,9 @@ class SessionManager:
             # Set the value and TTL in a single operation using setex
             r.setex(key, self.SESSION_TTL, session_json)
             print(f"[DEBUG] Successfully saved session for user {session.user_id}, key: {key}")
+            print(f"[DEBUG] Current question sequence length: {len(session.question_sequence)}")
+            if session.question_sequence:
+                print(f"[DEBUG] Last question in sequence: {session.question_sequence[-1]}")
         except Exception as e:
             print(f"[ERROR] Failed to save session: {str(e)}")
 
@@ -155,15 +177,31 @@ class SessionManager:
             time_spent = (now - qstart).total_seconds()
 
         # Update state for the specific disorder this question belongs to
-        # Note: In practice, you'll need to determine which disorder the question belongs to
-        # This could be passed as a parameter or looked up from your question bank
-        current_domain = self._get_question_domain(question_id)  # You'll need to implement this
+        current_domain = self._get_question_domain(question_id)
         if current_domain and current_domain in session.per_disorder:
             disorder_state = session.per_disorder[current_domain]
             disorder_state.answers[question_id] = int(answer)
             disorder_state.asked_questions.add(question_id)
-            disorder_state.times[question_id] = float(time_spent)
-            disorder_state.last_asked_at = now
+            
+            print(f"[DEBUG] Recording answer for question {question_id}, current sequence length: {len(session.question_sequence)}")
+            # Update the last question in the sequence with the answer and time
+            if session.question_sequence and session.question_sequence[-1]["question_id"] == question_id:
+                print(f"[DEBUG] Updating last question in sequence with answer {answer} and time {time_spent}")
+                session.question_sequence[-1].update({
+                    "answer": int(answer),
+                    "time_spent": float(time_spent)
+                })
+            else:
+                print(f"[DEBUG] Question not found in sequence, adding new entry")
+                new_entry = {
+                    "timestamp": now,
+                    "question_id": question_id,
+                    "domain": current_domain,
+                    "answer": int(answer),
+                    "time_spent": float(time_spent)
+                }
+                session.question_sequence.append(new_entry)
+                print(f"[DEBUG] Added new question to sequence: {new_entry}")
             
         session.last_question_time = now
         session.last_domain = current_domain
