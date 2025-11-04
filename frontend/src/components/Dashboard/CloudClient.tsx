@@ -26,10 +26,10 @@ export default function Home() {
     ];
 
     return (
-        <div className="w-full px-4 py-8">
+        <div className="w-full py-8">
             <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Wellness Keywords</h2>
             {mounted && (
-                <div className="min-h-[500px] border rounded-lg bg-white/80 dark:bg-gray-800/50">
+                <div className="min-h-[500px] w-full border rounded-lg bg-white/80 dark:bg-gray-800/50">
                     <WordCloudClient data={data} />
                 </div>
             )}

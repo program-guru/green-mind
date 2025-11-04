@@ -1,5 +1,5 @@
 import { mockJournalEmotions } from "@/lib/mockData";
-import { StartResponse, SubmitAnswerResponse } from "@/lib/types";
+import { AssessmentSession, StartResponse, SubmitAnswerResponse } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -65,3 +65,33 @@ export const forceCompleteAssessment = async (): Promise<SubmitAnswerResponse> =
         );
     }
 };
+
+export const getUserAssessments = async (): Promise<AssessmentSession[]> => {
+    try {
+        const res = await fetch(`${API_BASE_URL}/assessment-service/sessions`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include"
+        });
+        return await handleResponse<AssessmentSession[]>(res);
+    } catch (err: any) {
+        return Promise.reject(
+            err?.toString() || "Could not fetch user assessments"
+        );
+    }
+}
+
+export const getAssessmentById = async (id: string): Promise<AssessmentSession> => {
+    try {
+        const res = await fetch(`${API_BASE_URL}/assessment-service/session/${id}`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include"
+        });
+        return await handleResponse<AssessmentSession>(res);
+    } catch (err: any) {
+        return Promise.reject(
+            err?.toString() || "Could not fetch assessment session"
+        );
+    }
+}
