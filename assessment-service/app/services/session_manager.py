@@ -172,8 +172,6 @@ class SessionManager:
         r.delete(self._qstart_key(user_id))
 
         return {"session": session, "time_spent": time_spent}
-
-    def complete_session(self, user_id: int, delete_session: bool = False) -> Optional[Dict[str, Any]]:
         """
         Complete a session and return the summary.
         

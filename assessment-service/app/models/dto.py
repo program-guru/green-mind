@@ -112,7 +112,7 @@ class StartResponse(BaseModel):
 
 class AnswerRequest(BaseModel):
     question_id: str
-    answer: int = Field(..., ge=0, le=5, description="Answer range 0–5")
+    answer: int = Field(..., ge=0, le=6, description="Answer range 0–6")
 
 # --- 5️⃣ Example final submission payload (for later use) ---
 class CompleteAssessmentResponse(BaseModel):
@@ -126,5 +126,6 @@ class AnswerResponse(BaseModel):
     item_id: Optional[str] = None
     domain: Optional[str] = None
     next_question: Optional[str] = None  # next question or None
+    questionsCompleted: Optional[int] = None
     completed: bool = Field(default=False, description="Whether the assessment is completed")
     final_result: Optional[CompleteAssessmentResponse] = None  # present if completed
