@@ -1,8 +1,4 @@
-import {
-	ChatSession,
-	Message,
-	SessionById,
-} from "@/lib/types";
+import { ChatSession, Message, SessionById } from "@/lib/types";
 
 import { mockSessionData, mockSessions } from "@/lib/mockData";
 
@@ -39,10 +35,9 @@ export const getSessions = async (): Promise<Array<ChatSession>> => {
 	}
 };
 
-
 export const createSession = async (title: string): Promise<ChatSession> => {
 	try {
-		const res = await fetch(`${API_BASE_URL}/chat-service/sessions`, {
+		const res = await fetch(`${API_BASE_URL}/chat-service/session`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			credentials: "include",
@@ -57,7 +52,7 @@ export const createSession = async (title: string): Promise<ChatSession> => {
 export const deleteSession = async (id: number): Promise<void> => {
 	try {
 		const res = await fetch(
-			`${API_BASE_URL}/chat-service/sessions/${id}`,
+			`${API_BASE_URL}/chat-service/session/${id}`,
 			{
 				method: "DELETE",
 				headers: { "Content-Type": "application/json" },
@@ -96,7 +91,7 @@ export const renameSession = async (
 ): Promise<ChatSession> => {
 	try {
 		const res = await fetch(
-			`${API_BASE_URL}/chat-service/sessions/${id}`,
+			`${API_BASE_URL}/chat-service/session/${id}`,
 			{
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
@@ -110,9 +105,7 @@ export const renameSession = async (
 	}
 };
 
-export const getSessionById = async (
-	id: number
-): Promise<SessionById> => {
+export const getSessionById = async (id: number): Promise<SessionById> => {
 	if (USE_MOCK_CHAT_SERVICE) {
 		return Promise.resolve(mockSessionData);
 	}
@@ -129,4 +122,4 @@ export const getSessionById = async (
 	} catch (err: any) {
 		return Promise.reject(err?.toString() || "Could not fetch session");
 	}
-}
+};
