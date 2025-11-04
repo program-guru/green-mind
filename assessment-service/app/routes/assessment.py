@@ -211,7 +211,7 @@ def answer_question(
 
 
 
-@router.post("/complete", response_model=DTO[CompleteAssessmentResponse])
+@router.post("/complete", response_model=DTO[AnswerResponse])
 def force_complete_assessment(x_user_id: int = Header(...), db: DBSession = Depends(get_session)):
     """
     Forcefully complete an assessment using the current Redis state and store it in the database.
@@ -243,7 +243,10 @@ def force_complete_assessment(x_user_id: int = Header(...), db: DBSession = Depe
         return DTO(
             success=True,
             message="Assessment completed successfully",
-            data=response
+            data=AnswerResponse(
+                completed=True,
+                final_result=response
+            )
         )
         
     except Exception as e:
