@@ -158,7 +158,7 @@ async def rename_session(session_id: int, session_data: SessionRequest, request:
             "title": updated_session[2], 
             "summary": updated_session[3],
             "messages": [],
-            "emotions": {}
+            "emotions": []
         }
     )
 
