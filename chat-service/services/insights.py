@@ -27,6 +27,9 @@ except LookupError:
 
 STOP_WORDS = set(stopwords.words("english"))
 
+def split_into_sentences(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if s.strip()]
+
 async def fetch_user_texts(user_id: str) -> list[str]:
     texts = []
     
@@ -54,7 +57,9 @@ async def fetch_user_texts(user_id: str) -> list[str]:
             
             if response_data.get("success") and response_data.get("data"):
                 journal_texts = [entry["content"] for entry in response_data["data"]]
-                texts.extend(journal_texts)
+                for para in journal_texts:
+                    sentences = split_into_sentences(para)
+                    texts.extend(sentences)  
                 logger.info(f"Successfully fetched {len(journal_texts)} journal entries for user {user_id}")
             else:
                 logger.warning(f"User service returned no journal data for user {user_id}: {response_data.get('message')}")
@@ -137,6 +142,7 @@ async def get_top_emotions(user_id: str, limit: int = 5) -> EmotionResponse:
         return EmotionResponse(root={})
     
     logger.info(f"Processing {len(texts)} text entries for emotion analysis for user {user_id}")
+    logger.info(f"Texts: {texts}")
     
     emotion_counts = Counter()
     
