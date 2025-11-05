@@ -78,11 +78,12 @@ const updateJournal = async (
   content: string
 ): Promise<Journal> => {
   try {
+    const emotionContent = content.replace(/<[^>]+>/g, '');
     const res = await fetch(`${API_BASE_URL}/user-service/api/journal/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ title, content }),
+      body: JSON.stringify({ title, content: emotionContent}),
     });
     return await handleResponse<Journal>(res);
   } catch (err: any) {

@@ -21,18 +21,14 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 export const getEmotionsData = async (
     content: string
 ): Promise<Record<string, number>> => {
-        if (process.env.NODE_ENV === "development") {
-        // Use mock data in development
-        return Promise.resolve(mockJournalEmotions);
-    }
     try {
         const res = await fetch(
-            `${API_BASE_URL}/chat-service/emotion`,
+            `${API_BASE_URL}/chat-service/insights/emotions`,
             {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
-                body: JSON.stringify(content)
+                body: JSON.stringify({content})
             }
         );
         return await handleResponse<Record<string, number>>(res);
