@@ -21,7 +21,7 @@ interface WordCloudClientProps {
 
 const WordCloudClient: React.FC<WordCloudClientProps> = ({ data }) => {
     // map value to a visible size range (otherwise it’ll be tiny)
-    const fontSizeMapper = (word: WordData) => Math.sqrt(word.value) * 15;
+    const fontSizeMapper = (word: WordData) => word.value * 25;
     const rotate = useCallback(() => ~~(Math.random() * 2) * 90, []);
     const palette = [
         "#14b8a6", // TEAL (primary brand-ish)

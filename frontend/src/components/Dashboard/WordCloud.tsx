@@ -23,6 +23,7 @@ export default function page() {
     useEffect(() => {
         setMounted(true);
         fetchTopEmotions();
+        fetchWordCloudData(selectedEmotion);
     }, [selectedDuration]); // Re-fetch when duration changes
 
     useEffect(() => {
@@ -36,11 +37,6 @@ export default function page() {
             setLoading(true);
             const emotions = await getTopEmotions(selectedDuration, 5); // Get top 5 emotions for selected duration
             setTopEmotions(emotions);
-            // Set first emotion as default
-            const firstEmotion = Object.keys(emotions)[0];
-            if (firstEmotion) {
-                setSelectedEmotion(firstEmotion);
-            }
         } catch (error) {
             console.error("Error fetching top emotions:", error);
         } finally {
@@ -59,7 +55,6 @@ export default function page() {
             setLoadingCloud(false);
         }
     };
-
     return (
         <div className="w-full py-8">
             <div className="space-y-4">

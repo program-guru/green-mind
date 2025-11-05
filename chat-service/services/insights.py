@@ -81,6 +81,7 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
     
     logger.info(f"Processing {len(texts)} text entries for wordcloud generation for user {user_id}")
     logger.info(f"Texts: {texts}")
+    logger.info(f"Emotions filter: {emotions}, Limit: {limit}")
     
     emotion_words = [] # This will be a list of tuples (word, emotion)
 

@@ -60,6 +60,8 @@ async def get_emotion_wordcloud(
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
     
+    logger.info(f"Generating word cloud for user {user_id} with emotions filter: {emotions} and limit: {limit}")
+    
     try:
         wordcloud_words = await generate_wordcloud_data(
             user_id=user_id,
