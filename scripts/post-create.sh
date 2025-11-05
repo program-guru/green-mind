@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Install frontend dependencies
-npm install --prefix frontend
+npm install --legacy-peer-deps --prefix frontend
 
 # Install dependencies from requirements.txt
 pip install -r /workspaces/green-mind/chat-service/requirements.txt
