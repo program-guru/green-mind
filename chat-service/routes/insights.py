@@ -1,14 +1,12 @@
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Request, Query
 import logging
-
-from typing import List
 
 from ..models.emotions import EmotionRequest, EmotionResponse
 from ..models.insights import WordCloudResponse
 from ..models.dto import DTO
 
 from ..services.classification import classify_emotion
-from ..services.wordcloud import generate_wordcloud_data
+from ..services.insights import generate_wordcloud_data, get_top_emotions
 
 logger = logging.getLogger(__name__)
 
@@ -77,3 +75,25 @@ async def get_emotion_wordcloud(
     except Exception as e:
         logger.error(f"Error generating word cloud for user {user_id}: {e}")
         raise HTTPException(status_code=500, detail="Internal server error while generating word cloud.")
+    
+@router.get("/top-emotions", response_model=DTO[EmotionResponse])
+async def get_user_top_emotions(
+    request: Request,
+    limit: int = Query(default=5, ge=1, le=20, description="Number of top emotions to return")
+):
+    user_id = request.headers.get("x-user-id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User not authenticated")
+    
+    try:
+        top_emotions = await get_top_emotions(user_id=user_id, limit=limit)
+        
+        return DTO(
+            success=True,
+            message=f"Top {limit} emotions retrieved successfully.",
+            data=top_emotions
+        )
+    except Exception as e:
+        logger.error(f"Error getting top emotions for user {user_id}: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error while retrieving top emotions.")
+

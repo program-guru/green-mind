@@ -11,6 +11,7 @@ from ..db.chat import get_db_cursor as get_chat_cursor
         
 from .classification import classify_emotion
 from ..models.insights import WordCloudEntry
+from ..models.emotions import EmotionResponse
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ except LookupError:
 
 STOP_WORDS = set(stopwords.words("english"))
 
-async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limit: int) -> list[WordCloudEntry]:
+async def fetch_user_texts(user_id: str) -> list[str]:
     texts = []
     
     # 1. Fetch chat data
@@ -62,8 +63,14 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
         logger.error(f"Could not connect to user service at {USER_SERVICE_URL}: {e}")
         # We can continue with just chat data, so we don't fail the whole request
     except Exception as e:
-        logger.error(f"Error processing journal data for user {user_id}: {e}")    
+        logger.error(f"Error processing journal data for user {user_id}: {e}")
+    
+    return texts
 
+async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limit: int) -> list[WordCloudEntry]:
+    # Fetch all user texts
+    texts = await fetch_user_texts(user_id)
+    
     if not texts:
         return []
     
@@ -122,3 +129,43 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
         )
 
     return final_result
+
+async def get_top_emotions(user_id: str, limit: int = 5) -> EmotionResponse:
+    texts = await fetch_user_texts(user_id)
+    
+    if not texts:
+        return EmotionResponse(root={})
+    
+    logger.info(f"Processing {len(texts)} text entries for emotion analysis for user {user_id}")
+    
+    emotion_counts = Counter()
+    
+    for text in texts:
+        # Clean and tokenize
+        cleaned_words = re.findall(r'\b[a-z]{3,}\b', text.lower())
+        filtered_words = [w for w in cleaned_words if w not in STOP_WORDS]
+        
+        if not filtered_words:
+            continue
+            
+        joined_text = " ".join(filtered_words)
+        
+        # Predict emotion for the text block
+        preds = classify_emotion(joined_text[:512])
+        
+        if preds:
+            # Count the top predicted emotion
+            dominant_emotion = preds[0]['label']
+            emotion_counts[dominant_emotion] += 1
+    
+    # Get top N emotions
+    top_emotions = emotion_counts.most_common(limit)
+    
+    # Convert counts to percentages/scores
+    total_count = sum(emotion_counts.values())
+    result_dict = {
+        emotion: count / total_count if total_count > 0 else 0.0
+        for emotion, count in top_emotions
+    }
+    
+    return EmotionResponse(root=result_dict)
