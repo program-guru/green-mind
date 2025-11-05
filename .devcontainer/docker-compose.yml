@@ -3,6 +3,7 @@ version: "3.8"
 services:
   app:
     image: programguru/green-mind:devcontainer-latest
+    container_name: app
     build:
       context: .
       dockerfile: Dockerfile
@@ -31,6 +32,7 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     hostname: postgres
+    container_name: postgres
     ports:
       - "5432:5432"
     volumes:
