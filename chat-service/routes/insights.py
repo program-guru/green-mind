@@ -70,7 +70,7 @@ async def get_emotion_wordcloud(
         return DTO(
             success=True,
             message="Word cloud data generated successfully.",
-            data=WordCloudResponse(words=wordcloud_words)
+            data=WordCloudResponse(wordcloud_words)
         )
     except Exception as e:
         logger.error(f"Error generating word cloud for user {user_id}: {e}")

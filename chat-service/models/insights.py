@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, RootModel
 from typing import List
 
 class WordCloudEntry(BaseModel):
@@ -6,5 +6,5 @@ class WordCloudEntry(BaseModel):
     value: int
     emotion: str 
 
-class WordCloudResponse(BaseModel):
-    words: List[WordCloudEntry]
+class WordCloudResponse(RootModel):
+    root: List[WordCloudEntry]
