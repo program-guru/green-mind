@@ -1,6 +1,11 @@
+<<<<<<< HEAD
 import { mockJournalEmotions, mockTopEmotions, mockWordCloudDataAnger, mockWordCloudDataAnnoyance, mockWordCloudDataNervousness, mockWordCloudDataRemorse, mockWordCloudDataSadness } from "@/lib/mockData";
 import { WordCloudData } from "@/lib/types";
 import { mock } from "node:test";
+=======
+import {mockTopEmotions, mockWordCloudDataAnger, mockWordCloudDataAnnoyance, mockWordCloudDataNervousness, mockWordCloudDataRemorse, mockWordCloudDataSadness } from "@/lib/mockData";
+import { WordCloudData } from "@/lib/types";
+>>>>>>> origin/main
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -21,18 +26,14 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 export const getEmotionsData = async (
     content: string
 ): Promise<Record<string, number>> => {
-        if (process.env.NODE_ENV === "development") {
-        // Use mock data in development
-        return Promise.resolve(mockJournalEmotions);
-    }
     try {
         const res = await fetch(
-            `${API_BASE_URL}/chat-service/emotion`,
+            `${API_BASE_URL}/chat-service/insights/emotions`,
             {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
-                body: JSON.stringify(content)
+                body: JSON.stringify({content})
             }
         );
         return await handleResponse<Record<string, number>>(res);
@@ -47,6 +48,7 @@ export const getTopEmotions = async (
     duration: string,
     topN: number
 ): Promise<Record<string, number>> => {
+<<<<<<< HEAD
     if (process.env.NODE_ENV === "development") {
         // Use mock data in development
         return Promise.resolve(mockTopEmotions);
@@ -59,6 +61,19 @@ export const getTopEmotions = async (
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
                 body: JSON.stringify({ duration })
+=======
+    try {
+        let link = `${API_BASE_URL}/chat-service/insights/top-emotions`;
+        if(topN){
+            link = `${API_BASE_URL}/chat-service/insights/top-emotions?limit=${topN}`;
+        }
+        const res = await fetch(
+            `${API_BASE_URL}/chat-service/insights/top-emotions?limit=${topN}`,
+            {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+>>>>>>> origin/main
             }
         );
         return await handleResponse<Record<string, number>>(res);
@@ -72,6 +87,7 @@ export const getTopEmotions = async (
 export const getCloudWordsByEmotion = async (
     emotion: string,
 ): Promise<WordCloudData[]> => {
+<<<<<<< HEAD
     if (process.env.NODE_ENV === "development") {
       switch (emotion) {
         case "anger":
@@ -91,6 +107,15 @@ export const getCloudWordsByEmotion = async (
     try {
         const res = await fetch(
             `${API_BASE_URL}/chat-service/emotion/wordcloud/${emotion}`,
+=======
+    try {
+        let link = `${API_BASE_URL}/chat-service/insights/wordcloud`;
+        if(emotion){
+            link = `${API_BASE_URL}/chat-service/insights/wordcloud?emotions=${emotion}`;
+        }
+        const res = await fetch(
+            link,
+>>>>>>> origin/main
             {
                 method: "GET",
                 headers: { "Content-Type": "application/json" },

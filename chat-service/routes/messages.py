@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Request, HTTPException, BackgroundTasks
 
 from ..analysis.worker import analyze_message_emotion
-from ..llm.generation import generate_chat_response
+from ..services.generation import generate_chat_response
 from ..models.messages import MessageRequest, MessageResponse
-from ..db.postgres import get_db_cursor
+from ..db.chat import get_db_cursor
 from ..models.dto import DTO
 
 router = APIRouter(
     prefix="/message",
-    tags=["chat messages"],
+    tags=["messages"],
     responses={404: {"description": "Not found"}}
 )
 

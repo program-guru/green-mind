@@ -2,12 +2,12 @@ from fastapi import APIRouter, Request, HTTPException, BackgroundTasks
 from typing import List
 
 from ..models.sessions import SessionRequest, SessionResponse, SessionSummaryResponse, SessionListResponse
-from ..db.postgres import get_db_cursor
+from ..db.chat import get_db_cursor
 from ..analysis.worker import generate_summary_background
 from ..models.dto import DTO
 
 router = APIRouter(
-    tags=["chat sessions"],
+    tags=["sessions"],
     responses={404: {"description": "Not found"}}
 )
 
@@ -33,7 +33,7 @@ async def create_session(session_data: SessionRequest, request: Request):
             "title": new_session[2], 
             "summary": new_session[3],
             "messages": [],
-            "emotions": {}
+            "emotions": []
         }
     )
 
@@ -158,7 +158,7 @@ async def rename_session(session_id: int, session_data: SessionRequest, request:
             "title": updated_session[2], 
             "summary": updated_session[3],
             "messages": [],
-            "emotions": {}
+            "emotions": []
         }
     )
 

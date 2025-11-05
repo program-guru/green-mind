@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from huggingface_hub import login
 from .retrieve import retrieve_cbt_context
-from ..db.postgres import get_db_cursor
+from ..db.chat import get_db_cursor
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ try:
 {% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
     quantization_config = BitsAndBytesConfig(
-        load_in_8bit=True,
+        load_in_4bit=True,
     )
 
     # Load model

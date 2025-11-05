@@ -1,7 +1,7 @@
 import logging
-from ..db.postgres import get_db_cursor
-from ..llm.summarization import summarize_text
-from ..llm.classification import classify_emotion
+from ..db.chat import get_db_cursor
+from ..services.summarization import summarize_text
+from ..services.classification import classify_emotion
 
 logger = logging.getLogger(__name__)
 

@@ -5,7 +5,7 @@ from contextlib import contextmanager
 # Get the connection string from environment or use default
 DB_CONNECTION_STRING = os.environ.get(
     "DB_CONNECTION_STRING", 
-    "postgresql://root:root@postgres:5432/chat_service_db"
+    "postgresql://root:root@postgres:5432/chat"
 )
 
 @contextmanager

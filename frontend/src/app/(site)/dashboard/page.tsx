@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessions } from "@/services/chat";
 import { AssessmentSession, ChatSession, Journal } from "@/lib/types";
@@ -18,6 +18,11 @@ import { toast } from "@/components/Layout/Toast";
 import { getAllJournals, getStreak } from "@/services/journal";
 import { getUserAssessments } from "@/services/assessment";
 import SimpleWordcloud from "@/components/Dashboard/WordCloud";
+<<<<<<< HEAD
+=======
+import TopEmotionsPieChart from "@/components/Dashboard/TopEmotionsPieChart";
+import { getTopEmotions } from "@/services/emotion";
+>>>>>>> origin/main
 // Temporary data for demonstration
 interface Stat {
 	title: string;
@@ -26,6 +31,42 @@ interface Stat {
 	description: string;
 }
 
+const getRiskLevelBadgeColor = (risk: string, domain: string) => {
+	// Normalize the risk level by converting to lowercase and replacing underscores with spaces
+	const normalizedRisk = risk.toLowerCase().replace(/_/g, " ");
+
+	// For wellbeing domain
+	if (domain === "wellbeing") {
+		const wellbeingColors = {
+			"very low":
+				"bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200",
+			low: "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200",
+			average: "bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200",
+			good: "bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200",
+			excellent:
+				"bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200",
+		};
+		return (
+			wellbeingColors[
+				normalizedRisk as keyof typeof wellbeingColors
+			] ||
+			"bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+		);
+	}
+
+	// For distress domains (depression, anxiety, stress)
+	const distressColors = {
+		severe: "bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200",
+		moderate:
+			"bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200",
+		mild: "bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200",
+		normal: "bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200",
+	};
+	return (
+		distressColors[normalizedRisk as keyof typeof distressColors] ||
+		"bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+	);
+};
 
 const getRiskLevelBadgeColor = (risk: string, domain: string) => {
 	// Normalize the risk level by converting to lowercase and replacing underscores with spaces
@@ -58,8 +99,33 @@ const DashboardPage = () => {
 	const [loading, setLoading] = useState<boolean>(true);
 	const [journals, setJournals] = useState<Journal[]>([]);
 	const [assessments, setAssessments] = useState<AssessmentSession[]>([]);
+<<<<<<< HEAD
 	const [journalStreak, setJournalStreak] = useState<Number>(0)
+=======
+	const [journalStreak, setJournalStreak] = useState<Number>(0);
+	const [topEmotions, setTopEmotions] = useState<Record<string, number>>({});
+
+	type Duration = "1d" | "7d" | "30d";
+	const [selectedDuration] = useState<Duration>("7d");
+	const top5 = useMemo(() => {
+		return Object.entries(topEmotions)
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, 5);
+	}, [topEmotions]);
+
+>>>>>>> origin/main
 	useEffect(() => {
+		const fetchTopEmotions = async () => {
+			setLoading(true);
+			try {
+				const emotions = await getTopEmotions(selectedDuration, 5);
+				setTopEmotions(emotions);
+			} catch (error) {
+				console.error("Error fetching top emotions:", error);
+			} finally {
+				setLoading(false);
+			}
+		}
 		const fetchSessions = async () => {
 			setLoading(true);
 			try {
@@ -103,11 +169,19 @@ const DashboardPage = () => {
 			} finally {
 				setLoading(false);
 			}
+<<<<<<< HEAD
 		}
+=======
+		};
+>>>>>>> origin/main
 		fetchJournals();
 		fetchSessions();
 		getJournalStreak();
 		fetchAssessment();
+<<<<<<< HEAD
+=======
+		fetchTopEmotions();
+>>>>>>> origin/main
 	}, []);
 
 	if (loading) {
@@ -126,8 +200,8 @@ const DashboardPage = () => {
 			description: "Active chat conversations",
 		},
 		{
-			title: "Mood Score",
-			value: "8.5",
+			title: "Your Emotion Recently",
+			value: top5.length > 0 ? top5[0][0] : "N/A",
 			icon: Brain,
 			description: "Average emotional wellbeing",
 		},
@@ -145,7 +219,6 @@ const DashboardPage = () => {
 		},
 	];
 
-
 	return (
 		<ProtectedRoute>
 			<div className="pt-[100px] min-h-screen bg-gradient-to-br from-green-50 to-white dark:from-gray-900 dark:to-gray-950 transition-colors duration-300">
@@ -155,8 +228,8 @@ const DashboardPage = () => {
 							Welcome Back
 						</h1>
 						<p className="text-gray-600 dark:text-gray-400 mt-2">
-							Track your mental wellness journey, chat and journal
-							history
+							Track your mental wellness journey, chat and
+							journal history
 						</p>
 					</div>
 					{/* Stats Grid */}
@@ -197,6 +270,7 @@ const DashboardPage = () => {
 								<div className="space-y-4">
 									<AnimatePresence>
 										{assessments
+<<<<<<< HEAD
 											.filter(session => session.completed_at)
 											.map((session, index) => (
 												<motion.div
@@ -238,6 +312,101 @@ const DashboardPage = () => {
 										<div className="text-center py-8 text-gray-500 dark:text-gray-400">
 											No assessments completed yet.
 											Start a new assessment to track your mental wellness!
+=======
+											.filter(
+												(session) =>
+													session.completed_at
+											)
+											.map(
+												(
+													session,
+													index
+												) => (
+													<motion.div
+														key={
+															session.id
+														}
+														initial={{
+															opacity: 0,
+															y: 20,
+														}}
+														animate={{
+															opacity: 1,
+															y: 0,
+														}}
+														transition={{
+															delay:
+																index *
+																0.1,
+														}}
+														className="flex flex-col p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50 hover:bg-green-100/50 dark:hover:bg-gray-700/80 transition-colors"
+													>
+														<Link
+															href={`/dashboard/assessment/${session.id}`}
+															className="flex flex-col space-y-2"
+														>
+															<div className="flex justify-between items-start">
+																<span className="text-sm text-gray-500 dark:text-gray-400">
+																	Completed:{" "}
+																	{new Date(
+																		session.completed_at!
+																	).toLocaleString(
+																		"en-US",
+																		{
+																			weekday: "long",
+																			year: "numeric",
+																			month: "long",
+																			day: "numeric",
+																		}
+																	)}
+																</span>
+																<ArrowRight className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+															</div>
+															<div className="grid grid-cols-2 gap-2 mt-2">
+																{Object.entries(
+																	session.per_disorder
+																).map(
+																	([
+																		disorder,
+																		data,
+																	]) => (
+																		<div
+																			key={
+																				disorder
+																			}
+																			className="flex flex-col"
+																		>
+																			<span className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
+																				{disorder.replace(
+																					"_",
+																					" "
+																				)}
+																			</span>
+																			<span
+																				className={`text-sm px-2 w-fit  py-0.5 my-2 rounded-full ${getRiskLevelBadgeColor(
+																					data.risk_level,
+																					disorder
+																				)}`}
+																			>
+																				{data.risk_level.toUpperCase()}
+																			</span>
+																		</div>
+																	)
+																)}
+															</div>
+														</Link>
+													</motion.div>
+												)
+											)}
+									</AnimatePresence>
+									{(!assessments ||
+										assessments.length === 0) && (
+										<div className="text-center py-8 text-gray-500 dark:text-gray-400">
+											No assessments completed
+											yet. Start a new
+											assessment to track your
+											mental wellness!
+>>>>>>> origin/main
 										</div>
 									)}
 								</div>
@@ -319,12 +488,15 @@ const DashboardPage = () => {
 							</CardHeader>
 							<CardContent className="overflow-auto">
 								<div className="space-y-4">
-									{journals.map(
-										(journal, index) => (
-											<div
-												key={index}
-												className="p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50"
+									{journals.map((journal, index) => (
+										<div
+											key={index}
+											className="p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50"
+										>
+											<Link
+												href={`/dashboard/journal/${journal.id}`}
 											>
+<<<<<<< HEAD
 												<Link href={`/dashboard/journal/${journal.id}`}>
 													<h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
 														{journal.title}
@@ -346,11 +518,42 @@ const DashboardPage = () => {
 											</div>
 										)
 									)}
+=======
+												<h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
+													{journal.title}
+												</h3>
+												<p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+													{
+														journal.content
+													}
+												</p>
+												<span className="text-xs text-gray-500 dark:text-gray-400">
+													{new Date(
+														journal.createdAt
+													).toLocaleString(
+														"en-US",
+														{
+															weekday: "long",
+															year: "numeric",
+															month: "long",
+															day: "numeric",
+														}
+													)}
+												</span>
+											</Link>
+										</div>
+									))}
+>>>>>>> origin/main
 								</div>
 							</CardContent>
 						</Card>
 					</div>
+<<<<<<< HEAD
 					<SimpleWordcloud />
+=======
+					<SimpleWordcloud/>
+					<TopEmotionsPieChart topEmotions={topEmotions}/>
+>>>>>>> origin/main
 				</div>
 			</div>
 		</ProtectedRoute>

@@ -1,5 +1,5 @@
 from sentence_transformers import SentenceTransformer
-from ..db.postgres import get_db_cursor
+from ..db.chat import get_db_cursor
 
 # Initialize the model once when the module is imported
 model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
