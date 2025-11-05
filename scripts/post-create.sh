@@ -5,6 +5,7 @@ npm install --prefix frontend
 
 # Install dependencies from requirements.txt
 pip install -r /workspaces/green-mind/chat-service/requirements.txt
+pip install -r /workspaces/green-mind/assessment-service/requirements.txt
 
 # NLTK data
 python -m nltk.downloader stopwords
