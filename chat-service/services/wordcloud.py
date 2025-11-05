@@ -115,8 +115,8 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
         
         final_result.append(
             WordCloudEntry(
-                word=word, 
-                count=count, 
+                text=word, 
+                value=count, 
                 emotion=dominant_emotion_for_word
             )
         )

@@ -4,7 +4,7 @@ import logging
 from typing import List
 
 from ..models.emotions import EmotionRequest, EmotionResponse
-from ..models.insights import WordCloudResponse, WordCloudRequest
+from ..models.insights import WordCloudResponse
 from ..models.dto import DTO
 
 from ..services.classification import classify_emotion
@@ -53,14 +53,22 @@ async def classify_text_emotion(request: EmotionRequest):
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
     
 @router.get("/wordcloud", response_model=DTO[WordCloudResponse])
-async def get_emotion_wordcloud(request: Request, options: WordCloudRequest):
+async def get_emotion_wordcloud(
+    request: Request,
+    emotions: list[str] = Query(default=None),
+    limit: int = Query(default=50)
+):
     user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
     
     try:
-        wordcloud_words = await generate_wordcloud_data(user_id, options.emotions, options.limit)
-        
+        wordcloud_words = await generate_wordcloud_data(
+            user_id=user_id,
+            emotions=emotions,
+            limit=limit
+        )
+
         return DTO(
             success=True,
             message="Word cloud data generated successfully.",
