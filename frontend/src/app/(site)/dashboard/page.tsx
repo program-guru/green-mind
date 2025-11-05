@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessions } from "@/services/chat";
-import { ChatSession, Journal } from "@/lib/types";
+import { AssessmentSession, ChatSession, Journal } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -16,7 +16,8 @@ import {
 import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 import { toast } from "@/components/Layout/Toast";
 import { getAllJournals, getStreak } from "@/services/journal";
-import { set } from "date-fns";
+import { getUserAssessments } from "@/services/assessment";
+import SimpleWordcloud from "@/components/Dashboard/WordCloud";
 // Temporary data for demonstration
 interface Stat {
 	title: string;
@@ -26,11 +27,38 @@ interface Stat {
 }
 
 
+const getRiskLevelBadgeColor = (risk: string, domain: string) => {
+	// Normalize the risk level by converting to lowercase and replacing underscores with spaces
+	const normalizedRisk = risk.toLowerCase().replace(/_/g, ' ');
+
+	// For wellbeing domain
+	if (domain === 'wellbeing') {
+		const wellbeingColors = {
+			'very low': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200',
+			'low': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+			'average': 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200',
+			'good': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200',
+			'excellent': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
+		}
+		return wellbeingColors[normalizedRisk as keyof typeof wellbeingColors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
+	}
+
+	// For distress domains (depression, anxiety, stress)
+	const distressColors = {
+		'severe': 'bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200',
+		'moderate': 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200',
+		'mild': 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200',
+		'normal': 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
+	}
+	return distressColors[normalizedRisk as keyof typeof distressColors] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
+};
+
 const DashboardPage = () => {
 	const [sessions, setSessions] = useState<ChatSession[]>([]);
 	const [loading, setLoading] = useState<boolean>(true);
 	const [journals, setJournals] = useState<Journal[]>([]);
-	const [journalStreak,setJournalStreak] = useState<Number>(0)
+	const [assessments, setAssessments] = useState<AssessmentSession[]>([]);
+	const [journalStreak, setJournalStreak] = useState<Number>(0)
 	useEffect(() => {
 		const fetchSessions = async () => {
 			setLoading(true);
@@ -58,16 +86,28 @@ const DashboardPage = () => {
 			setLoading(true);
 			try {
 				const streak = await getStreak();
-				setJournalStreak(streak);	
+				setJournalStreak(streak);
 			} catch (error) {
 				toast.error("Failed to fetch journal streak");
 			} finally {
 				setLoading(false);
 			}
 		};
+		const fetchAssessment = async () => {
+			setLoading(true);
+			try {
+				const assessments = await getUserAssessments();
+				setAssessments(assessments);
+			} catch (error) {
+				toast.error("Failed to fetch user assessments");
+			} finally {
+				setLoading(false);
+			}
+		}
 		fetchJournals();
 		fetchSessions();
 		getJournalStreak();
+		fetchAssessment();
 	}, []);
 
 	if (loading) {
@@ -77,7 +117,6 @@ const DashboardPage = () => {
 			</div>
 		);
 	}
-
 
 	const stats: Stat[] = [
 		{
@@ -100,7 +139,7 @@ const DashboardPage = () => {
 		},
 		{
 			title: "Check-ins",
-			value: "15",
+			value: assessments.length.toString() || "0",
 			icon: CalendarDays,
 			description: "Mental wellness assessments",
 		},
@@ -146,7 +185,65 @@ const DashboardPage = () => {
 					</div>
 
 					{/* Main Content Grid */}
-					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+					<div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
+						{/* Assessment History */}
+						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md mb-6">
+							<CardHeader>
+								<CardTitle className="text-xl text-gray-900 dark:text-gray-100">
+									Assessment History
+								</CardTitle>
+							</CardHeader>
+							<CardContent>
+								<div className="space-y-4">
+									<AnimatePresence>
+										{assessments
+											.filter(session => session.completed_at)
+											.map((session, index) => (
+												<motion.div
+													key={session.id}
+													initial={{ opacity: 0, y: 20 }}
+													animate={{ opacity: 1, y: 0 }}
+													transition={{ delay: index * 0.1 }}
+													className="flex flex-col p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50 hover:bg-green-100/50 dark:hover:bg-gray-700/80 transition-colors"
+												>
+													<Link href={`/dashboard/assessment/${session.id}`} className="flex flex-col space-y-2">
+														<div className="flex justify-between items-start">
+															<span className="text-sm text-gray-500 dark:text-gray-400">
+																Completed: {new Date(session.completed_at!).toLocaleString('en-US', {
+																	weekday: 'long',
+																	year: 'numeric',
+																	month: 'long',
+																	day: 'numeric',
+																})}
+															</span>
+															<ArrowRight className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+														</div>
+														<div className="grid grid-cols-2 gap-2 mt-2">
+															{Object.entries(session.per_disorder).map(([disorder, data]) => (
+																<div key={disorder} className="flex flex-col">
+																	<span className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
+																		{disorder.replace('_', ' ')}
+																	</span>
+																	<span className={`text-sm px-2 w-fit  py-0.5 my-2 rounded-full ${getRiskLevelBadgeColor(data.risk_level, disorder)}`}>
+																		{data.risk_level.toUpperCase()}
+																	</span>
+																</div>
+															))}
+														</div>
+													</Link>
+												</motion.div>
+											))}
+									</AnimatePresence>
+									{(!assessments || assessments.length === 0) && (
+										<div className="text-center py-8 text-gray-500 dark:text-gray-400">
+											No assessments completed yet.
+											Start a new assessment to track your mental wellness!
+										</div>
+									)}
+								</div>
+							</CardContent>
+						</Card>
+
 						{/* Recent Chat Sessions */}
 						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md">
 							<CardHeader>
@@ -214,7 +311,6 @@ const DashboardPage = () => {
 								</div>
 							</CardContent>
 						</Card>
-
 						<Card className="bg-white/80 dark:bg-gray-800/50 border-none shadow-md ">
 							<CardHeader>
 								<CardTitle className="text-xl text-gray-900 dark:text-gray-100">
@@ -230,17 +326,22 @@ const DashboardPage = () => {
 												className="p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50"
 											>
 												<Link href={`/dashboard/journal/${journal.id}`}>
-												<h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
-													{journal.title}
-												</h3>
-												<p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-													{
-														journal.content
-													}
-												</p>
-												<span className="text-xs text-gray-500 dark:text-gray-400">
-													{journal.createdAt}
-												</span>
+													<h3 className="font-medium text-gray-900 dark:text-gray-100 mb-1">
+														{journal.title}
+													</h3>
+													<p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+														{
+															journal.content
+														}
+													</p>
+													<span className="text-xs text-gray-500 dark:text-gray-400">
+														{new Date(journal.createdAt).toLocaleString('en-US', {
+															weekday: 'long',
+															year: 'numeric',
+															month: 'long',
+															day: 'numeric'
+														})}
+													</span>
 												</Link>
 											</div>
 										)
@@ -249,6 +350,7 @@ const DashboardPage = () => {
 							</CardContent>
 						</Card>
 					</div>
+					<SimpleWordcloud />
 				</div>
 			</div>
 		</ProtectedRoute>

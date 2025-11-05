@@ -1,142 +1,86 @@
 [
-    {
-        "item_id": "dass2",
-        "Text": "I was aware of dryness of my mouth",
-        "A": 1.09420972929346,
-        "B": [
-            0.0423432737408071,
-            1.17096928150702,
-            1.8079017574206
-        ]
-    },
-    {
-        "item_id": "dass4",
-        "Text": "I experienced breathing difficulty (eg, excessively rapid breathing, breathlessness in the absence of physical exertion)",
-        "A": 1.60529291764939,
-        "B": [
-            0.142383905636793,
-            0.915579570752623,
-            1.6997567894915
-        ]
-    },
-    {
-        "item_id": "dass7",
-        "Text": "I had a feeling of shakiness (eg, legs going to give way)",
-        "A": 2.06729999940236,
-        "B": [
-            0.134318858991201,
-            0.851710532499862,
-            1.3979498934642
-        ]
-    },
-    {
-        "item_id": "dass9",
-        "Text": "I found myself in situations that made me so anxious I was most relieved when they ended",
-        "A": 1.7091052740783,
-        "B": [
-            -0.922722881574445,
-            0.140541288665796,
-            1.04640710505575
-        ]
-    },
-    {
-        "item_id": "dass15",
-        "Text": "I had a feeling of faintness",
-        "A": 1.64136443266893,
-        "B": [
-            0.0266679416853435,
-            1.14311701339627,
-            1.67584008656288
-        ]
-    },
-    {
-        "item_id": "dass19",
-        "Text": "I perspired noticeably (eg, hands sweaty) in the absence of high temperatures or physical exertion",
-        "A": 1.33888484867651,
-        "B": [
-            -0.0761153146735956,
-            1.00004009640947,
-            1.93090088393949
-        ]
-    },
-    {
-        "item_id": "dass20",
-        "Text": "I felt scared without any good reason",
-        "A": 2.11007653504259,
-        "B": [
-            -0.235024191894279,
-            0.546380127328581,
-            1.17409929128709
-        ]
-    },
-    {
-        "item_id": "dass23",
-        "Text": "I had difficulty in swallowing",
-        "A": 1.64019677486075,
-        "B": [
-            0.613424320707467,
-            1.48946239069753,
-            1.92844676805634
-        ]
-    },
-    {
-        "item_id": "dass25",
-        "Text": "I was aware of the action of my heart in the absence of physical exertion (eg, sense of heart rate increase, heart missing a beat)",
-        "A": 1.5647738824173,
-        "B": [
-            -0.416270297355573,
-            0.641298610192115,
-            1.40313504872044
-        ]
-    },
-    {
-        "item_id": "dass28",
-        "Text": "I felt I was close to panic",
-        "A": 2.38596375338589,
-        "B": [
-            -0.396324480601306,
-            0.425389589541002,
-            1.12029986793167
-        ]
-    },
-    {
-        "item_id": "dass30",
-        "Text": "I feared that I would be 'thrown' by some trivial but unfamiliar task",
-        "A": 1.44095570343228,
-        "B": [
-            -0.450878394022239,
-            0.609989660552927,
-            1.7134473840957
-        ]
-    },
-    {
-        "item_id": "dass36",
-        "Text": "I felt terrified",
-        "A": 2.01558231392062,
-        "B": [
-            -0.193499344310937,
-            0.727048588885649,
-            1.33051286214667
-        ]
-    },
-    {
-        "item_id": "dass40",
-        "Text": "I was worried about situations in which I might panic and make a fool of myself",
-        "A": 1.88421443495108,
-        "B": [
-            -0.595775437203848,
-            0.139177448997993,
-            0.882710727543483
-        ]
-    },
-    {
-        "item_id": "dass41",
-        "Text": "I experienced trembling (eg, in the hands)",
-        "A": 1.89504070392933,
-        "B": [
-            0.0613875210061967,
-            0.930651358282328,
-            1.49216117899771
-        ]
-    }
+  {
+    "item_id": "dass2",
+    "Text": "I was aware of dryness of my mouth",
+    "A": 1.43873306730856,
+    "B": [0.0245088345899332, 0.994240063337935, 1.53776097723077]
+  },
+  {
+    "item_id": "dass4",
+    "Text": "I experienced breathing difficulty (eg, excessively rapid breathing, breathlessness in the absence of physical exertion)",
+    "A": 2.38932699005592,
+    "B": [0.0955383946713188, 0.765014304515884, 1.46096632295499]
+  },
+  {
+    "item_id": "dass7",
+    "Text": "I had a feeling of shakiness (eg, legs going to give way)",
+    "A": 2.97455397291121,
+    "B": [0.073242521771968, 0.729471024746668, 1.26652172955348]
+  },
+  {
+    "item_id": "dass9",
+    "Text": "I found myself in situations that made me so anxious I was most relieved when they ended",
+    "A": 2.17454774587255,
+    "B": [-0.852441366488004, 0.11630315641631, 0.957534632262076]
+  },
+  {
+    "item_id": "dass15",
+    "Text": "I had a feeling of faintness",
+    "A": 1.9459737262074,
+    "B": [0.0125435519244408, 1.09819913213876, 1.60721715022695]
+  },
+  {
+    "item_id": "dass19",
+    "Text": "I perspired noticeably (eg, hands sweaty) in the absence of high temperatures or physical exertion",
+    "A": 1.56229899535126,
+    "B": [-0.0929084829757239, 0.928527827202465, 1.80596164884438]
+  },
+  {
+    "item_id": "dass20",
+    "Text": "I felt scared without any good reason",
+    "A": 2.27874489004914,
+    "B": [-0.274548049917231, 0.52503676570065, 1.17156924947192]
+  },
+  {
+    "item_id": "dass23",
+    "Text": "I had difficulty in swallowing",
+    "A": 1.7933331597361,
+    "B": [0.565774520435982, 1.42581816982479, 1.87816899392724]
+  },
+  {
+    "item_id": "dass25",
+    "Text": "I was aware of the action of my heart in the absence of physical exertion (eg, sense of heart rate increase, heart missing a beat)",
+    "A": 1.90407451439134,
+    "B": [-0.401975938361561, 0.602899124099173, 1.29940689511334]
+  },
+  {
+    "item_id": "dass28",
+    "Text": "I felt I was close to panic",
+    "A": 3.11462264464735,
+    "B": [-0.413298917547861, 0.363518838028796, 1.06759704334008]
+  },
+  {
+    "item_id": "dass30",
+    "Text": "I feared that I would be 'thrown' by some trivial but unfamiliar task",
+    "A": 1.53088480218666,
+    "B": [-0.460518357493793, 0.588239044937183, 1.66992972517312]
+  },
+  {
+    "item_id": "dass36",
+    "Text": "I felt terrified",
+    "A": 2.05148707076661,
+    "B": [-0.218381116319903, 0.768380784868186, 1.38808705997458]
+  },
+  {
+    "item_id": "dass40",
+    "Text": "I was worried about situations in which I might panic and make a fool of myself",
+    "A": 2.22683965827861,
+    "B": [-0.597028407733875, 0.109820071778794, 0.834701637894752]
+  },
+  {
+    "item_id": "dass41",
+    "Text": "I experienced trembling (eg, in the hands)",
+    "A": 2.48513635838751,
+    "B": [0.0197680657210375, 0.827128494540408, 1.36472036635692]
+  }
 ]

@@ -4,12 +4,7 @@
 	"service": "app",
 	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
 	"postCreateCommand": "bash ./scripts/post-create.sh",
-	"forwardPorts": [3000, 8000, 8080, 8761, 9000, 9002, 5678],
-	"features": {
-		"ghcr.io/devcontainers/features/nvidia-cuda:1": {
-			"installCudnn": true
-		}
-	},
+	"forwardPorts": [3001, 8000, 8080, 8761, 9000, 9002, 5678, 6379],
 	"customizations": {
 		"vscode": {
 			"extensions": [

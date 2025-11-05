@@ -1,142 +1,86 @@
 [
-    {
-        "item_id": "dass1",
-        "Text": "I found myself getting upset by quite trivial things",
-        "A": 1.55827402710624,
-        "B": [
-            -0.916064661895651,
-            0.209676021846491,
-            1.57536987285642
-        ]
-    },
-    {
-        "item_id": "dass6",
-        "Text": "I tended to over-react to situations",
-        "A": 1.30740716558977,
-        "B": [
-            -1.12145868002731,
-            0.302034692979694,
-            1.41686897095318
-        ]
-    },
-    {
-        "item_id": "dass8",
-        "Text": "I found it difficult to relax",
-        "A": 2.18419491357046,
-        "B": [
-            -0.939930233570968,
-            0.176685857291508,
-            0.938760793944917
-        ]
-    },
-    {
-        "item_id": "dass11",
-        "Text": "I found myself getting upset rather easily",
-        "A": 1.82132948416874,
-        "B": [
-            -1.13132609908522,
-            -0.0557345808307406,
-            1.05470362898196
-        ]
-    },
-    {
-        "item_id": "dass12",
-        "Text": "I felt that I was using a lot of nervous energy",
-        "A": 1.62208039386505,
-        "B": [
-            -0.694325899389656,
-            0.23779341376928,
-            1.21709799764251
-        ]
-    },
-    {
-        "item_id": "dass14",
-        "Text": "I found myself getting impatient when I was delayed in any way (eg, elevators, traffic lights, being kept waiting)",
-        "A": 0.97647759270655,
-        "B": [
-            -0.923570029917487,
-            0.353350812137884,
-            1.84400337444561
-        ]
-    },
-    {
-        "item_id": "dass18",
-        "Text": "I felt that I was rather touchy",
-        "A": 1.14421386595834,
-        "B": [
-            -1.0002903558969,
-            0.403402180799844,
-            1.4676112269578
-        ]
-    },
-    {
-        "item_id": "dass22",
-        "Text": "I found it hard to wind down",
-        "A": 1.87108346147091,
-        "B": [
-            -0.895792978788234,
-            0.0589177506501998,
-            1.04043049711546
-        ]
-    },
-    {
-        "item_id": "dass27",
-        "Text": "I found that I was very irritable",
-        "A": 1.5727145197309,
-        "B": [
-            -1.2471903281377,
-            0.116510738574641,
-            1.08222794883354
-        ]
-    },
-    {
-        "item_id": "dass29",
-        "Text": "I found it hard to calm down after something upset me",
-        "A": 1.8522773323569,
-        "B": [
-            -0.990209380387776,
-            0.114402187110691,
-            1.0501802158707
-        ]
-    },
-    {
-        "item_id": "dass32",
-        "Text": "I found it difficult to tolerate interruptions to what I was doing",
-        "A": 1.48257055018341,
-        "B": [
-            -0.97786656016553,
-            0.231469910118764,
-            1.18602181723721
-        ]
-    },
-    {
-        "item_id": "dass33",
-        "Text": "I was in a state of nervous tension",
-        "A": 1.71085998179619,
-        "B": [
-            -0.908320191497597,
-            0.111876268280579,
-            0.911428934062901
-        ]
-    },
-    {
-        "item_id": "dass35",
-        "Text": "I was intolerant of anything that kept me from getting on with what I was doing",
-        "A": 1.18483748223622,
-        "B": [
-            -0.792533620621529,
-            0.553252428998572,
-            1.98099159783581
-        ]
-    },
-    {
-        "item_id": "dass39",
-        "Text": "I found myself getting agitated",
-        "A": 1.56037882452236,
-        "B": [
-            -1.33488541280701,
-            0.0928735882893441,
-            1.12195983189767
-        ]
-    }
+  {
+    "item_id": "dass1",
+    "Text": "I found myself getting upset by quite trivial things",
+    "A": 2.34766153084039,
+    "B": [-0.782227654061064, 0.1916935053941, 1.31737930999189]
+  },
+  {
+    "item_id": "dass6",
+    "Text": "I tended to over-react to situations",
+    "A": 2.10808864889955,
+    "B": [-0.884324032537005, 0.253221179849634, 1.11542259177524]
+  },
+  {
+    "item_id": "dass8",
+    "Text": "I found it difficult to relax",
+    "A": 1.8591907743787,
+    "B": [-1.00303491720267, 0.237241735347367, 1.0543852436638]
+  },
+  {
+    "item_id": "dass11",
+    "Text": "I found myself getting upset rather easily",
+    "A": 3.04286317248982,
+    "B": [-0.955390118260961, -0.0152639206275664, 0.909514097116176]
+  },
+  {
+    "item_id": "dass12",
+    "Text": "I felt that I was using a lot of nervous energy",
+    "A": 1.50580738728356,
+    "B": [-0.758405711045834, 0.241419025062704, 1.2628609092878]
+  },
+  {
+    "item_id": "dass14",
+    "Text": "I found myself getting impatient when I was delayed in any way (eg, elevators, traffic lights, being kept waiting)",
+    "A": 1.30667899037963,
+    "B": [-0.764932231683123, 0.291176364624184, 1.52061975672917]
+  },
+  {
+    "item_id": "dass18",
+    "Text": "I felt that I was rather touchy",
+    "A": 1.69691247305454,
+    "B": [-0.781059900240828, 0.343179471917496, 1.1798144299982]
+  },
+  {
+    "item_id": "dass22",
+    "Text": "I found it hard to wind down",
+    "A": 2.17886636631779,
+    "B": [-0.855068404228347, 0.0886527435279547, 1.00023471291449]
+  },
+  {
+    "item_id": "dass27",
+    "Text": "I found that I was very irritable",
+    "A": 2.58430605573024,
+    "B": [-1.02166118272784, 0.114673464119364, 0.898090643750277]
+  },
+  {
+    "item_id": "dass29",
+    "Text": "I found it hard to calm down after something upset me",
+    "A": 2.21223224374739,
+    "B": [-0.928771826087388, 0.134377350918393, 1.0290555517476]
+  },
+  {
+    "item_id": "dass32",
+    "Text": "I found it difficult to tolerate interruptions to what I was doing",
+    "A": 1.72673260089172,
+    "B": [-0.915204326697548, 0.221471329008955, 1.09896112182564]
+  },
+  {
+    "item_id": "dass33",
+    "Text": "I was in a state of nervous tension",
+    "A": 1.39531885727924,
+    "B": [-1.03279400830678, 0.124806442817879, 1.02300914446093]
+  },
+  {
+    "item_id": "dass35",
+    "Text": "I was intolerant of anything that kept me from getting on with what I was doing",
+    "A": 1.33750249034382,
+    "B": [-0.734801911674645, 0.545322255304841, 1.85408848272291]
+  },
+  {
+    "item_id": "dass39",
+    "Text": "I found myself getting agitated",
+    "A": 2.5497893360683,
+    "B": [-1.10029544110953, 0.0821057074330013, 0.909249886462865]
+  }
 ]

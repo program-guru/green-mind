@@ -71,3 +71,73 @@ export interface Journal {
 	content: string;
 	createdAt: string;
 }
+
+export interface AssessmentQuestion {
+	item_id: string;
+	domain: string;
+	text: string;
+}
+
+export interface StartResponse {
+	session_id: string;
+	question: AssessmentQuestion;
+
+};
+
+export interface CompletedAssessment {
+	session_id: string;
+	total_questions: number;
+	avg_time_per_question: number;
+	domains: Record<string, Record<string, number>>; //e.g., {"stress": {"theta": 0.5, "se": 0.2}}
+}
+
+export interface SubmitAnswerResponse {
+	item_id?: string;
+	domain?: string;
+	next_question?: string;
+	completed: boolean;
+	final_result?: CompletedAssessment;
+	questionsCompleted: number;
+}
+
+export interface ThetaHistory {
+	timestamp: string | null;
+	theta: number;
+	se: number;
+	question_id: string;
+}
+
+export interface QuestionSequence {
+	timestamp: string;
+	question_id: string;
+	domain: string;
+	answer: number;
+	time_spent: number;
+}
+
+export interface AssessmentDomain {
+	theta: number;
+	se: number;
+	risk_level: string;
+	answers: Record<string, number>;
+	asked_questions: string[];
+	times: Record<string, number>;
+	theta_history: Record<string, number>[];
+
+}
+
+export interface AssessmentSession {
+	started_at: string;
+	completed_at: string | null;
+	id: string;
+	disorders: string[];
+	avg_time_per_question: number | null;
+	per_disorder: Record<string, AssessmentDomain>;
+	total_questions: number;
+	question_sequence: QuestionSequence[];
+}
+
+export interface WordCloudData {
+	text: string;
+	value: number;
+}
