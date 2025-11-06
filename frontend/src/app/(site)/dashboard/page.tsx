@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, JSX } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessions } from "@/services/chat";
 import { AssessmentSession, ChatSession, Journal } from "@/lib/types";
@@ -23,7 +23,7 @@ import { getTopEmotions } from "@/services/emotion";
 // Temporary data for demonstration
 interface Stat {
 	title: string;
-	value: string;
+	value: string | JSX.Element;
 	icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 	description: string;
 }
@@ -110,7 +110,7 @@ const DashboardPage = () => {
 				const data = await getAllJournals();
 				setJournals(data);
 			} catch (error) {
-				toast.error("Failed to load journals");
+				// toast.error("Failed to load journals");
 			} finally {
 				setLoading(false);
 			}
@@ -121,7 +121,7 @@ const DashboardPage = () => {
 				const streak = await getStreak();
 				setJournalStreak(streak);
 			} catch (error) {
-				toast.error("Failed to fetch journal streak");
+				// toast.error("Failed to fetch journal streak");
 			} finally {
 				setLoading(false);
 			}
@@ -132,7 +132,7 @@ const DashboardPage = () => {
 				const assessments = await getUserAssessments();
 				setAssessments(assessments);
 			} catch (error) {
-				toast.error("Failed to fetch user assessments");
+				// toast.error("Failed to fetch user assessments");
 			} finally {
 				setLoading(false);
 			}
@@ -161,7 +161,7 @@ const DashboardPage = () => {
 		},
 		{
 			title: "Your Emotion Recently",
-			value: top5.length > 0 ? top5[0][0] : "N/A",
+			value: <span className="capitalize">{top5.length > 0 ? top5[0][0] : "N/A"}</span>,
 			icon: Brain,
 			description: "Average emotional wellbeing",
 		},
