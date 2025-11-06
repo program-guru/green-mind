@@ -10,9 +10,9 @@ const devs = [
   {
     name: "Shivam Kulkarni",
     email: "shivam.suyash@gmail.com",
-    github: "https://github.com/program-gurus",
+    github: "https://github.com/program-guru",
     linkedin: "https://linkedin.com/in/shivam-kulkarni",
-    instagram: "https://instagram.com/shivamkulkarni",
+    instagram: "https://instagram.com/_shivamkulkarni__",
     avatar: "/images/shivam.png",
   },
   {
