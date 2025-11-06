@@ -31,7 +31,6 @@ export const JournalProvider = ({ children }: { children: ReactNode }) => {
 			const data = await getAllJournals();
 			setJournals(data);
 		} catch (err) {
-			console.error("Failed to fetch journals:", err);
 		} finally {
 			setLoading(false);
 		}
