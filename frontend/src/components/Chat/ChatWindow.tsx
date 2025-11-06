@@ -4,6 +4,8 @@ import { Message } from "@/lib/types";
 import ChatInput from "@/components/Chat/ChatInput";
 import { getSessionById, sendMessage } from "@/services/chat";
 import { usePathname } from "next/navigation";
+import { useChatContext } from "@/context/ChatContext";
+import { useRouter } from "next/navigation";
 
 export default function ChatWindow({
 	sessionId,
@@ -17,7 +19,9 @@ export default function ChatWindow({
 	const [error, setError] = useState<string | null>(null);
 	const [isReplying, setIsReplying] = useState<boolean>(false);
 	const messagesEndRef = useRef<HTMLDivElement>(null);
-    const pathname = usePathname();
+	const pathname = usePathname();
+	const router = useRouter();
+	const { setCurrentSession, refreshSessions } = useChatContext();
 	// Smooth scroll to bottom when messages change
 	const scrollToBottom = () => {
 		setTimeout(() => {
@@ -39,21 +43,22 @@ export default function ChatWindow({
 				setLoading(true);
 				const fetchedSession = await getSessionById(sessionId);
 				setMessages(fetchedSession.messages);
+				setCurrentSession(sessionId, fetchedSession.title); // Set current session in context
 				setError(null);
 			} catch (err) {
-				console.error("Error fetching messages:", err);
 				setError(
 					typeof err === "string"
 						? err
 						: "Failed to load messages"
 				);
+				router.push("/chat"); // Redirect to main chat page on error
 			} finally {
 				setLoading(false);
 			}
 		};
 
 		fetchMessages();
-	}, [sessionId]);
+	}, [sessionId, setCurrentSession]);
 
 	const handleSend = async (content: string) => {
 		try {
@@ -73,6 +78,9 @@ export default function ChatWindow({
 			const updatedSession = await getSessionById(sessionId);
 			setMessages(updatedSession.messages);
 			setIsReplying(false); // Hide assistant typing indicator
+
+			// Refresh the sessions list in the sidebar
+			refreshSessions();
 		} catch (err) {
 			console.error("Error sending message:", err);
 			setError(
@@ -81,7 +89,6 @@ export default function ChatWindow({
 			setIsReplying(false); // Hide assistant typing indicator on error
 		}
 	};
-
 
 	return (
 		<div className="flex flex-col h-full">

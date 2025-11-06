@@ -20,9 +20,9 @@ import {
 } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { redirect } from "next/navigation";
 import { toast } from "@/components/Layout/Toast";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useChatContext } from "@/context/ChatContext";
 
 export function NavMain() {
 	const { isMobile } = useSidebar();
@@ -31,6 +31,9 @@ export function NavMain() {
 	const [newTitle, setNewTitle] = useState("");
 	const [isLoading, setIsLoading] = useState(true); // Add loading state
 	const pathname = usePathname();
+	const router = useRouter();
+	const { currentSessionId, sessionRefreshKey, setCurrentSession } =
+		useChatContext();
 	const fetchSessions = async () => {
 		try {
 			setIsLoading(true);
@@ -47,7 +50,7 @@ export function NavMain() {
 
 	useEffect(() => {
 		fetchSessions();
-	}, []);
+	}, [sessionRefreshKey]); // Re-fetch when sessionRefreshKey changes
 
 	// Refetch sessions when pathname changes (when navigating to new chat)
 	useEffect(() => {
@@ -65,6 +68,12 @@ export function NavMain() {
 			prev.map((s) => (s.id === id ? { ...s, title } : s))
 		);
 		setEditingId(null);
+
+		// Update the context if this is the current session
+		if (currentSessionId === id) {
+			setCurrentSession(id, title);
+		}
+
 		renameSession(id, title);
 	};
 
@@ -73,13 +82,19 @@ export function NavMain() {
 			await deleteSession(id);
 			setSessions((prev) => prev.filter((s) => s.id !== id));
 			toast.success("Chat session deleted successfully");
+
+			// If the deleted session is the current session, redirect to /chat
+			if (currentSessionId === id) {
+				setCurrentSession(null, null);
+				router.push("/chat");
+			}
 		} catch (error) {
 			toast.error("Failed to delete chat session. Please try again.");
 		}
 	};
 
 	const handleNewChat = async () => {
-		redirect("/chat");
+		router.push("/chat");
 	};
 
 	if (isLoading) return <div className="p-4 text-center">Loading...</div>;
@@ -97,110 +112,133 @@ export function NavMain() {
 				</SidebarMenuItem>
 
 				{/* Existing sessions */}
-				{sessions.map((session) => (
-					<SidebarMenuItem
-						key={session.id}
-						className="flex items-center"
-					>
-						<SidebarMenuButton asChild className="flex-1">
-							<Link href={`/chat/${session.id}`}>
-								{session.title}
-							</Link>
-						</SidebarMenuButton>
-
-						<DropdownMenu
-							modal={false}
-							onOpenChange={(open) => {
-								if (!open) {
-									setEditingId(null);
-									setNewTitle("");
-								}
-							}}
+				{sessions.map((session) => {
+					const isActive = currentSessionId === session.id;
+					return (
+						<SidebarMenuItem
+							key={session.id}
+							className={`flex items-center gap-2 rounded-lg transition-all ${
+								isActive
+									? "bg-teal-100 dark:bg-teal-900/30 border border-teal-300 dark:border-teal-700"
+									: "hover:bg-sidebar-accent"
+							}`}
 						>
-							<DropdownMenuTrigger asChild>
-								<button className="ml-2 p-1 rounded hover:bg-sidebar-accent">
-									<MoreHorizontal size={18} />
-								</button>
-							</DropdownMenuTrigger>
-
-							<DropdownMenuContent
-								side={isMobile ? "bottom" : "right"}
-								align={isMobile ? "end" : "start"}
-								className="min-w-56 rounded-lg p-2"
+							<SidebarMenuButton
+								asChild
+								className={`flex-1 ${
+									isActive
+										? "text-teal-900 dark:text-teal-100 font-medium hover:bg-transparent hover:text-teal-900 dark:hover:text-teal-100"
+										: "hover:bg-transparent"
+								}`}
 							>
-								{editingId === session.id ? (
-									<form
-										onSubmit={(e) => {
-											e.preventDefault();
-											handleRename(
-												session.id,
-												newTitle
-											);
-										}}
-										className="flex flex-col gap-2"
+								<Link href={`/chat/${session.id}`}>
+									{session.title}
+								</Link>
+							</SidebarMenuButton>
+
+							<DropdownMenu
+								modal={false}
+								onOpenChange={(open) => {
+									if (!open) {
+										setEditingId(null);
+										setNewTitle("");
+									}
+								}}
+							>
+								<DropdownMenuTrigger asChild>
+									<button
+										className={`mr-2 p-1 rounded transition-colors ${
+											isActive
+												? "text-teal-700 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-800/50"
+												: "hover:bg-sidebar-accent"
+										}`}
 									>
-										<Input
-											value={newTitle}
-											onChange={(e) =>
-												setNewTitle(
-													e.target.value
-												)
-											}
-											autoFocus
-										/>
-										<div className="flex justify-end gap-2">
-											<Button
-												type="button"
-												variant="outline"
-												size="sm"
-												onClick={() =>
-													setEditingId(
-														null
+										<MoreHorizontal size={18} />
+									</button>
+								</DropdownMenuTrigger>
+
+								<DropdownMenuContent
+									side={
+										isMobile ? "bottom" : "right"
+									}
+									align={isMobile ? "end" : "start"}
+									className="min-w-56 rounded-lg p-2"
+								>
+									{editingId === session.id ? (
+										<form
+											onSubmit={(e) => {
+												e.preventDefault();
+												handleRename(
+													session.id,
+													newTitle
+												);
+											}}
+											className="flex flex-col gap-2"
+										>
+											<Input
+												value={newTitle}
+												onChange={(e) =>
+													setNewTitle(
+														e.target
+															.value
 													)
 												}
+												autoFocus
+											/>
+											<div className="flex justify-end gap-2">
+												<Button
+													type="button"
+													variant="outline"
+													size="sm"
+													onClick={() =>
+														setEditingId(
+															null
+														)
+													}
+												>
+													Cancel
+												</Button>
+												<Button
+													type="submit"
+													size="sm"
+												>
+													Save
+												</Button>
+											</div>
+										</form>
+									) : (
+										<>
+											<DropdownMenuItem
+												onSelect={(e) => {
+													e.preventDefault();
+													setEditingId(
+														session.id
+													);
+													setNewTitle(
+														session.title
+													);
+												}}
 											>
-												Cancel
-											</Button>
-											<Button
-												type="submit"
-												size="sm"
+												Rename
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												onSelect={(e) => {
+													e.preventDefault();
+													handleDelete(
+														session.id
+													);
+												}}
+												className="text-red-600 focus:text-red-700"
 											>
-												Save
-											</Button>
-										</div>
-									</form>
-								) : (
-									<>
-										<DropdownMenuItem
-											onSelect={(e) => {
-												e.preventDefault();
-												setEditingId(
-													session.id
-												);
-												setNewTitle(
-													session.title
-												);
-											}}
-										>
-											Rename
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											onSelect={(e) => {
-												e.preventDefault();
-												handleDelete(
-													session.id
-												);
-											}}
-											className="text-red-600 focus:text-red-700"
-										>
-											Delete
-										</DropdownMenuItem>
-									</>
-								)}
-							</DropdownMenuContent>
-						</DropdownMenu>
-					</SidebarMenuItem>
-				))}
+												Delete
+											</DropdownMenuItem>
+										</>
+									)}
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</SidebarMenuItem>
+					);
+				})}
 			</SidebarMenu>
 		</SidebarGroup>
 	);
