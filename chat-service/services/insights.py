@@ -165,34 +165,15 @@ async def get_top_emotions(user_id: str, limit: int = 5, start_date: str | None 
     logger.info(f"Processing {len(texts)} text entries for emotion analysis for user {user_id}")
     logger.info(f"Texts: {texts}")
     
-    emotion_counts = Counter()
+    results = classify_emotion(" ".join(texts))
     
-    for text in texts:
-        # Clean and tokenize
-        cleaned_words = re.findall(r'\b[a-z]{3,}\b', text.lower())
-        filtered_words = [w for w in cleaned_words if w not in STOP_WORDS]
-        
-        if not filtered_words:
-            continue
-            
-        joined_text = " ".join(filtered_words)
-        
-        # Predict emotion for the text block
-        preds = classify_emotion(joined_text[:512])
-        
-        if preds:
-            # Count the top predicted emotion
-            dominant_emotion = preds[0]['label']
-            emotion_counts[dominant_emotion] += 1
+    # Get top limit emotions
+    top_emotions = results[:limit]
     
-    # Get top N emotions
-    top_emotions = emotion_counts.most_common(limit)
-    
-    # Convert counts to percentages/scores
-    total_count = sum(emotion_counts.values())
-    result_dict = {
-        emotion: count / total_count if total_count > 0 else 0.0
-        for emotion, count in top_emotions
+    # Convert to dict for response
+    emotions_dict = {
+        emotion["label"]: emotion["score"] 
+        for emotion in top_emotions
     }
-    
-    return EmotionResponse(root=result_dict)
+
+    return EmotionResponse(root=emotions_dict)
