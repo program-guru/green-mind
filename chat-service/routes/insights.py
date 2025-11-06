@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request, Query
 import logging
+from datetime import datetime
 
 from ..models.emotions import EmotionRequest, EmotionResponse
 from ..models.insights import WordCloudResponse
@@ -9,6 +10,18 @@ from ..services.classification import classify_emotion
 from ..services.insights import generate_wordcloud_data, get_top_emotions
 
 logger = logging.getLogger(__name__)
+
+def validate_date_format(date_str: str | None) -> None:
+    if date_str is None:
+        return
+    
+    try:
+        datetime.strptime(date_str, '%Y-%m-%d')
+    except ValueError:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Invalid date format: '{date_str}'. Expected format: YYYY-MM-DD (e.g., 2025-11-05)"
+        )
 
 router = APIRouter(
     prefix="/insights",
@@ -61,6 +74,9 @@ async def get_emotion_wordcloud(
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
     
+    # Validate date format
+    validate_date_format(start_date)
+    
     logger.info(f"Generating word cloud for user {user_id} with emotions filter: {emotions} and limit: {limit}")
     
     try:
@@ -89,6 +105,9 @@ async def get_user_top_emotions(
     user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
+    
+    # Validate date format
+    validate_date_format(start_date)
     
     try:
         top_emotions = await get_top_emotions(user_id=user_id, limit=limit, start_date=start_date)
