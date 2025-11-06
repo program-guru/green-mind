@@ -73,19 +73,12 @@ const DashboardPage = () => {
 	const [journalStreak, setJournalStreak] = useState<Number>(0);
 	const [topEmotions, setTopEmotions] = useState<Record<string, number>>({});
 
-	type Duration = "1d" | "7d" | "30d";
-	const [selectedDuration] = useState<Duration>("7d");
-	const top5 = useMemo(() => {
-		return Object.entries(topEmotions)
-			.sort((a, b) => b[1] - a[1])
-			.slice(0, 5);
-	}, [topEmotions]);
 
 	useEffect(() => {
 		const fetchTopEmotions = async () => {
 			setLoading(true);
 			try {
-				const emotions = await getTopEmotions(selectedDuration, 5);
+				const emotions = await getTopEmotions();
 				setTopEmotions(emotions);
 			} catch (error) {
 				console.error("Error fetching top emotions:", error);
@@ -161,7 +154,7 @@ const DashboardPage = () => {
 		},
 		{
 			title: "Your Emotion Recently",
-			value: <span className="capitalize">{top5.length > 0 ? top5[0][0] : "N/A"}</span>,
+			value: <span className="capitalize">{Object.keys(topEmotions)[0] ?? "N/A"}</span>,
 			icon: Brain,
 			description: "Average emotional wellbeing",
 		},
@@ -340,7 +333,6 @@ const DashboardPage = () => {
 								<div className="space-y-4">
 									<AnimatePresence>
 										{sessions
-											.slice(0, 5)
 											.map(
 												(
 													session,

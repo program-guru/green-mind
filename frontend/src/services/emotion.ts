@@ -39,16 +39,19 @@ export const getEmotionsData = async (
 };
 
 export const getTopEmotions = async (
-    duration: string,
-    topN: number
+    topN?: number,
+    duration?: string,
 ): Promise<Record<string, number>> => {
     try {
         let link = `${API_BASE_URL}/chat-service/insights/top-emotions`;
-        if(topN){
+        if (topN) {
             link = `${API_BASE_URL}/chat-service/insights/top-emotions?limit=${topN}`;
         }
+        if (duration) {
+            link += `&start=${duration}`;
+        }
         const res = await fetch(
-            `${API_BASE_URL}/chat-service/insights/top-emotions?limit=${topN}`,
+            link,
             {
                 method: "GET",
                 headers: { "Content-Type": "application/json" },
