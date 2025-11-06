@@ -72,7 +72,7 @@ const FeatureSection = () => {
           {/* Heading */}
           <h3 className="text-xl md:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-6">
             <span>
-              Take the{" "}
+              Take the basic{" "}
               <span className="text-green-600 dark:text-green-400">
                 Anxiety + Depression{" "}
               </span>

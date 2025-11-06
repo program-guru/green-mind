@@ -9,20 +9,20 @@ const GAMES = [
     icon: <FaLungs size={36} />,
     href: "/games/breathing-companion",
   },
-  {
-    id: "focus-maze",
-    name: "Focus Maze",
-    description: "Train your attention and relax your mind with an interactive maze.",
-    icon: <FaGamepad size={36} />,
-    href: "/games/focus-maze",
-  },
-  {
-    id: "mind-trainer",
-    name: "Mind Trainer",
-    description: "Cognitive challenges designed to reduce stress and improve clarity.",
-    icon: <FaBrain size={36} />,
-    href: "/games/mind-trainer",
-  },
+  // {
+  //   id: "focus-maze",
+  //   name: "Focus Maze",
+  //   description: "Train your attention and relax your mind with an interactive maze.",
+  //   icon: <FaGamepad size={36} />,
+  //   href: "/games/focus-maze",
+  // },
+  // {
+  //   id: "mind-trainer",
+  //   name: "Mind Trainer",
+  //   description: "Cognitive challenges designed to reduce stress and improve clarity.",
+  //   icon: <FaBrain size={36} />,
+  //   href: "/games/mind-trainer",
+  // },
 ];
 
 const GamesSection = () => {
@@ -44,7 +44,7 @@ const GamesSection = () => {
 
       {/* Games Grid */}
       <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
           {GAMES.map((game) => (
             <div
               key={game.id}

@@ -19,12 +19,6 @@ const HeroSection = () => {
 
             <div className="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
               <Link
-                href="#test-info"
-                className="px-6 py-2.5 rounded-lg font-medium bg-green-600 hover:bg-green-700 text-white dark:bg-green-500 dark:hover:bg-green-600 transition-colors shadow-md"
-              >
-                Learn About Our Test
-              </Link>
-              <Link
                 href="#features"
                 className="px-6 py-2.5 rounded-lg font-medium border border-green-600 dark:border-green-400 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-gray-800 transition-colors"
               >

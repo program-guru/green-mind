@@ -5,7 +5,7 @@ const devs = [
     github: "https://github.com/AadityaMall",
     linkedin: "https://linkedin.com/in/AadityaMall",
     instagram: "https://instagram.com/aaditya.mall",
-    avatar: "https://placehold.co/64x64",
+    avatar: "/images/aaditya.jpeg",
   },
   {
     name: "Shivam Kulkarni",
@@ -13,7 +13,7 @@ const devs = [
     github: "https://github.com/program-gurus",
     linkedin: "https://linkedin.com/in/shivam-kulkarni",
     instagram: "https://instagram.com/shivamkulkarni",
-    avatar: "https://placehold.co/64x64",
+    avatar: "/images/shivam.png",
   },
   {
     name: "Mansi Chudasama",
@@ -21,13 +21,13 @@ const devs = [
     github: "https://github.com/mansi",
     linkedin: "https://linkedin.com/in/mansi",
     instagram: "https://instagram.com/mansi",
-    avatar: "https://placehold.co/64x64",
+    avatar: "/images/mansi.png",
   },
 ];
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen pb-50 mt-15 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 px-4 py-12 flex flex-col items-center">
+    <main className="min-h-screen pb-50 pt-25 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 px-4 py-12 flex flex-col items-center">
       <h1 className="text-2xl font-semibold mb-10">Contact Us</h1>
 
       <div className="grid lg:grid-cols-2 gap-8 w-full max-w-4xl">
