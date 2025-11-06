@@ -7,13 +7,22 @@ import Link from "next/link";
 import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 import { Separator } from "@/components/ui/separator";
 import { getStreak } from "@/services/journal";
+import { toast } from "@/components/Layout/Toast";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     const [streak, setStreak] = React.useState<number | null>(null);
+    const [loading, setLoading] = React.useState(false);
     useEffect(() => {
         const getStreakFromServer = async () => {
-            const streak = await getStreak();
-            setStreak(streak);
-        }
+            setLoading(true);
+            try {
+                const streak = await getStreak();
+                setStreak(streak);
+            } catch (err) {
+                // toast.error(err?.toString() ?? "error");
+            } finally {
+                setLoading(false);
+            }
+        };
         getStreakFromServer();
 
     }, []);

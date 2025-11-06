@@ -1,9 +1,9 @@
 "use client";
 import React, { useState, useEffect } from "react"
-import {getJournalById} from "@/services/journal"
+import { getJournalById } from "@/services/journal"
 import { Journal } from "@/lib/types";
 import NotebookPage from "@/components/Journal/NotebookPage";
-import { useParams } from "next/navigation";
+import { redirect, useParams } from "next/navigation";
 import { isToday, isYesterday } from "date-fns";
 import { toast } from "@/components/Layout/Toast";
 
@@ -13,19 +13,20 @@ export default function page() {
   const [activeJournal, setActiveJournal] = useState<Journal | null>(null);
   const { id } = useParams();
   useEffect(() => {
-    setLoading(true);
-    try{
-      const fetchJournal = async () => {
+    const fetchJournal = async () => {
+      setLoading(true);
+      try {
         const journal = await getJournalById(Number(id));
         setActiveJournal(journal);
-      };
-      fetchJournal(); 
-    } catch (error) {
-      toast.error("Failed to load journal");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      } catch (error) {
+        toast.error("Journal not found");
+        redirect("/journal");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchJournal();
+  }, [id]);
 
   const canEditFunction = () => {
     if (!activeJournal) return false;
@@ -43,7 +44,7 @@ export default function page() {
   if (!activeJournal) {
     return <div>Journal not found</div>;
   }
-  
+
   return (
     <NotebookPage journal={activeJournal} canEdit={canEdit} />
   )

@@ -23,15 +23,17 @@ export function NavMain() {
 
   useEffect(() => {
     const fetchJournals = async () => {
-      const data = await getAllJournals();
-      setJournals(data);
-      console.log("Fetched journals:", data);
-      console.log("Today's date:", new Date());
-      // Find today's journal if it exists
-      const today = data.find(journal => journal.createdAt == new Date().toISOString().slice(0, 10));
-      setTodaysJournal(today || null);
-
-      setLoading(false);
+      setLoading(true);
+      try{
+        const data = await getAllJournals();
+        setJournals(data);
+        const today = data.find(journal => journal.createdAt == new Date().toISOString().slice(0, 10));
+        setTodaysJournal(today || null);
+      } catch (err) {
+        // toast.error(err?.toString() ?? "error")
+      } finally {
+        setLoading(false);
+      }
     };
     fetchJournals();
   }, []);
