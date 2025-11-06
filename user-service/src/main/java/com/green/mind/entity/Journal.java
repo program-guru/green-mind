@@ -15,10 +15,14 @@ import org.springframework.stereotype.Component;
 @NoArgsConstructor
 @Entity
 @Component
-@Table(name = "user_journal")
 @Builder
+@Table(
+    name = "user_journal",
+    uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"user_id", "created_at"})
+    }
+)
 public class Journal {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -30,7 +34,7 @@ public class Journal {
     private String content;
 
     @Builder.Default
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, name = "created_at")
     private Date createdAt = Date.valueOf(LocalDateTime.now().toLocalDate());
 
     @ManyToOne
