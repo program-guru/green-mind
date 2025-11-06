@@ -19,7 +19,6 @@ export default function page() {
         const journal = await getJournalById(Number(id));
         setActiveJournal(journal);
       } catch (error) {
-        toast.error("Journal not found");
         redirect("/journal");
       } finally {
         setLoading(false);
