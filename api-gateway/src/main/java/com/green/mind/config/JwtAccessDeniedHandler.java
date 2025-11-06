@@ -9,7 +9,7 @@ import org.springframework.security.web.server.authorization.ServerAccessDeniedH
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-
+import java.util.Objects;
 import java.nio.charset.StandardCharsets;
 
 @Component
@@ -30,6 +30,6 @@ public class JwtAccessDeniedHandler implements ServerAccessDeniedHandler {
 
         exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
         exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
-        return exchange.getResponse().writeWith(Mono.just(exchange.getResponse().bufferFactory().wrap(bytes)));
+        return exchange.getResponse().writeWith(Objects.requireNonNull(Mono.just(exchange.getResponse().bufferFactory().wrap(Objects.requireNonNull(bytes)))));
     }
 }

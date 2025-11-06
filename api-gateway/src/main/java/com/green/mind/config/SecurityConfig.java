@@ -10,6 +10,7 @@ import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+import java.util.Objects;
 
 @Configuration
 @RequiredArgsConstructor
@@ -23,7 +24,7 @@ public class SecurityConfig {
 
         CorsConfiguration corsConfig = getCorsConfiguration();
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", corsConfig);
+        source.registerCorsConfiguration("/**", Objects.requireNonNull(corsConfig));
 
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)

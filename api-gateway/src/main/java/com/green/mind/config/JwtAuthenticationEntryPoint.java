@@ -10,7 +10,7 @@ import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-
+import java.util.Objects;
 import java.nio.charset.StandardCharsets;
 
 @Component
@@ -28,7 +28,7 @@ public class JwtAuthenticationEntryPoint implements ServerAuthenticationEntryPoi
 
         try {
             byte[] responseBytes = objectMapper.writeValueAsString(customResponse).getBytes(StandardCharsets.UTF_8);
-            return response.writeWith(Mono.just(response.bufferFactory().wrap(responseBytes)));
+            return response.writeWith(Objects.requireNonNull(Mono.just(response.bufferFactory().wrap(Objects.requireNonNull(responseBytes)))));
         } catch (Exception e) {
             return Mono.error(e);
         }
