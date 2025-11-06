@@ -52,7 +52,7 @@ export type SessionById = {
 	messages: Message[];
 	summary: string;
 	emotions: MessageEmotion[];
-}
+};
 
 export type Message = {
 	id: number;
@@ -81,14 +81,16 @@ export interface AssessmentQuestion {
 export interface StartResponse {
 	session_id: string;
 	question: AssessmentQuestion;
-
-};
+}
 
 export interface CompletedAssessment {
 	session_id: string;
 	total_questions: number;
 	avg_time_per_question: number;
-	domains: Record<string, Record<string, number>>; //e.g., {"stress": {"theta": 0.5, "se": 0.2}}
+	domains: Record<
+		string,
+		{ theta: number; se: number; risk_level?: string }
+	>; //e.g., {"stress": {"theta": 0.5, "se": 0.2, "risk_level": "normal"}}
 }
 
 export interface SubmitAnswerResponse {
@@ -123,7 +125,6 @@ export interface AssessmentDomain {
 	asked_questions: string[];
 	times: Record<string, number>;
 	theta_history: Record<string, number>[];
-
 }
 
 export interface AssessmentSession {
