@@ -44,7 +44,7 @@ const GamesSection = () => {
 
       {/* Games Grid */}
       <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
+        <div className="max-w-2xl mx-auto mb-10">
           {GAMES.map((game) => (
             <div
               key={game.id}
