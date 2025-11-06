@@ -54,7 +54,8 @@ async def classify_text_emotion(request: EmotionRequest):
 async def get_emotion_wordcloud(
     request: Request,
     emotions: list[str] = Query(default=None),
-    limit: int = Query(default=50)
+    limit: int = Query(default=50),
+    start_date: str = Query(default=None, description="Filter from this date onwards (YYYY-MM-DD format)")
 ):
     user_id = request.headers.get("x-user-id")
     if not user_id:
@@ -66,7 +67,8 @@ async def get_emotion_wordcloud(
         wordcloud_words = await generate_wordcloud_data(
             user_id=user_id,
             emotions=emotions,
-            limit=limit
+            limit=limit,
+            start_date=start_date
         )
 
         return DTO(
@@ -81,14 +83,15 @@ async def get_emotion_wordcloud(
 @router.get("/top-emotions", response_model=DTO[EmotionResponse])
 async def get_user_top_emotions(
     request: Request,
-    limit: int = Query(default=5, ge=1, le=20, description="Number of top emotions to return")
+    limit: int = Query(default=5, ge=1, le=20, description="Number of top emotions to return"),
+    start_date: str = Query(default=None, description="Filter from this date onwards (YYYY-MM-DD format)")
 ):
     user_id = request.headers.get("x-user-id")
     if not user_id:
         raise HTTPException(status_code=401, detail="User not authenticated")
     
     try:
-        top_emotions = await get_top_emotions(user_id=user_id, limit=limit)
+        top_emotions = await get_top_emotions(user_id=user_id, limit=limit, start_date=start_date)
         
         return DTO(
             success=True,
@@ -98,4 +101,3 @@ async def get_user_top_emotions(
     except Exception as e:
         logger.error(f"Error getting top emotions for user {user_id}: {e}")
         raise HTTPException(status_code=500, detail="Internal server error while retrieving top emotions.")
-

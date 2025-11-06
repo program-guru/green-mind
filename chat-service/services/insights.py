@@ -30,18 +30,26 @@ STOP_WORDS = set(stopwords.words("english"))
 def split_into_sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if s.strip()]
 
-async def fetch_user_texts(user_id: str) -> list[str]:
+async def fetch_user_texts(user_id: str, start_date: str | None = None) -> list[str]:
     texts = []
     
     # 1. Fetch chat data
     try:
         with get_chat_cursor() as cur:
-            cur.execute(
-                "SELECT content FROM chat_messages cm "
-                "JOIN chat_sessions cs ON cm.session_id = cs.id "
-                "WHERE cs.user_id = %s AND cm.role = 'user'", 
-                (user_id,)
-            )
+            if start_date:
+                cur.execute(
+                    "SELECT content FROM chat_messages cm "
+                    "JOIN chat_sessions cs ON cm.session_id = cs.id "
+                    "WHERE cs.user_id = %s AND cm.role = 'user' AND cm.created_at >= %s::date", 
+                    (user_id, start_date)
+                )
+            else:
+                cur.execute(
+                    "SELECT content FROM chat_messages cm "
+                    "JOIN chat_sessions cs ON cm.session_id = cs.id "
+                    "WHERE cs.user_id = %s AND cm.role = 'user'", 
+                    (user_id,)
+                )
             texts.extend([row[0] for row in cur.fetchall()])
     except Exception as e:
         logger.error(f"Failed to fetch chat messages for user {user_id}: {e}")
@@ -56,7 +64,19 @@ async def fetch_user_texts(user_id: str) -> list[str]:
             response_data = response.json()
             
             if response_data.get("success") and response_data.get("data"):
-                journal_texts = [entry["content"] for entry in response_data["data"]]
+                journal_entries = response_data["data"]
+                
+                # Filter by start_date if provided
+                if start_date:
+                    from datetime import datetime
+                    # Parse the start_date (YYYY-MM-DD format)
+                    start_date_obj = datetime.strptime(start_date, '%Y-%m-%d').date()
+                    journal_entries = [
+                        entry for entry in journal_entries 
+                        if datetime.strptime(entry["createdAt"], '%Y-%m-%d').date() >= start_date_obj
+                    ]
+                
+                journal_texts = [entry["content"] for entry in journal_entries]
                 for para in journal_texts:
                     sentences = split_into_sentences(para)
                     texts.extend(sentences)  
@@ -72,9 +92,9 @@ async def fetch_user_texts(user_id: str) -> list[str]:
     
     return texts
 
-async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limit: int) -> list[WordCloudEntry]:
+async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limit: int, start_date: str | None = None) -> list[WordCloudEntry]:
     # Fetch all user texts
-    texts = await fetch_user_texts(user_id)
+    texts = await fetch_user_texts(user_id, start_date)
     
     if not texts:
         return []
@@ -136,8 +156,8 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
 
     return final_result
 
-async def get_top_emotions(user_id: str, limit: int = 5) -> EmotionResponse:
-    texts = await fetch_user_texts(user_id)
+async def get_top_emotions(user_id: str, limit: int = 5, start_date: str | None = None) -> EmotionResponse:
+    texts = await fetch_user_texts(user_id, start_date)
     
     if not texts:
         return EmotionResponse(root={})
