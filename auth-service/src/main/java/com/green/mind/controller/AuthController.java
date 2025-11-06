@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
+import java.util.Objects;
 
 @RequiredArgsConstructor
 @RestController
@@ -82,7 +83,7 @@ public class AuthController {
                         final String token = jwtService.generateToken(email, id);
 
                         // ✅ Create secure cookie
-                        ResponseCookie cookie = ResponseCookie.from("jwt", token)
+                        ResponseCookie cookie = ResponseCookie.from("jwt", Objects.requireNonNull(token))
                                         .httpOnly(true) // not accessible to JS
                                         .secure(true) // only sent over HTTPS
                                         .path("/") // send for all requests
@@ -116,7 +117,7 @@ public class AuthController {
                                 final String token = jwtService.generateToken(userResponse.getData().getEmail(),
                                                 userResponse.getData().getId());
 
-                                ResponseCookie cookie = ResponseCookie.from("jwt", token)
+                                ResponseCookie cookie = ResponseCookie.from("jwt", Objects.requireNonNull(token))
                                                 .httpOnly(true)
                                                 .secure(true)
                                                 .path("/")
