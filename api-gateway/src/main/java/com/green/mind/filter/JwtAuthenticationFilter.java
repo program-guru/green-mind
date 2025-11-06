@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextImpl;
@@ -13,7 +14,6 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
-
 import com.green.mind.service.JwtService;
 
 @Component
@@ -24,32 +24,31 @@ public class JwtAuthenticationFilter implements WebFilter, Ordered {
     private static final String COOKIE_NAME = "jwt";
 
     @Override
-    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+    public @NonNull Mono<Void> filter(@NonNull ServerWebExchange exchange, @NonNull WebFilterChain chain) {
         HttpCookie jwtCookie = exchange.getRequest().getCookies().getFirst(COOKIE_NAME);
-
         String token = jwtCookie != null ? jwtCookie.getValue() : null;
 
         if (jwtCookie == null || !jwtService.validateToken(token)) {
-            // no JWT → strip any incoming X-User-Email headers
-            // invalid JWT → strip any incoming X-User-Email headers
             ServerHttpRequest cleanedRequest = exchange.getRequest().mutate()
-                    .headers(httpHeaders -> httpHeaders.remove("X-User-Email"))
-                    .headers(httpHeaders -> httpHeaders.remove("X-User-ID"))
+                    .headers(httpHeaders -> {
+                        httpHeaders.remove("X-User-Email");
+                        httpHeaders.remove("X-User-ID");
+                    })
                     .build();
             return chain.filter(exchange.mutate().request(cleanedRequest).build());
         }
 
         UserDetails user = jwtService.extractUserDetails(token);
-
         UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(user.getUsername(), null, null);
 
         SecurityContextImpl context = new SecurityContextImpl(auth);
 
-        // strip old headers + inject trusted one
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
-                .headers(httpHeaders -> httpHeaders.remove("X-User-Email"))
-                .headers(httpHeaders -> httpHeaders.remove("X-User-ID"))
+                .headers(httpHeaders -> {
+                    httpHeaders.remove("X-User-Email");
+                    httpHeaders.remove("X-User-ID");
+                })
                 .header("X-User-Email", user.getUsername())
                 .header("X-User-ID", String.valueOf(jwtService.extractId(token)))
                 .build();
