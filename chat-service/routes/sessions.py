@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request, HTTPException, BackgroundTasks
+from fastapi import APIRouter, Request, HTTPException, BackgroundTasks, status
 from typing import List
 
 from ..models.sessions import SessionRequest, SessionResponse, SessionSummaryResponse, SessionListResponse
@@ -15,7 +15,10 @@ router = APIRouter(
 async def create_session(session_data: SessionRequest, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not authenticated"
+        )
 
     with get_db_cursor(commit=True) as cur:
         cur.execute(
@@ -41,7 +44,10 @@ async def create_session(session_data: SessionRequest, request: Request):
 async def get_sessions(request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not authenticated"
+        )
     
     with get_db_cursor() as cur:
         cur.execute("SELECT id, title FROM chat_sessions WHERE user_id = %s ORDER BY updated_at DESC", (user_id,))
@@ -57,14 +63,20 @@ async def get_sessions(request: Request):
 async def get_session_details(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not authenticated"
+        )
 
     with get_db_cursor() as cur:
         # 1. Verify the user owns this session and get session details
         cur.execute("SELECT id, user_id, title, summary FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
         session_result = cur.fetchone()
         if not session_result:
-            raise HTTPException(status_code=403, detail="Not authorized to access this session")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to access this session"
+            )
 
         # 2. Get all messages for the session
         cur.execute(
@@ -132,13 +144,19 @@ async def get_session_details(session_id: int, request: Request):
 async def rename_session(session_id: int, session_data: SessionRequest, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not authenticated"
+        )
 
     with get_db_cursor(commit=True) as cur:
         # First, verify the user owns this session
         cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
         if not cur.fetchone():
-            raise HTTPException(status_code=403, detail="Not authorized to rename this session")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to rename this session"
+            )
 
         # Update the session title
         cur.execute(
@@ -147,7 +165,10 @@ async def rename_session(session_id: int, session_data: SessionRequest, request:
         )
         updated_session = cur.fetchone()
         if not updated_session:
-            raise HTTPException(status_code=404, detail="Session not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Session not found"
+            )
 
     return DTO(
         success=True,
@@ -166,30 +187,42 @@ async def rename_session(session_id: int, session_data: SessionRequest, request:
 async def delete_session(session_id: int, request: Request):
     user_id = request.headers.get("x-user-id")
     if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not authenticated"
+        )
     
     # Verify the user owns this session
     with get_db_cursor(commit=True) as cur:
         cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
         if not cur.fetchone():
-            raise HTTPException(status_code=403, detail="Not authorized to delete this session")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to delete this session"
+            )
         
         # Delete the session (messages should be deleted via CASCADE constraint in the database)
         cur.execute("DELETE FROM chat_sessions WHERE id = %s", (session_id,))
     
-    return DTO(success=True, message="Session deleted successfully.")
+    return DTO(success=True, message="Session deleted successfully.", data=None)
 
 @router.post("/session/{session_id}/summary", response_model=DTO[SessionSummaryResponse])
 async def generate_session_summary(session_id: int, request: Request, background_tasks: BackgroundTasks):
     user_id = request.headers.get("x-user-id")
     if not user_id:
-        raise HTTPException(status_code=401, detail="User not authenticated")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not authenticated"
+        )
 
     with get_db_cursor() as cur:
         # Verify the user owns this session
         cur.execute("SELECT id FROM chat_sessions WHERE id = %s AND user_id = %s", (session_id, user_id))
         if not cur.fetchone():
-            raise HTTPException(status_code=403, detail="Not authorized to access this session")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to access this session"
+            )
 
     # Trigger summary generation in the background
     background_tasks.add_task(generate_summary_background, session_id)
