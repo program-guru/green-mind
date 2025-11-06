@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,7 +27,7 @@ public class UserServiceImpl implements UserService {
         if (userRepository.findByEmail(user.getEmail()).isPresent()) {
             throw new UserAlreadyExistsException("User with email " + user.getEmail() + " already exists");
         }
-        return userMapper.mapToDTO(userRepository.save(userMapper.mapToModel(user)));
+        return userMapper.mapToDTO(userRepository.save(Objects.requireNonNull(userMapper.mapToModel(user))));
     }
 
     @Override

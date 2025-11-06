@@ -2,6 +2,7 @@ package com.green.mind.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -36,7 +37,7 @@ public class JournalServiceImpl implements JournalService {
         }
         Journal journal = journalMapper.mapToModel(journalRequest, userMapper.mapToModel(existingUser));
         try{
-            return journalMapper.mapToDTO(journalRepository.save(journal));
+            return journalMapper.mapToDTO(journalRepository.save(Objects.requireNonNull(journal)));
         } catch (DataIntegrityViolationException e){
             throw new RuntimeException("Journal entry already exists for this date");
         }   
