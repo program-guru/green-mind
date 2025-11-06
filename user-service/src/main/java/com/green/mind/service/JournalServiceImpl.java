@@ -12,7 +12,6 @@ import com.green.mind.dto.JournalResponse;
 import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.Journal;
 import com.green.mind.exception.JournalNotFoundException;
-import com.green.mind.exception.NoJournalsFoundException;
 import com.green.mind.exception.UserNotFoundException;
 import com.green.mind.mapper.JournalMapper;
 import com.green.mind.mapper.UserMapper;
@@ -74,9 +73,6 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public List<JournalResponse> getAllJournals() {
         List<Journal> journals = journalRepository.findAll();
-        if (journals.isEmpty()) {
-            throw new NoJournalsFoundException("No journals found");
-        }
         return journals.stream()
                 .map(journalMapper::mapToDTO)
                 .collect(Collectors.toList());
@@ -85,9 +81,6 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public List<JournalResponse> getJournalsByUserId(int userId) {
         List<Journal> journals = journalRepository.findByUserId(userId);
-        if (journals.isEmpty()) {
-            throw new NoJournalsFoundException("No journals found for user with ID " + userId);
-        }
         // Assuming Journal has a getDate() method returning a Comparable (e.g., LocalDate or Date)
         return journals.stream()
                 .sorted((j2, j1) -> j1.getCreatedAt().compareTo(j2.getCreatedAt()))
@@ -98,7 +91,7 @@ public class JournalServiceImpl implements JournalService {
     public Integer getJournalStreakByID(int userId) {
         List<Journal> journals = journalRepository.findByUserId(userId);
         if (journals.isEmpty()) {
-            throw new NoJournalsFoundException("No journals found for user with ID " + userId);
+            return 0;
         }
         return journalMapper.calculateStreak(journals);
     }

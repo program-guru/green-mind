@@ -9,11 +9,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(NoUsersFoundException.class)
-    public ResponseEntity<DTO<String>> handleNoUserException(NoUsersFoundException ex){
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new DTO<String>(false,ex.getMessage(),null));
-    }
-
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<DTO<String>> handleUserAlreadyExistsException(UserAlreadyExistsException ex){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new DTO<String>(false, ex.getMessage(), null));

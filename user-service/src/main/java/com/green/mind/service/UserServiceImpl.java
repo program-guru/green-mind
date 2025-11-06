@@ -3,7 +3,6 @@ package com.green.mind.service;
 import com.green.mind.dto.UserRequest;
 import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.User;
-import com.green.mind.exception.NoUsersFoundException;
 import com.green.mind.exception.UserAlreadyExistsException;
 import com.green.mind.exception.UserNotFoundException;
 import com.green.mind.mapper.UserMapper;
@@ -40,9 +39,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserResponse> getAllUsers() {
         List<User> users = userRepository.findAll();
-        if (users.isEmpty()) {
-            throw new NoUsersFoundException("No Users Found");
-        }
         return users.stream().map(userMapper::mapToDTO).collect(Collectors.toList());
     }
 
@@ -72,10 +68,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteAllUsers() {
-        List<User> users = userRepository.findAll();
-        if (users.isEmpty()) {
-            throw new NoUsersFoundException("No users to delete.");
-        }
         userRepository.deleteAll();
     }
 
