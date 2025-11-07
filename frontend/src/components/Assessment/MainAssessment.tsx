@@ -49,6 +49,7 @@ const MainAssessment = () => {
 
 	useEffect(() => {
 		const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+			if (isFinished) return;
 			event.preventDefault();
 			event.returnValue = "";
 		};
@@ -58,7 +59,7 @@ const MainAssessment = () => {
 		return () => {
 			window.removeEventListener("beforeunload", handleBeforeUnload);
 		};
-	}, []);
+	}, [isFinished]);
 
 	// Load initial question
 	useEffect(() => {
