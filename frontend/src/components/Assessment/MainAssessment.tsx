@@ -11,6 +11,9 @@ import {
 	forceCompleteAssessment,
 } from "@/services/assessment";
 import { AssessmentQuestion, CompletedAssessment } from "@/lib/types";
+import { useAuth } from "@/context/AuthContext";
+import { checkForSevereRiskLevels, generateSOSEmail } from "@/lib/utils";
+import { sendEmail } from "@/services/email";
 
 interface AnswerOption {
 	text: string;
@@ -46,6 +49,51 @@ const MainAssessment = () => {
 		useState<CompletedAssessment | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [completedQuestions, setCompletedQuestions] = useState<number>(0);
+	const [sosEmailSent, setSosEmailSent] = useState<boolean>(false);
+	const { user } = useAuth();
+
+	/**
+	 * Handles sending SOS email to emergency contact if severe risk levels are detected
+	 */
+	const handleSOSEmail = async (result: CompletedAssessment) => {
+		try {
+			console.log("Checking if SOS email needs to be sent");
+			// Check if user has emergency contact information
+			if (!user?.emergencyContact) {
+				return;
+			}
+
+			// Check for severe risk levels
+			const severeRiskDomains = checkForSevereRiskLevels(result);
+			console.log("Severe risk domains found:", severeRiskDomains);
+			if (!severeRiskDomains) {
+				console.log("No severe risk levels detected, SOS email not needed");
+				return;
+			}
+
+			console.log("Severe risk levels detected:", severeRiskDomains);
+
+			// Generate and send SOS email
+			const emailHtml = generateSOSEmail({
+				emergencyContactName: user.emergencyContact || "Emergency Contact",
+				userName: user.name,
+				domains: severeRiskDomains,
+			});
+
+			await sendEmail({
+				recipient: user.emergencyContact,
+				subject: `🚨 GreenMind Alert: ${user.name} needs your support`,
+				msgBody: emailHtml,
+				isHtml: true,
+			});
+
+			console.log("SOS email sent successfully");
+			setSosEmailSent(true);
+		} catch (error) {
+			console.error("Failed to send SOS email:", error);
+			// Don't throw error - we don't want to disrupt the user experience
+		}
+	};
 
 	useEffect(() => {
 		const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -96,6 +144,8 @@ const MainAssessment = () => {
 			if (response.completed && response.final_result) {
 				setIsFinished(true);
 				setAssessmentResult(response.final_result);
+				// Check for severe risk levels and send SOS email if needed
+				await handleSOSEmail(response.final_result);
 			}
 		} catch (err) {
 			setError("Failed to end assessment. Please try again.");
@@ -121,6 +171,8 @@ const MainAssessment = () => {
 				setIsFinished(true);
 				if (response.final_result) {
 					setAssessmentResult(response.final_result);
+					// Check for severe risk levels and send SOS email if needed
+					await handleSOSEmail(response.final_result);
 				}
 				return;
 			}
@@ -157,7 +209,7 @@ const MainAssessment = () => {
 			};
 			return (
 				wellbeingColors[
-					normalizedRisk as keyof typeof wellbeingColors
+				normalizedRisk as keyof typeof wellbeingColors
 				] ||
 				"bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-700"
 			);
@@ -201,7 +253,7 @@ const MainAssessment = () => {
 								).map(([domain, scores], index) => {
 									const riskLevel =
 										typeof scores.risk_level ===
-										"string"
+											"string"
 											? scores.risk_level
 											: "normal";
 									return (
@@ -392,18 +444,18 @@ const MainAssessment = () => {
 												className="text-6xl select-none"
 											>
 												{selectedValue ===
-												null
+													null
 													? "🤔"
 													: getOptionsForQuestion(
-															currentQuestion.item_id
-													  ).find(
-															(
-																opt
-															) =>
-																opt.value ===
-																selectedValue
-													  )?.emoji ||
-													  "🤔"}
+														currentQuestion.item_id
+													).find(
+														(
+															opt
+														) =>
+															opt.value ===
+															selectedValue
+													)?.emoji ||
+													"🤔"}
 											</motion.div>
 										</AnimatePresence>
 
@@ -445,12 +497,11 @@ const MainAssessment = () => {
 														key={
 															option.value
 														}
-														className={`flex items-center w-full space-x-3 py-3 px-3 ${
-															index ===
-															0
+														className={`flex items-center w-full space-x-3 py-3 px-3 ${index ===
+																0
 																? ""
 																: "border-t"
-														} hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer group rounded-lg`}
+															} hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer group rounded-lg`}
 													>
 														<RadioGroupItem
 															value={option.value.toString()}
@@ -501,19 +552,19 @@ const MainAssessment = () => {
 											<div className="flex gap-2">
 												{completedQuestions >
 													5 && (
-													<Button
-														variant="secondary"
-														onClick={
-															handleForceComplete
-														}
-														disabled={
-															isLoading
-														}
-													>
-														End
-														Assessment
-													</Button>
-												)}
+														<Button
+															variant="secondary"
+															onClick={
+																handleForceComplete
+															}
+															disabled={
+																isLoading
+															}
+														>
+															End
+															Assessment
+														</Button>
+													)}
 												<Button
 													className="bg-emerald-500 hover:bg-emerald-600 min-w-[120px] transition-all"
 													onClick={
@@ -521,7 +572,7 @@ const MainAssessment = () => {
 													}
 													disabled={
 														selectedValue ===
-															null ||
+														null ||
 														isLoading
 													}
 												>

@@ -144,13 +144,19 @@ export interface WordCloudData {
 }
 
 export interface SendEmailRequest {
-    recipient: string;
-    msgBody: string;
-    subject: string;
+	recipient: string;
+	msgBody: string;
+	subject: string;
+	isHtml: boolean;
 }
 
-export interface EmailProps {
-	user: User;
-	emailType: "register" | "sos";
-	domains?: Record<string, string>;
+export interface RegisterEmailProps {
+	userName: string;
+	userEmail: string;
+}
+
+export interface SOSEmailProps {
+	emergencyContactName: string;
+	userName: string;
+	domains: Record<string, string>; // { "Anxiety": "Severe", "Depression": "Moderate" }
 }

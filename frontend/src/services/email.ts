@@ -18,7 +18,7 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 
 export const sendEmail = async (request: SendEmailRequest): Promise<void> => {
     try {
-        const res = await fetch(`${API_BASE_URL}/email-service/send`, {
+        const res = await fetch(`${API_BASE_URL}/email-service/sendMail`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
