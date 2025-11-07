@@ -142,3 +142,15 @@ export interface WordCloudData {
 	text: string;
 	value: number;
 }
+
+export interface SendEmailRequest {
+    recipient: string;
+    msgBody: string;
+    subject: string;
+}
+
+export interface EmailProps {
+	user: User;
+	emailType: "register" | "sos";
+	domains?: Record<string, string>;
+}

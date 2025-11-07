@@ -57,3 +57,4 @@ export const emotionColors: Record<string, { border: string; background: string 
   sadness: { border: "rgb(59, 130, 246)", background: "rgba(59, 130, 246, 0.2)" },
   surprise: { border: "rgb(251, 146, 60)", background: "rgba(251, 146, 60, 0.2)" },
 };
+
