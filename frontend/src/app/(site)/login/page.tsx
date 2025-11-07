@@ -212,7 +212,7 @@ export default function LoginPage() {
                             <input
                               id="emergencyContact"
                               name="emergencyContact"
-                              type="tel"
+                              type="email"
                               required
                               value={formData.emergencyContact}
                               onChange={handleInputChange}
