@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, forwardRef, useImperativeHandle } from "react";
+import React, { useRef, forwardRef, useImperativeHandle, useEffect } from "react";
 import NotebookHeader from "./NotebookHeader";
 import { Journal } from "@/lib/types";
 
@@ -10,7 +10,7 @@ interface NotebookContentProps {
 	onChangeTitle: (title: string) => void;
 	canEdit: boolean;
 	onSave: () => void;
-	journalContent: string;
+	initialContent: string;
 }
 
 // Forward ref so parent can access div content
@@ -22,12 +22,18 @@ const NotebookContent = forwardRef<HTMLDivElement, NotebookContentProps>(
 			onChangeTitle,
 			canEdit,
 			onSave,
-			journalContent,
+			initialContent,
 		},
 		ref
 	) => {
 		const contentRef = useRef<HTMLDivElement>(null);
-		console.log("Rendering NotebookContent with canEdit:", canEdit);
+
+		// Set initial content only once when the component mounts
+		useEffect(() => {
+			if (contentRef.current) {
+				contentRef.current.innerHTML = initialContent;
+			}
+		}, [initialContent]);
 		// Expose a method for parent to grab content
 		useImperativeHandle(ref, () => contentRef.current!);
 
@@ -64,8 +70,7 @@ const NotebookContent = forwardRef<HTMLDivElement, NotebookContentProps>(
             bg-[repeating-linear-gradient(transparent,transparent_39px,#93c5fd_39px,#93c5fd_40px)]
             outline-none text-[1.35rem] leading-[40px] text-[#2c2c2c] dark:text-stone-100
             font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap overflow-y-auto min-h-[20vh]"
-					dangerouslySetInnerHTML={{ __html: journalContent }}
-				/>
+				></div>
 			</div>
 		);
 	}

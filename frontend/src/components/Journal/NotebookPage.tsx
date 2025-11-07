@@ -18,9 +18,6 @@ export default function NotebookPage({ journal, canEdit }: NotebookPageProps) {
 		journal
 	);
 	const [editTitle, setEditTitle] = useState(journal?.title || "");
-	const [journalContent, setJournalContent] = useState(
-		journal?.content || ""
-	);
 	const contentRef = useRef<HTMLDivElement>(null);
 
 	const handleSave = async () => {
@@ -36,6 +33,7 @@ export default function NotebookPage({ journal, canEdit }: NotebookPageProps) {
 			);
 			// Update the journal in the context so NavMain gets the latest data
 			updateJournalInList(updatedJournal);
+			setActiveJournal(updatedJournal);
 			toast.success("Journal saved successfully");
 		} catch (err) {
 			toast.error("Failed to save journal");
@@ -62,7 +60,7 @@ export default function NotebookPage({ journal, canEdit }: NotebookPageProps) {
 		<NotebookContent
 			ref={contentRef}
 			activeJournal={activeJournal}
-			journalContent={journalContent}
+			initialContent={activeJournal?.content || ""}
 			title={editTitle}
 			onChangeTitle={setEditTitle}
 			canEdit={canEdit}
