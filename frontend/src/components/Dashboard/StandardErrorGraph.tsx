@@ -165,22 +165,22 @@ const SEGraph: React.FC<SEGraphProps> = ({ perDisorder }) => {
     };
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 p-4 bg-white/80 dark:bg-gray-800/50 rounded-lg">
+            <div className="flex gap-2 flex-wrap">
+                {domains.map((domain) => (
+                    <button
+                        key={domain}
+                        onClick={() => setSelectedDomain(domain)}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 capitalize ${selectedDomain === domain
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                            }`}
+                    >
+                        {domain}
+                    </button>
+                ))}
+            </div>
             <div className="w-full h-[400px] p-4 bg-white/80 dark:bg-gray-800/50 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-                <div className="flex gap-2 flex-wrap">
-                    {domains.map((domain) => (
-                        <button
-                            key={domain}
-                            onClick={() => setSelectedDomain(domain)}
-                            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 capitalize ${selectedDomain === domain
-                                ? 'bg-blue-500 text-white'
-                                : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                                }`}
-                        >
-                            {domain}
-                        </button>
-                    ))}
-                </div>
                 <Line data={chartData} options={options} />
             </div>
         </div>
