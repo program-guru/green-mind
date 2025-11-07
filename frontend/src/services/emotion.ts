@@ -1,7 +1,8 @@
-import {mockTopEmotions, mockWordCloudDataAnger, mockWordCloudDataAnnoyance, mockWordCloudDataNervousness, mockWordCloudDataRemorse, mockWordCloudDataSadness } from "@/lib/mockData";
+import {mockTopEmotions, mockWordCloudCombined, mockWordCloudDataAnger, mockWordCloudDataAnnoyance, mockWordCloudDataNervousness, mockWordCloudDataRemorse, mockWordCloudDataSadness } from "@/lib/mockData";
 import { WordCloudData } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const USE_MOCK_CHAT_SERVICE = process.env.NEXT_PUBLIC_CHATSERVICE === "false";
 
 const handleResponse = async <T>(res: Response): Promise<T> => {
   let data: any;
@@ -20,6 +21,9 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 export const getEmotionsData = async (
     content: string
 ): Promise<Record<string, number>> => {
+    if (USE_MOCK_CHAT_SERVICE) {
+        return Promise.resolve(mockTopEmotions);
+    }
     try {
         const res = await fetch(
             `${API_BASE_URL}/chat-service/insights/emotions`,
@@ -42,6 +46,9 @@ export const getTopEmotions = async (
     topN?: number,
     duration?: string,
 ): Promise<Record<string, number>> => {
+    if (USE_MOCK_CHAT_SERVICE) {
+        return Promise.resolve(mockTopEmotions);
+    }
     try {
         let link = `${API_BASE_URL}/chat-service/insights/top-emotions`;
         if (topN) {
@@ -69,6 +76,25 @@ export const getTopEmotions = async (
 export const getCloudWordsByEmotion = async (
     emotion: string,
 ): Promise<WordCloudData[]> => {
+    if (USE_MOCK_CHAT_SERVICE) {
+        if (!emotion) {
+            return Promise.resolve(mockWordCloudCombined);
+        }
+        switch (emotion) {
+            case 'anger':
+                return Promise.resolve(mockWordCloudDataAnger);
+            case 'annoyance':
+                return Promise.resolve(mockWordCloudDataAnnoyance);
+            case 'nervousness':
+                return Promise.resolve(mockWordCloudDataNervousness);
+            case 'remorse':
+                return Promise.resolve(mockWordCloudDataRemorse);
+            case 'sadness':
+                return Promise.resolve(mockWordCloudDataSadness);
+            default:
+                return Promise.resolve([]);
+        }
+    }
     try {
         let link = `${API_BASE_URL}/chat-service/insights/wordcloud`;
         if(emotion){
