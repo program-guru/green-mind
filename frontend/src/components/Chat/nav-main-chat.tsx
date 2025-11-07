@@ -117,7 +117,7 @@ export function NavMain() {
 					return (
 						<SidebarMenuItem
 							key={session.id}
-							className={`flex items-center gap-2 rounded-lg transition-all ${
+							className={`flex h-fit py-2 items-center gap-2 rounded-lg transition-all ${
 								isActive
 									? "bg-teal-100 dark:bg-teal-900/30 border border-teal-300 dark:border-teal-700"
 									: "hover:bg-sidebar-accent"
