@@ -55,9 +55,7 @@ export default function page() {
 	}, [selectedDuration]); // Re-fetch when duration changes
 
 	useEffect(() => {
-		if (selectedEmotion) {
-			fetchWordCloudData(selectedEmotion);
-		}
+		fetchWordCloudData(selectedEmotion);
 	}, [selectedEmotion]);
 
 	const fetchTopEmotions = async () => {
@@ -104,11 +102,10 @@ export default function page() {
 									onClick={() =>
 										setSelectedDuration(duration)
 									}
-									className={`px-3 py-1 rounded-md transition-colors ${
-										selectedDuration === duration
+									className={`px-3 py-1 rounded-md transition-colors ${selectedDuration === duration
 											? "bg-blue-500 text-white"
 											: "hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100"
-									}`}
+										}`}
 								>
 									{durationLabels[duration]}
 								</button>
@@ -123,13 +120,12 @@ export default function page() {
 								<button
 									key={emotion}
 									onClick={() =>
-										setSelectedEmotion(emotion)
+										setSelectedEmotion(selectedEmotion === emotion ? "" : emotion)
 									}
-									className={`px-4 py-2 capitalize rounded-lg transition-colors ${
-										selectedEmotion === emotion
+									className={`px-4 py-2 capitalize rounded-lg transition-colors ${selectedEmotion === emotion
 											? "bg-blue-500 text-white"
 											: "bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100"
-									}`}
+										}`}
 								>
 									{emotion}
 								</button>
