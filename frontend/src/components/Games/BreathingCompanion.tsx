@@ -234,8 +234,8 @@ export default function BreathingBuddy() {
   }, [progress, phase.action]);
 
   return (
-    <div className="py-8 mt-5 min-h-screen bg-gradient-to-br from-teal-50 via-teal-100 to-white dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-6">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-6">
+    <div className="py-8 mt-5 flex-col min-h-screen bg-gradient-to-br from-teal-50 via-teal-100 to-white dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-6">
+      <div className="w-full mb-10 max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-6">
         {/* Left - Main Game */}
         <main className="rounded-3xl bg-white dark:bg-gray-900 shadow-lg p-8 lg:p-10">
           <div className="flex items-start justify-between gap-4 mb-6">
@@ -372,6 +372,313 @@ export default function BreathingBuddy() {
 
 
         </aside>
+      </div>
+
+      {/* Breathing Guide Cards - What to use when */}
+      <div className="w-full max-w-7xl mt-8 px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-10 sm:mb-12">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-teal-700 dark:text-teal-300 mb-3"
+          >
+            Find Your Perfect Breath
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-base sm:text-lg text-teal-600/90 dark:text-teal-400/90 max-w-2xl mx-auto"
+          >
+            Match your breathing technique to how you're feeling right now
+          </motion.p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 mb-8">
+          {/* Stress Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-50/90 via-orange-50/80 to-amber-100/90 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-amber-900/40 backdrop-blur-sm border border-amber-200/50 dark:border-amber-800/30 shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-amber-300/20 dark:bg-amber-600/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-orange-300/20 dark:bg-orange-600/10 rounded-full blur-3xl" />
+
+            <div className="relative p-5 sm:p-6 lg:p-7">
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl sm:text-5xl filter drop-shadow-md">😰</div>
+                <span className="px-3 py-1.5 rounded-full bg-amber-200/80 dark:bg-amber-800/60 text-xs font-semibold text-amber-900 dark:text-amber-100 backdrop-blur-sm">
+                  Stress
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-amber-950 dark:text-amber-50 mb-3 leading-tight">
+                Feeling Stressed
+              </h3>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+                  <span className="text-sm sm:text-base font-semibold text-amber-900 dark:text-amber-100">Box Breathing</span>
+                </div>
+                <p className="text-sm sm:text-base text-amber-900/80 dark:text-amber-100/80 leading-relaxed">
+                  4-4-4-4 pattern creates balance and helps you regain control of your nervous system.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-200/50 dark:bg-amber-900/40 backdrop-blur-sm">
+                <svg className="w-4 h-4 text-amber-700 dark:text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span className="text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200">
+                  Evidence-based
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Anxiety/Panic Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-rose-50/90 via-pink-50/80 to-red-100/90 dark:from-rose-950/40 dark:via-pink-950/30 dark:to-red-900/40 backdrop-blur-sm border border-rose-200/50 dark:border-rose-800/30 shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-rose-300/20 dark:bg-rose-600/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-pink-300/20 dark:bg-pink-600/10 rounded-full blur-3xl" />
+
+            <div className="relative p-5 sm:p-6 lg:p-7">
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl sm:text-5xl filter drop-shadow-md">😱</div>
+                <span className="px-3 py-1.5 rounded-full bg-rose-200/80 dark:bg-rose-800/60 text-xs font-semibold text-rose-900 dark:text-rose-100 backdrop-blur-sm">
+                  Anxiety
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-rose-950 dark:text-rose-50 mb-3 leading-tight">
+                Feeling Anxious
+              </h3>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-500 dark:bg-rose-400" />
+                  <span className="text-sm sm:text-base font-semibold text-rose-900 dark:text-rose-100">4-7-8 Breathing</span>
+                </div>
+                <p className="text-sm sm:text-base text-rose-900/80 dark:text-rose-100/80 leading-relaxed">
+                  Extended exhale activates your relaxation response quickly and naturally.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-200/50 dark:bg-rose-900/40 backdrop-blur-sm">
+                <svg className="w-4 h-4 text-rose-700 dark:text-rose-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span className="text-xs sm:text-sm font-medium text-rose-800 dark:text-rose-200">
+                  Fast-acting
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Sad/Low Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50/90 via-indigo-50/80 to-blue-100/90 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-blue-900/40 backdrop-blur-sm border border-blue-200/50 dark:border-blue-800/30 shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-blue-300/20 dark:bg-blue-600/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-300/20 dark:bg-indigo-600/10 rounded-full blur-3xl" />
+
+            <div className="relative p-5 sm:p-6 lg:p-7">
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl sm:text-5xl filter drop-shadow-md">😢</div>
+                <span className="px-3 py-1.5 rounded-full bg-blue-200/80 dark:bg-blue-800/60 text-xs font-semibold text-blue-900 dark:text-blue-100 backdrop-blur-sm">
+                  Sadness
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-blue-950 dark:text-blue-50 mb-3 leading-tight">
+                Feeling Down
+              </h3>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400" />
+                  <span className="text-sm sm:text-base font-semibold text-blue-900 dark:text-blue-100">Coherent Breathing</span>
+                </div>
+                <p className="text-sm sm:text-base text-blue-900/80 dark:text-blue-100/80 leading-relaxed">
+                  6-6 rhythm lifts your mood and improves heart rate variability naturally.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-200/50 dark:bg-blue-900/40 backdrop-blur-sm">
+                <svg className="w-4 h-4 text-blue-700 dark:text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span className="text-xs sm:text-sm font-medium text-blue-800 dark:text-blue-200">
+                  Mood-lifting
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Overwhelmed Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-purple-50/90 via-violet-50/80 to-purple-100/90 dark:from-purple-950/40 dark:via-violet-950/30 dark:to-purple-900/40 backdrop-blur-sm border border-purple-200/50 dark:border-purple-800/30 shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-purple-300/20 dark:bg-purple-600/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-violet-300/20 dark:bg-violet-600/10 rounded-full blur-3xl" />
+
+            <div className="relative p-5 sm:p-6 lg:p-7">
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl sm:text-5xl filter drop-shadow-md">😵</div>
+                <span className="px-3 py-1.5 rounded-full bg-purple-200/80 dark:bg-purple-800/60 text-xs font-semibold text-purple-900 dark:text-purple-100 backdrop-blur-sm">
+                  Overwhelm
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-purple-950 dark:text-purple-50 mb-3 leading-tight">
+                Feeling Overwhelmed
+              </h3>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400" />
+                  <span className="text-sm sm:text-base font-semibold text-purple-900 dark:text-purple-100">Box Breathing</span>
+                </div>
+                <p className="text-sm sm:text-base text-purple-900/80 dark:text-purple-100/80 leading-relaxed">
+                  Equal timing creates structure and calm when everything feels chaotic.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-200/50 dark:bg-purple-900/40 backdrop-blur-sm">
+                <svg className="w-4 h-4 text-purple-700 dark:text-purple-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span className="text-xs sm:text-sm font-medium text-purple-800 dark:text-purple-200">
+                  Grounding
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Restless Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-50/90 via-teal-50/80 to-emerald-100/90 dark:from-emerald-950/40 dark:via-teal-950/30 dark:to-emerald-900/40 backdrop-blur-sm border border-emerald-200/50 dark:border-emerald-800/30 shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-emerald-300/20 dark:bg-emerald-600/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-teal-300/20 dark:bg-teal-600/10 rounded-full blur-3xl" />
+
+            <div className="relative p-5 sm:p-6 lg:p-7">
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl sm:text-5xl filter drop-shadow-md">😤</div>
+                <span className="px-3 py-1.5 rounded-full bg-emerald-200/80 dark:bg-emerald-800/60 text-xs font-semibold text-emerald-900 dark:text-emerald-100 backdrop-blur-sm">
+                  Restless
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-emerald-950 dark:text-emerald-50 mb-3 leading-tight">
+                Feeling Restless
+              </h3>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                  <span className="text-sm sm:text-base font-semibold text-emerald-900 dark:text-emerald-100">Coherent Breathing</span>
+                </div>
+                <p className="text-sm sm:text-base text-emerald-900/80 dark:text-emerald-100/80 leading-relaxed">
+                  Smooth, rhythmic breathing settles your mind and body naturally.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-200/50 dark:bg-emerald-900/40 backdrop-blur-sm">
+                <svg className="w-4 h-4 text-emerald-700 dark:text-emerald-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span className="text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-200">
+                  Calming
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Tired/Fatigue Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50/90 via-gray-50/80 to-slate-100/90 dark:from-slate-950/40 dark:via-gray-950/30 dark:to-slate-900/40 backdrop-blur-sm border border-slate-200/50 dark:border-slate-800/30 shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-slate-300/20 dark:bg-slate-600/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-gray-300/20 dark:bg-gray-600/10 rounded-full blur-3xl" />
+
+            <div className="relative p-5 sm:p-6 lg:p-7">
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl sm:text-5xl filter drop-shadow-md">😴</div>
+                <span className="px-3 py-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800/60 text-xs font-semibold text-slate-900 dark:text-slate-100 backdrop-blur-sm">
+                  Tired
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-50 mb-3 leading-tight">
+                Feeling Tired
+              </h3>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-400" />
+                  <span className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">4-7-8 Breathing</span>
+                </div>
+                <p className="text-sm sm:text-base text-slate-900/80 dark:text-slate-100/80 leading-relaxed">
+                  Gentle rhythm promotes relaxation and prepares your body for rest.
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-200/50 dark:bg-slate-900/40 backdrop-blur-sm">
+                <svg className="w-4 h-4 text-slate-700 dark:text-slate-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">
+                  Sleep-ready
+                </span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bottom Info Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
+          className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-teal-50/80 via-cyan-50/70 to-teal-100/80 dark:from-teal-950/30 dark:via-cyan-950/20 dark:to-teal-900/30 backdrop-blur-sm border border-teal-200/50 dark:border-teal-800/30 p-6 sm:p-8 lg:p-10"
+        >
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+            <div className="flex-shrink-0">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 dark:from-teal-600 dark:to-cyan-700 flex items-center justify-center shadow-lg">
+                <svg className="w-8 h-8 sm:w-9 sm:h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </div>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-lg sm:text-xl font-bold text-teal-900 dark:text-teal-100 mb-2">
+                Not sure where to start?
+              </h3>
+              <p className="text-sm sm:text-base text-teal-800/90 dark:text-teal-200/90 leading-relaxed">
+                Begin with <strong>Box Breathing</strong> — it's gentle, balanced, and works well for most situations. Listen to your body and switch techniques anytime you need. There's no wrong choice, only what feels right for you in this moment.
+              </p>
+            </div>
+          </div>
+        </motion.div>
       </div>
 
       {/* Visually hidden live region */}
