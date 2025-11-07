@@ -17,6 +17,7 @@ import {
 } from 'chart.js'
 import { Bar } from 'react-chartjs-2'
 import { emotionColors } from '@/lib/utils'
+import { JournalProvider } from '@/context/JournalContext'
 
 // Register ChartJS components
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
@@ -144,40 +145,42 @@ const page = () => {
 
   return (
     <>
-      <div className='mt-20 px-4 py-8'>
-        <h1 className="text-2xl font-bold mb-4 text-center">Journal Entry</h1>
+      <JournalProvider>
+        <div className='mt-20 px-4 py-8'>
+          <h1 className="text-2xl font-bold mb-4 text-center">Journal Entry</h1>
 
-        <div className='flex flex-col md:flex-row gap-6 max-w-6xl mx-auto'>
-          {emotions && Object.keys(emotions).length > 0 && (
-            <div className='w-full md:w-1/3 bg-white/80 dark:bg-gray-800/50 p-4 rounded-lg shadow-md'>
-              <h2 className="text-xl font-semibold mb-4">Emotional Analysis</h2>
-              <div className="h-[300px]">
-                <Bar options={chartOptions} data={topEmotionsData} />
+          <div className='flex flex-col md:flex-row gap-6 max-w-6xl mx-auto'>
+            {emotions && Object.keys(emotions).length > 0 && (
+              <div className='w-full md:w-1/3 bg-white/80 dark:bg-gray-800/50 p-4 rounded-lg shadow-md'>
+                <h2 className="text-xl font-semibold mb-4">Emotional Analysis</h2>
+                <div className="h-[300px]">
+                  <Bar options={chartOptions} data={topEmotionsData} />
+                </div>
+                <div className="mt-4">
+                  <h3 className="font-medium text-sm mb-2">Top emotions in this journal:</h3>
+                  <ul className="space-y-1">
+                    {topEmotionsData.labels.map((emotion, index) => (
+                      <li key={emotion} className="flex items-center">
+                        <span
+                          className="w-3 h-3 rounded-full mr-2"
+                          style={{ backgroundColor: topEmotionsData.datasets[0].borderColor[index] as string }}
+                        ></span>
+                        <span>{emotion}: {Math.round(topEmotionsData.datasets[0].data[index] * 100)}%</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <div className="mt-4">
-                <h3 className="font-medium text-sm mb-2">Top emotions in this journal:</h3>
-                <ul className="space-y-1">
-                  {topEmotionsData.labels.map((emotion, index) => (
-                    <li key={emotion} className="flex items-center">
-                      <span
-                        className="w-3 h-3 rounded-full mr-2"
-                        style={{ backgroundColor: topEmotionsData.datasets[0].borderColor[index] as string }}
-                      ></span>
-                      <span>{emotion}: {Math.round(topEmotionsData.datasets[0].data[index] * 100)}%</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            )}
+            <div
+              ref={notebookRef}
+              className='flex justify-center items-start max-w-4xl w-full border-2 border-gray-700 rounded-lg shadow-xl'
+            >
+              <NotebookPage journal={journal} canEdit={false} />
             </div>
-          )}
-          <div
-            ref={notebookRef}
-            className='flex justify-center items-start max-w-4xl w-full border-2 border-gray-700 rounded-lg shadow-xl'
-          >
-            <NotebookPage journal={journal} canEdit={false} />
           </div>
         </div>
-      </div>
+      </JournalProvider>
     </>
   )
 }
