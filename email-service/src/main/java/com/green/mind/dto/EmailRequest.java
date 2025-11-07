@@ -12,4 +12,5 @@ public class EmailRequest {
     private String msgBody;
     private String subject;
     private String attachment;
+    private Boolean isHtml = false; // Flag to indicate if msgBody contains HTML content
 }

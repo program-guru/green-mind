@@ -30,6 +30,11 @@ public class EmailServiceImpl implements EmailService {
       // Convert EmailRequest to EmailDetails using mapper
       EmailDetails details = emailMapper.mapToEntity(emailRequest);
 
+      // Check if HTML content is requested
+      if (Boolean.TRUE.equals(details.getIsHtml())) {
+        return sendHtmlMail(details);
+      }
+
       // Creating a simple mail message
       SimpleMailMessage mailMessage = new SimpleMailMessage();
       // Setting up necessary details
@@ -46,6 +51,24 @@ public class EmailServiceImpl implements EmailService {
     }
   }
 
+  private boolean sendHtmlMail(EmailDetails details) {
+    MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+
+    try {
+      MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+      mimeMessageHelper.setFrom(Objects.requireNonNull(sender));
+      mimeMessageHelper.setTo(Objects.requireNonNull(details.getRecipient()));
+      mimeMessageHelper.setSubject(Objects.requireNonNull(details.getSubject()));
+      // Set HTML content with true flag
+      mimeMessageHelper.setText(Objects.requireNonNull(details.getMsgBody()), true);
+
+      javaMailSender.send(mimeMessage);
+      return true;
+    } catch (MessagingException e) {
+      return false;
+    }
+  }
+
   public boolean sendMailWithAttachment(EmailRequest emailRequest) {
     // Convert EmailRequest to EmailDetails using mapper
     EmailDetails details = emailMapper.mapToEntity(emailRequest);
@@ -55,15 +78,17 @@ public class EmailServiceImpl implements EmailService {
     MimeMessageHelper mimeMessageHelper;
 
     try {
-      mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+      mimeMessageHelper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
       mimeMessageHelper.setFrom(Objects.requireNonNull(sender));
       mimeMessageHelper.setTo(Objects.requireNonNull(details.getRecipient()));
-      mimeMessageHelper.setText(Objects.requireNonNull(details.getMsgBody()));
       mimeMessageHelper.setSubject(Objects.requireNonNull(details.getSubject()));
+
+      // Set text with HTML support if specified
+      boolean isHtml = Boolean.TRUE.equals(details.getIsHtml());
+      mimeMessageHelper.setText(Objects.requireNonNull(details.getMsgBody()), isHtml);
 
       // Adding the attachment
       FileSystemResource file = new FileSystemResource(new File(details.getAttachment()));
-
       mimeMessageHelper.addAttachment(file.getFilename(), file);
 
       // Sending the mail

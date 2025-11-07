@@ -14,7 +14,8 @@ public class EmailMapper {
         emailRequest.getRecipient(),
         emailRequest.getMsgBody(),
         emailRequest.getSubject(),
-        emailRequest.getAttachment());
+        emailRequest.getAttachment(),
+        emailRequest.getIsHtml());
   }
 
   public EmailRequest mapToDTO(EmailDetails emailDetails) {
@@ -22,6 +23,7 @@ public class EmailMapper {
         emailDetails.getRecipient(),
         emailDetails.getMsgBody(),
         emailDetails.getSubject(),
-        emailDetails.getAttachment());
+        emailDetails.getAttachment(),
+        emailDetails.getIsHtml());
   }
 }
