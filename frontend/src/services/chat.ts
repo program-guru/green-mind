@@ -123,3 +123,21 @@ export const getSessionById = async (id: number): Promise<SessionById> => {
 		return Promise.reject(err?.toString() || "Could not fetch session");
 	}
 };
+
+export const generateSessionSummary = async (id: number): Promise<void> => {
+	try {
+		const res = await fetch(
+			`${API_BASE_URL}/chat-service/session/${id}/summary`,
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+			}
+		);
+		return await handleResponse<void>(res);
+	} catch (err: any) {
+		return Promise.reject(
+			err?.toString() || "Could not generate summary"
+		);
+	}
+};

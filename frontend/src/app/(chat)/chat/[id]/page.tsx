@@ -10,10 +10,21 @@ export default function ChatPage() {
 
 	useEffect(() => {
 		const sendSummary = () => {
-			console.log("Sending session summary beacon...");
-			navigator.sendBeacon(
-				`${process.env.NEXT_PUBLIC_API_URL}/chat-service/session/${id}/summary`
-			);
+			console.log("Sending session summary...");
+			// Use fetch with keepalive instead of sendBeacon to include credentials
+			fetch(
+				`${process.env.NEXT_PUBLIC_API_URL}/chat-service/session/${id}/summary`,
+				{
+					method: "POST",
+					credentials: "include",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					keepalive: true, // Ensures the request continues even if the page is unloading
+				}
+			).catch((err) => {
+				console.error("Failed to send summary:", err);
+			});
 		};
 
 		// Only detect browser unload (tab close, refresh, navigate away from domain)
