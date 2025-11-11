@@ -7,6 +7,7 @@ export interface User {
 	mobileNumber: string;
 	dob: string;
 	emergencyContact: string;
+	maxJournalStreak: number;
 }
 
 export interface LoginPayload {

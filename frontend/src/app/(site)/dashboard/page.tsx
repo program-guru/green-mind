@@ -20,6 +20,7 @@ import { getUserAssessments } from "@/services/assessment";
 import SimpleWordcloud from "@/components/Dashboard/WordCloud";
 import TopEmotionsPieChart from "@/components/Dashboard/TopEmotionsPieChart";
 import { getTopEmotions } from "@/services/emotion";
+import JournalStreak from "@/components/Dashboard/JournalStreak";
 // Temporary data for demonstration
 interface Stat {
 	title: string;
@@ -45,7 +46,7 @@ const getRiskLevelBadgeColor = (risk: string, domain: string) => {
 		};
 		return (
 			wellbeingColors[
-				normalizedRisk as keyof typeof wellbeingColors
+			normalizedRisk as keyof typeof wellbeingColors
 			] ||
 			"bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200"
 		);
@@ -311,13 +312,13 @@ const DashboardPage = () => {
 									</AnimatePresence>
 									{(!assessments ||
 										assessments.length === 0) && (
-										<div className="text-center py-8 text-gray-500 dark:text-gray-400">
-											No assessments completed
-											yet. Start a new
-											assessment to track your
-											mental wellness!
-										</div>
-									)}
+											<div className="text-center py-8 text-gray-500 dark:text-gray-400">
+												No assessments completed
+												yet. Start a new
+												assessment to track your
+												mental wellness!
+											</div>
+										)}
 								</div>
 							</CardContent>
 						</Card>
@@ -396,7 +397,7 @@ const DashboardPage = () => {
 							</CardHeader>
 							<CardContent className="max-h-[400px] overflow-y-auto">
 								<div className="space-y-4">
-									{journals.map((journal, index) => (
+									{journals.length > 0 ? journals.map((journal, index) => (
 										<div
 											key={index}
 											className="p-4 rounded-lg bg-green-50/50 dark:bg-gray-700/50"
@@ -427,13 +428,16 @@ const DashboardPage = () => {
 												</span>
 											</Link>
 										</div>
-									))}
+									)):(<>
+									<span className="text-gray-400">No Journals Yet</span>
+									</>)}
 								</div>
 							</CardContent>
 						</Card>
+						<JournalStreak />
 					</div>
-					<SimpleWordcloud/>
-					<TopEmotionsPieChart topEmotions={topEmotions}/>
+					<SimpleWordcloud />
+					<TopEmotionsPieChart topEmotions={topEmotions} />
 				</div>
 			</div>
 		</ProtectedRoute>

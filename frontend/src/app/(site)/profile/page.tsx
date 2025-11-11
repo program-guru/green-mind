@@ -17,6 +17,7 @@ import ProtectedRoute from "@/components/Layout/ProtectedRoute";
 import { toast } from "@/components/Layout/Toast";
 import { formatDate } from "@/lib/utils";
 import { updateProfile, updatePassword } from "@/services/profile";
+import JournalStreak from "@/components/Dashboard/JournalStreak";
 interface UserProfile {
 	name: string;
 	email: string;
@@ -116,7 +117,7 @@ export default function ProfilePage() {
 
 	return (
 		<ProtectedRoute>
-			<div className="min-h-screen pt-[100px] bg-gradient-to-br from-green-100 to-emerald-200 dark:from-[#1B2735]/90 dark:to-[#0F2027]/90 py-12 px-4 sm:px-6 lg:px-8">
+			<div className="h-fit pt-[100px] bg-gradient-to-br from-green-100 to-emerald-200 dark:from-[#1B2735]/90 dark:to-[#0F2027]/90 py-12 px-4 sm:px-6 lg:px-8">
 				<motion.div
 					initial={{ opacity: 0, y: 24 }}
 					animate={{ opacity: 1, y: 0 }}
@@ -240,6 +241,7 @@ export default function ProfilePage() {
 					</div>
 				</motion.div>
 			</div>
+			            <JournalStreak />
 		</ProtectedRoute>
 	);
 }
