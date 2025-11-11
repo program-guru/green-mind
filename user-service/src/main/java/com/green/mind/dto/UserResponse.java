@@ -17,4 +17,5 @@ public class UserResponse {
     private String dob;
     private String mobileNumber;
     private String emergencyContact;
+    private Integer maxJournalStreak;
 }

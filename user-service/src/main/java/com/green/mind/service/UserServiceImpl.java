@@ -5,6 +5,7 @@ import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.User;
 import com.green.mind.exception.UserAlreadyExistsException;
 import com.green.mind.exception.UserNotFoundException;
+import com.green.mind.mapper.JournalMapper;
 import com.green.mind.mapper.UserMapper;
 import com.green.mind.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final JournalMapper journalMapper;
 
     @Override
     public UserResponse createUser(UserRequest user) {
@@ -77,5 +79,24 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UserNotFoundException("Cannot update password. User not found with Email: " + email));
         existingUser.setPassword(newPassword);
         userRepository.save(existingUser);
+    }
+
+    @Override
+    public void updateMaxJournalStreak(int userId) {
+        System.out.println("Updating max journal streak for user ID: " + userId);
+        User existingUser = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Cannot update max journal streak. User not found with ID: " + userId));
+        int currentStreak = journalMapper.calculateStreak(existingUser.getJournals());
+        System.out.println("Current streak: " + currentStreak + ", Existing max streak: " + existingUser.getMaxJournalStreak());
+        if (currentStreak > existingUser.getMaxJournalStreak()) {
+            existingUser.setMaxJournalStreak(currentStreak);
+            userRepository.save(existingUser);
+        }
+    }
+    @Override
+    public Integer getMaxJournalStreak(int userId) {
+        User existingUser = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Cannot get max journal streak. User not found with ID: " + userId));
+        return existingUser.getMaxJournalStreak();
     }
 }

@@ -13,4 +13,6 @@ public interface UserService {
     void deleteUserByEmail(String emailId);
     void deleteAllUsers();
     void updatePassword(String email, String newPassword);
+    void updateMaxJournalStreak(int userId);
+    Integer getMaxJournalStreak(int userId);
 }

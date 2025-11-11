@@ -19,6 +19,7 @@ public class UserMapper {
                 .dob(String.valueOf(user.getDob()))
                 .mobileNumber(user.getMobileNumber())
                 .emergencyContact(user.getEmergencyContact())
+                .maxJournalStreak(user.getMaxJournalStreak())
                 .build();
     }
     public User mapToModel(UserRequest user){

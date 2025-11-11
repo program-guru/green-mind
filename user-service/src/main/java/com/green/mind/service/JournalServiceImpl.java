@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.green.mind.dto.JournalRequest;
 import com.green.mind.dto.JournalResponse;
@@ -35,11 +36,14 @@ public class JournalServiceImpl implements JournalService {
             throw new UserNotFoundException("User with Email " + email + " not found.");
         }
         Journal journal = journalMapper.mapToModel(journalRequest, userMapper.mapToModel(existingUser));
-        try{
-            return journalMapper.mapToDTO(journalRepository.save(Objects.requireNonNull(journal)));
-        } catch (DataIntegrityViolationException e){
+        try {
+            JournalResponse newJournal = journalMapper
+                    .mapToDTO(journalRepository.save(Objects.requireNonNull(journal)));
+            userService.updateMaxJournalStreak(existingUser.getId());
+            return newJournal;
+        } catch (DataIntegrityViolationException e) {
             throw new RuntimeException("Journal entry already exists for this date");
-        }   
+        }
     }
 
     @Override
@@ -50,11 +54,21 @@ public class JournalServiceImpl implements JournalService {
     }
 
     @Override
+    @Transactional
     public void deleteJournalById(int id) {
-        if (!journalRepository.existsById(id)) {
-            throw new JournalNotFoundException("Cannot delete. Journal with ID " + id + " not found");
-        }
+        Journal journal = journalRepository.findById(id)
+                .orElseThrow(() -> new JournalNotFoundException("Cannot delete. Journal with ID " + id + " not found"));
+
+        int userId = journal.getUser().getId();
+
+        // Delete the journal first
         journalRepository.deleteById(id);
+        journalRepository.flush(); // Force the deletion to be executed immediately
+
+        System.out.println("Deleted journal with ID: " + id);
+
+        // Update streak after deletion
+        userService.updateMaxJournalStreak(userId);
     }
 
     @Override
@@ -65,12 +79,15 @@ public class JournalServiceImpl implements JournalService {
         // Update journal fields
         existingJournal.setTitle(journalRequest.getTitle());
         existingJournal.setContent(journalRequest.getContent());
+
+        userService.updateMaxJournalStreak(existingJournal.getUser().getId());
         // Other fields might need updating depending on your Journal entity
 
         return journalMapper.mapToDTO(journalRepository.save(existingJournal));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<JournalResponse> getAllJournals() {
         List<Journal> journals = journalRepository.findAll();
         return journals.stream()
@@ -81,12 +98,14 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public List<JournalResponse> getJournalsByUserId(int userId) {
         List<Journal> journals = journalRepository.findByUserId(userId);
-        // Assuming Journal has a getDate() method returning a Comparable (e.g., LocalDate or Date)
+        // Assuming Journal has a getDate() method returning a Comparable (e.g.,
+        // LocalDate or Date)
         return journals.stream()
                 .sorted((j2, j1) -> j1.getCreatedAt().compareTo(j2.getCreatedAt()))
                 .map(journalMapper::mapToDTO)
                 .collect(Collectors.toList());
     }
+
     @Override
     public Integer getJournalStreakByID(int userId) {
         List<Journal> journals = journalRepository.findByUserId(userId);

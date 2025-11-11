@@ -37,6 +37,16 @@ public class UserController {
                 .build());
     }
 
+    @GetMapping("/max-streak")
+    public ResponseEntity<DTO<Integer>> getMaxJournalStreak(@RequestHeader("X-User-Id") Integer userId) {
+        Integer maxStreak = service.getMaxJournalStreak(userId);
+        return ResponseEntity.ok(DTO.<Integer>builder()
+                .success(true)
+                .message("Max Journal Streak fetched successfully!")
+                .data(maxStreak)
+                .build());
+    }   
+
     @GetMapping("/users")
     public ResponseEntity<DTO<List<UserResponse>>> getAllUsers() {
         List<UserResponse> users = service.getAllUsers();
