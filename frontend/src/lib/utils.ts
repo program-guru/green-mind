@@ -3,28 +3,28 @@ import { twMerge } from "tailwind-merge";
 import { RegisterEmailProps, SOSEmailProps } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+	return twMerge(clsx(inputs));
 }
 export function formatDate(
-  input: string | undefined,
-  options?: Intl.DateTimeFormatOptions
+	input: string | undefined,
+	options?: Intl.DateTimeFormatOptions
 ): string {
-  if (!input) return "";
+	if (!input) return "";
 
-  const date = new Date(input);
+	const date = new Date(input);
 
-  if (isNaN(date.getTime())) {
-    return input; // fallback if invalid date
-  }
+	if (isNaN(date.getTime())) {
+		return input; // fallback if invalid date
+	}
 
-  // Default formatting options
-  const defaultOptions: Intl.DateTimeFormatOptions = {
-    year: "numeric",
-    month: "long", // "short" for "Oct", "long" for "October"
-    day: "numeric",
-  };
+	// Default formatting options
+	const defaultOptions: Intl.DateTimeFormatOptions = {
+		year: "numeric",
+		month: "long", // "short" for "Oct", "long" for "October"
+		day: "numeric",
+	};
 
-  return date.toLocaleDateString(undefined, options || defaultOptions);
+	return date.toLocaleDateString(undefined, options || defaultOptions);
 }
 
 /**
@@ -32,76 +32,171 @@ export function formatDate(
  * Returns an object with severe domains if any are found, otherwise null
  */
 export function checkForSevereRiskLevels(
-  assessmentResult: any
+	assessmentResult: any
 ): Record<string, string> | null {
-  if (!assessmentResult || !assessmentResult.domains) {
-    return null;
-  }
+	if (!assessmentResult || !assessmentResult.domains) {
+		return null;
+	}
 
-  const severeRiskDomains: Record<string, string> = {};
+	const severeRiskDomains: Record<string, string> = {};
 
-  Object.entries(assessmentResult.domains).forEach(([domain, scores]: [string, any]) => {
-    const riskLevel = scores.risk_level?.toLowerCase().replace(/_/g, " ");
-    const normalizedDomain = domain.toLowerCase();
+	Object.entries(assessmentResult.domains).forEach(
+		([domain, scores]: [string, any]) => {
+			const riskLevel = scores.risk_level
+				?.toLowerCase()
+				.replace(/_/g, " ");
+			const normalizedDomain = domain.toLowerCase();
 
-    // Check for severe levels in stress, anxiety, and depression
-    if (
-      (normalizedDomain === "stress" ||
-        normalizedDomain === "anxiety" ||
-        normalizedDomain === "depression") &&
-      riskLevel === "severe"
-    ) {
-      severeRiskDomains[domain] = "Severe";
-    }
+			// Check for severe levels in stress, anxiety, and depression
+			if (
+				(normalizedDomain === "stress" ||
+					normalizedDomain === "anxiety" ||
+					normalizedDomain === "depression") &&
+				riskLevel === "severe"
+			) {
+				severeRiskDomains[domain] = "Severe";
+			}
 
-    // Check for very poor wellbeing
-    if (normalizedDomain === "wellbeing" && riskLevel === "very low") {
-      severeRiskDomains[domain] = "Very Low";
-    }
-  });
+			// Check for very poor wellbeing
+			if (
+				normalizedDomain === "wellbeing" &&
+				riskLevel === "very low"
+			) {
+				severeRiskDomains[domain] = "Very Low";
+			}
+		}
+	);
 
-  return Object.keys(severeRiskDomains).length > 0 ? severeRiskDomains : null;
+	return Object.keys(severeRiskDomains).length > 0
+		? severeRiskDomains
+		: null;
 }
 
-
-export const emotionColors: Record<string, { border: string; background: string }> = {
-  admiration: { border: "rgb(236, 72, 153)", background: "rgba(236, 72, 153, 0.2)" },
-  amusement: { border: "rgb(250, 204, 21)", background: "rgba(250, 204, 21, 0.2)" },
-  anger: { border: "rgb(239, 68, 68)", background: "rgba(239, 68, 68, 0.2)" },
-  annoyance: { border: "rgb(251, 146, 60)", background: "rgba(251, 146, 60, 0.2)" },
-  approval: { border: "rgb(34, 197, 94)", background: "rgba(34, 197, 94, 0.2)" },
-  caring: { border: "rgb(244, 63, 94)", background: "rgba(244, 63, 94, 0.2)" },
-  confusion: { border: "rgb(168, 85, 247)", background: "rgba(168, 85, 247, 0.2)" },
-  curiosity: { border: "rgb(234, 179, 8)", background: "rgba(234, 179, 8, 0.2)" },
-  desire: { border: "rgb(219, 39, 119)", background: "rgba(219, 39, 119, 0.2)" },
-  disappointment: { border: "rgb(100, 116, 139)", background: "rgba(100, 116, 139, 0.2)" },
-  disapproval: { border: "rgb(239, 68, 68)", background: "rgba(239, 68, 68, 0.2)" },
-  disgust: { border: "rgb(101, 163, 13)", background: "rgba(101, 163, 13, 0.2)" },
-  embarrassment: { border: "rgb(251, 113, 133)", background: "rgba(251, 113, 133, 0.2)" },
-  excitement: { border: "rgb(234, 179, 8)", background: "rgba(234, 179, 8, 0.2)" },
-  fear: { border: "rgb(139, 92, 246)", background: "rgba(139, 92, 246, 0.2)" },
-  gratitude: { border: "rgb(16, 185, 129)", background: "rgba(16, 185, 129, 0.2)" },
-  grief: { border: "rgb(71, 85, 105)", background: "rgba(71, 85, 105, 0.2)" },
-  joy: { border: "rgb(250, 204, 21)", background: "rgba(250, 204, 21, 0.2)" },
-  love: { border: "rgb(244, 63, 94)", background: "rgba(244, 63, 94, 0.2)" },
-  nervousness: { border: "rgb(167, 139, 250)", background: "rgba(167, 139, 250, 0.2)" },
-  neutral: { border: "rgb(156, 163, 175)", background: "rgba(156, 163, 175, 0.2)" },
-  optimism: { border: "rgb(52, 211, 153)", background: "rgba(52, 211, 153, 0.2)" },
-  pride: { border: "rgb(236, 72, 153)", background: "rgba(236, 72, 153, 0.2)" },
-  realization: { border: "rgb(147, 197, 253)", background: "rgba(147, 197, 253, 0.2)" },
-  relief: { border: "rgb(74, 222, 128)", background: "rgba(74, 222, 128, 0.2)" },
-  remorse: { border: "rgb(99, 102, 241)", background: "rgba(99, 102, 241, 0.2)" },
-  sadness: { border: "rgb(59, 130, 246)", background: "rgba(59, 130, 246, 0.2)" },
-  surprise: { border: "rgb(251, 146, 60)", background: "rgba(251, 146, 60, 0.2)" },
+export const emotionColors: Record<
+	string,
+	{ border: string; background: string }
+> = {
+	admiration: {
+		border: "rgb(219, 39, 119)",
+		background: "rgba(219, 39, 119, 0.15)",
+	},
+	amusement: {
+		border: "rgb(245, 158, 11)",
+		background: "rgba(245, 158, 11, 0.15)",
+	},
+	anger: {
+		border: "rgb(220, 38, 38)",
+		background: "rgba(220, 38, 38, 0.15)",
+	},
+	annoyance: {
+		border: "rgb(249, 115, 22)",
+		background: "rgba(249, 115, 22, 0.15)",
+	},
+	approval: {
+		border: "rgb(101, 163, 13)",
+		background: "rgba(101, 163, 13, 0.15)",
+	}, // lime-600 - changed to be distinct
+	caring: {
+		border: "rgb(236, 72, 153)",
+		background: "rgba(236, 72, 153, 0.15)",
+	},
+	confusion: {
+		border: "rgb(168, 85, 247)",
+		background: "rgba(168, 85, 247, 0.15)",
+	},
+	curiosity: {
+		border: "rgb(14, 165, 233)",
+		background: "rgba(14, 165, 233, 0.15)",
+	},
+	desire: {
+		border: "rgb(190, 24, 93)",
+		background: "rgba(190, 24, 93, 0.15)",
+	},
+	disappointment: {
+		border: "rgb(100, 116, 139)",
+		background: "rgba(100, 116, 139, 0.15)",
+	},
+	disapproval: {
+		border: "rgb(185, 28, 28)",
+		background: "rgba(185, 28, 28, 0.15)",
+	},
+	disgust: {
+		border: "rgb(132, 204, 22)",
+		background: "rgba(132, 204, 22, 0.15)",
+	},
+	embarrassment: {
+		border: "rgb(244, 114, 182)",
+		background: "rgba(244, 114, 182, 0.15)",
+	},
+	excitement: {
+		border: "rgb(251, 191, 36)",
+		background: "rgba(251, 191, 36, 0.15)",
+	},
+	fear: {
+		border: "rgb(124, 58, 237)",
+		background: "rgba(124, 58, 237, 0.15)",
+	},
+	gratitude: {
+		border: "rgb(5, 150, 105)",
+		background: "rgba(5, 150, 105, 0.15)",
+	}, // emerald-600 - darker teal-green
+	grief: {
+		border: "rgb(71, 85, 105)",
+		background: "rgba(71, 85, 105, 0.15)",
+	},
+	joy: {
+		border: "rgb(250, 204, 21)",
+		background: "rgba(250, 204, 21, 0.15)",
+	},
+	love: {
+		border: "rgb(244, 63, 94)",
+		background: "rgba(244, 63, 94, 0.15)",
+	},
+	nervousness: {
+		border: "rgb(147, 51, 234)",
+		background: "rgba(147, 51, 234, 0.15)",
+	},
+	neutral: {
+		border: "rgb(107, 114, 128)",
+		background: "rgba(107, 114, 128, 0.15)",
+	},
+	optimism: {
+		border: "rgb(34, 211, 238)",
+		background: "rgba(34, 211, 238, 0.15)",
+	},
+	pride: {
+		border: "rgb(217, 70, 239)",
+		background: "rgba(217, 70, 239, 0.15)",
+	},
+	realization: {
+		border: "rgb(59, 130, 246)",
+		background: "rgba(59, 130, 246, 0.15)",
+	},
+	relief: {
+		border: "rgb(74, 222, 128)",
+		background: "rgba(74, 222, 128, 0.15)",
+	},
+	remorse: {
+		border: "rgb(99, 102, 241)",
+		background: "rgba(99, 102, 241, 0.15)",
+	},
+	sadness: {
+		border: "rgb(37, 99, 235)",
+		background: "rgba(37, 99, 235, 0.15)",
+	},
+	surprise: {
+		border: "rgb(251, 146, 60)",
+		background: "rgba(251, 146, 60, 0.15)",
+	},
 };
 
 /**
  * Generates a beautifully formatted HTML email for successful registration
  */
 export function generateRegistrationEmail(props: RegisterEmailProps): string {
-  const { userName, userEmail } = props;
+	const { userName, userEmail } = props;
 
-  return `
+	return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -163,7 +258,10 @@ export function generateRegistrationEmail(props: RegisterEmailProps): string {
                             </p>
                             
                             <div style="text-align: center; margin: 32px 0;">
-                                <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://greenmind.app'}" style="display: inline-block; background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 4px rgba(15, 118, 110, 0.3);">
+                                <a href="${
+								process.env.NEXT_PUBLIC_APP_URL ||
+								"https://greenmind.app"
+							}" style="display: inline-block; background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 4px rgba(15, 118, 110, 0.3);">
                                     Get Started Now
                                 </a>
                             </div>
@@ -198,32 +296,35 @@ export function generateRegistrationEmail(props: RegisterEmailProps): string {
  * Generates a beautifully formatted HTML email for SOS alerts to emergency contacts
  */
 export function generateSOSEmail(props: SOSEmailProps): string {
-  const { emergencyContactName, userName, domains } = props;
+	const { emergencyContactName, userName, domains } = props;
 
-  // Generate domain risk level rows
-  const domainRows = Object.entries(domains)
-    .map(([domain, riskLevel]) => {
-      // Determine color based on risk level
-      let bgColor = '#ccfbf1';
-      let textColor = '#0f766e';
-      let borderColor = '#5eead4';
+	// Generate domain risk level rows
+	const domainRows = Object.entries(domains)
+		.map(([domain, riskLevel]) => {
+			// Determine color based on risk level
+			let bgColor = "#ccfbf1";
+			let textColor = "#0f766e";
+			let borderColor = "#5eead4";
 
-      const normalizedRisk = riskLevel.toLowerCase();
-      if (normalizedRisk.includes('severe') || normalizedRisk.includes('extremely severe')) {
-        bgColor = '#fee2e2';
-        textColor = '#991b1b';
-        borderColor = '#f87171';
-      } else if (normalizedRisk.includes('moderate')) {
-        bgColor = '#fef3c7';
-        textColor = '#92400e';
-        borderColor = '#fbbf24';
-      } else if (normalizedRisk.includes('mild')) {
-        bgColor = '#fef3c7';
-        textColor = '#92400e';
-        borderColor = '#fbbf24';
-      }
+			const normalizedRisk = riskLevel.toLowerCase();
+			if (
+				normalizedRisk.includes("severe") ||
+				normalizedRisk.includes("extremely severe")
+			) {
+				bgColor = "#fee2e2";
+				textColor = "#991b1b";
+				borderColor = "#f87171";
+			} else if (normalizedRisk.includes("moderate")) {
+				bgColor = "#fef3c7";
+				textColor = "#92400e";
+				borderColor = "#fbbf24";
+			} else if (normalizedRisk.includes("mild")) {
+				bgColor = "#fef3c7";
+				textColor = "#92400e";
+				borderColor = "#fbbf24";
+			}
 
-      return `
+			return `
 				<tr>
 					<td style="padding: 12px; border-bottom: 1px solid #e5e7eb; background-color: ${bgColor}; border-left: 4px solid ${borderColor};">
 						<span style="color: ${textColor}; font-weight: 600; font-size: 15px;">
@@ -237,10 +338,10 @@ export function generateSOSEmail(props: SOSEmailProps): string {
 					</td>
 				</tr>
 			`;
-    })
-    .join('');
+		})
+		.join("");
 
-  return `
+	return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -363,5 +464,3 @@ export function generateSOSEmail(props: SOSEmailProps): string {
 </html>
 	`.trim();
 }
-
-

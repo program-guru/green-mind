@@ -19,8 +19,7 @@ import { Line } from "react-chartjs-2";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { emotionColors } from '@/lib/utils'
-
+import { emotionColors } from "@/lib/utils";
 
 // Register ChartJS components
 ChartJS.register(
@@ -33,29 +32,110 @@ ChartJS.register(
 	Legend
 );
 
-// Chart options
-const chartOptions = {
+// Helper function to detect dark mode
+const isDarkMode = () => {
+	if (typeof window !== "undefined") {
+		return document.documentElement.classList.contains("dark");
+	}
+	return false;
+};
+
+// Chart options factory function
+const getChartOptions = (darkMode: boolean) => ({
 	responsive: true,
 	maintainAspectRatio: false,
 	plugins: {
 		legend: {
 			position: "top" as const,
+			labels: {
+				font: {
+					size: 14,
+					weight: "bold" as const,
+					family: "'Inter', 'system-ui', 'sans-serif'",
+				},
+				padding: 16,
+				usePointStyle: true,
+				pointStyle: "circle",
+				boxWidth: 10,
+				boxHeight: 10,
+				color: darkMode ? "rgb(229, 231, 235)" : "rgb(31, 41, 55)", // gray-200 dark, gray-800 light
+			},
 		},
 		title: {
 			display: false,
 		},
-	},
-	scales: {
-		y: {
-			beginAtZero: true,
-			max: 1,
-			ticks: {
-				stepSize: 0.2,
+		tooltip: {
+			backgroundColor: darkMode
+				? "rgba(17, 24, 39, 0.95)"
+				: "rgba(255, 255, 255, 0.95)",
+			titleColor: darkMode ? "rgb(243, 244, 246)" : "rgb(17, 24, 39)",
+			bodyColor: darkMode ? "rgb(229, 231, 235)" : "rgb(55, 65, 81)",
+			borderColor: darkMode
+				? "rgba(156, 163, 175, 0.3)"
+				: "rgba(209, 213, 219, 0.8)",
+			borderWidth: 1,
+			padding: 12,
+			displayColors: true,
+			titleFont: {
+				size: 13,
+				weight: "bold" as const,
+			},
+			bodyFont: {
+				size: 12,
+				weight: "normal" as const,
+			},
+			callbacks: {
+				label: function (context: any) {
+					const label = context.dataset.label || "";
+					const value = (context.parsed.y * 100).toFixed(1);
+					return `${label}: ${value}%`;
+				},
 			},
 		},
 	},
-};
-
+	scales: {
+		x: {
+			grid: {
+				display: false,
+			},
+			ticks: {
+				font: {
+					size: 11,
+					weight: "normal" as const,
+				},
+				color: darkMode
+					? "rgb(156, 163, 175)"
+					: "rgb(107, 114, 128)", // gray-400 dark, gray-500 light
+			},
+		},
+		y: {
+			beginAtZero: true,
+			max: 1,
+			grid: {
+				color: darkMode
+					? "rgba(75, 85, 99, 0.3)"
+					: "rgba(229, 231, 235, 0.5)", // gray-600 dark, gray-200 light
+			},
+			ticks: {
+				stepSize: 0.2,
+				font: {
+					size: 11,
+					weight: "normal" as const,
+				},
+				color: darkMode
+					? "rgb(156, 163, 175)"
+					: "rgb(107, 114, 128)", // gray-400 dark, gray-500 light
+				callback: function (value: any) {
+					return (value * 100).toFixed(0) + "%";
+				},
+			},
+		},
+	},
+	interaction: {
+		mode: "index" as const,
+		intersect: false,
+	},
+});
 
 // Helper function to get emotion color with fallback
 const getEmotionColor = (emotion: string) => {
@@ -76,8 +156,27 @@ export default function ChatSessionPage() {
 	});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const [darkMode, setDarkMode] = useState(false);
 	const params = useParams();
 	const sessionId = Number(params.id);
+
+	// Track dark mode changes
+	useEffect(() => {
+		// Initial check
+		setDarkMode(isDarkMode());
+
+		// Watch for theme changes
+		const observer = new MutationObserver(() => {
+			setDarkMode(isDarkMode());
+		});
+
+		observer.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+
+		return () => observer.disconnect();
+	}, []);
 
 	useEffect(() => {
 		// Add validation for sessionId
@@ -177,6 +276,15 @@ export default function ChatSessionPage() {
 							),
 							borderColor: colors.border,
 							backgroundColor: colors.background,
+							borderWidth: 2.5,
+							pointRadius: 4,
+							pointHoverRadius: 6,
+							pointBackgroundColor: colors.border,
+							pointBorderColor: "#fff",
+							pointBorderWidth: 2,
+							pointHoverBackgroundColor: colors.border,
+							pointHoverBorderColor: "#fff",
+							pointHoverBorderWidth: 2,
 							tension: 0.4,
 						};
 					}),
@@ -272,7 +380,9 @@ export default function ChatSessionPage() {
 								<CardContent>
 									<div className="h-[400px]">
 										<Line
-											options={chartOptions}
+											options={getChartOptions(
+												darkMode
+											)}
 											data={emotionData}
 										/>
 									</div>
@@ -289,7 +399,7 @@ export default function ChatSessionPage() {
 						</CardHeader>
 						<CardContent>
 							{messages.length > 0 ? (
-								<div className="space-y-4">
+								<div className="space-y-4 max-h-[400px] overflow-y-auto">
 									{messages.map((message, index) => (
 										<div
 											key={message.id || index}
