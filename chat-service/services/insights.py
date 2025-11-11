@@ -131,18 +131,19 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
     # 6. Aggregate
     # Filter by emotion query param if it exists
     if emotions:
-        words_to_count = [w for w, e in emotion_words if e in emotions]
+        filtered_emotion_words = [(w, e) for w, e in emotion_words if e in emotions]
     else:
-        words_to_count = [w for w, e in emotion_words]
+        filtered_emotion_words = emotion_words
 
+    words_to_count = [w for w, e in filtered_emotion_words]
     counter = Counter(words_to_count)
     top_words_dict = dict(counter.most_common(limit))
 
     # 7. Build response: For each top word, find its most common emotion
     final_result = []
     for word, count in top_words_dict.items():
-        # Find all emotions this word was tagged with
-        emotions_for_this_word = [e for w, e in emotion_words if w == word]
+        # Find all emotions this word was tagged with (from filtered list only)
+        emotions_for_this_word = [e for w, e in filtered_emotion_words if w == word]
         # Find the most common emotion for this specific word
         dominant_emotion_for_word = Counter(emotions_for_this_word).most_common(1)[0][0]
         
@@ -165,15 +166,39 @@ async def get_top_emotions(user_id: str, limit: int = 5, start_date: str | None 
     logger.info(f"Processing {len(texts)} text entries for emotion analysis for user {user_id}")
     logger.info(f"Texts: {texts}")
     
-    results = classify_emotion(" ".join(texts))
+    # Aggregate emotion scores across all texts (same as wordcloud preprocessing)
+    emotion_scores = Counter()
+    
+    for text in texts:
+        # Clean + tokenize (same as wordcloud)
+        cleaned_words = re.findall(r'\b[a-z]{3,}\b', text.lower())
+        filtered_words = [w for w in cleaned_words if w not in STOP_WORDS]
+        
+        if not filtered_words:
+            continue
+            
+        joined_text = " ".join(filtered_words)
+        
+        # Predict emotion for the text block (truncate to 512 tokens)
+        preds = classify_emotion(joined_text[:512])
+        
+        if not preds:
+            continue
+        
+        # Accumulate scores for each emotion
+        for pred in preds:
+            emotion_scores[pred['label']] += pred['score']
+    
+    if not emotion_scores:
+        return EmotionResponse(root={})
     
     # Get top limit emotions
-    top_emotions = results[:limit]
+    top_emotions = emotion_scores.most_common(limit)
     
     # Convert to dict for response
     emotions_dict = {
-        emotion["label"]: emotion["score"] 
-        for emotion in top_emotions
+        emotion: score 
+        for emotion, score in top_emotions
     }
 
     return EmotionResponse(root=emotions_dict)
