@@ -12,23 +12,17 @@ logger = logging.getLogger(__name__)
 # Load environment variables from .env file
 load_dotenv()
 
-MODEL_ID = "menzo-ai/mental-health-chatbot"
+MODEL_ID = "epsilon3/cbt-llama3-8b-finetuned"
 chat_llm = {}
 
 # Load the model and tokenizer at module load time
 logger.info(f"Loading chat model: {MODEL_ID}")
 try:
     hf_token = os.getenv("HUGGING_FACE_TOKEN")
-    if not hf_token:
-        raise ValueError("HUGGING_FACE_TOKEN not found in .env file")
-    login(token=hf_token)
+    if hf_token:
+        login(token=hf_token)
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-
-    # Define custom chat template
-    tokenizer.chat_template = """{% for message in messages %}
-{{ '<|start_header_id|>' + message['role'] + '<|end_header_id|>\n' + message['content'] + '<|eot_id|>' }}
-{% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>\n' }}{% endif %}"""
 
     quantization_config = BitsAndBytesConfig(
         load_in_4bit=True,
@@ -37,15 +31,9 @@ try:
     # Load model
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_ID,
-        dtype=torch.float16,
         quantization_config=quantization_config,
         device_map="auto",
     )
-
-    # Set pad token if not already set (AFTER model is loaded)
-    if tokenizer.pad_token is None:
-        tokenizer.add_special_tokens({'pad_token': '[PAD]'})
-        model.resize_token_embeddings(len(tokenizer))
 
     chat_llm["tokenizer"] = tokenizer
     chat_llm["model"] = model
@@ -78,7 +66,7 @@ def generate_chat_response(session_id: int, message_content: str) -> str:
     rag_context = retrieve_cbt_context(message_content)
 
     # 3. Construct the prompt with the retrieved context
-    system_prompt = f"""You are an empathetic CBT assistant. If the following context is relevant, use it to inform your response in a supportive and therapeutic way.
+    system_prompt = f"""You are an empathetic CBT assistant. Keep your responses brief and concise (2-3 sentences). If the following context is relevant, use it to inform your response in a supportive and therapeutic way.
 ---
 CONTEXT FROM CBT GUIDE:
 {rag_context if rag_context else "No specific context found."}
@@ -96,46 +84,28 @@ CONTEXT FROM CBT GUIDE:
         messages_for_template,
         add_generation_prompt=True,
         tokenize=True,
+        return_dict=True,
         return_tensors="pt",
     ).to(model.device)
 
-    # Generate new tokens
-    try:
-        outputs = model.generate(
-            inputs,
-            max_new_tokens=300,
-            min_new_tokens=10, 
-            temperature=0.7,
-            top_k=50,
-            top_p=0.9,
-            repetition_penalty=1.2,
-            pad_token_id=tokenizer.pad_token_id,
-            eos_token_id=tokenizer.eos_token_id,
-            use_cache=True
-        )
-
-        # Decode with fallback
-        generated_tokens = outputs[0][inputs.shape[-1]:]
-        ai_response_text = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
-        if not ai_response_text:
-            ai_response_text = tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
-
-    except RuntimeError as e:
-        if "probability tensor" in str(e):
-            # Fallback to greedy decoding if sampling fails
-            outputs = model.generate(
-                inputs,
-                max_new_tokens=128,
-                do_sample=False,  # Use greedy decoding as fallback
-                pad_token_id=tokenizer.pad_token_id,
-                eos_token_id=tokenizer.eos_token_id,
-                use_cache=True
-            )
-            generated_tokens = outputs[0][inputs.shape[-1]:]
-            ai_response_text = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
-            if not ai_response_text:
-                ai_response_text = tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
-        else:
-            raise e
+    # Generate new tokens with parameters to encourage brevity
+    outputs = model.generate(
+        **inputs, 
+        max_new_tokens=75,
+        temperature=0.7,
+        do_sample=True,
+        eos_token_id=tokenizer.eos_token_id,
+        pad_token_id=tokenizer.pad_token_id if tokenizer.pad_token_id else tokenizer.eos_token_id,
+    )
+    
+    # Decode the generated tokens
+    ai_response_text = tokenizer.decode(outputs[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True).strip()
+    
+    # Ensure response ends with proper punctuation
+    if ai_response_text and ai_response_text[-1] not in '.!?':
+        # Find the last complete sentence
+        last_period = max(ai_response_text.rfind('.'), ai_response_text.rfind('!'), ai_response_text.rfind('?'))
+        if last_period > 0:
+            ai_response_text = ai_response_text[:last_period + 1]
             
     return ai_response_text
