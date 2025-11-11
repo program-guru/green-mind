@@ -54,23 +54,34 @@ const NotebookContent = forwardRef<HTMLDivElement, NotebookContentProps>(
 		}
 
 		return (
-			<div className="flex-1 flex flex-col p-6 bg-cover relative">
-				<NotebookHeader
-					title={title}
-					onChangeTitle={onChangeTitle}
-					onSave={onSave}
-					createdAt={activeJournal.createdAt}
-					canEdit={canEdit}
-				/>
-				<div
-					ref={contentRef}
-					contentEditable={canEdit}
-					suppressContentEditableWarning
-					className="flex-1 w-full
-            bg-[repeating-linear-gradient(transparent,transparent_39px,#93c5fd_39px,#93c5fd_40px)]
-            outline-none text-[1.35rem] leading-[40px] text-[#2c2c2c] dark:text-stone-100
-            font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap overflow-y-auto min-h-[20vh]"
-				></div>
+			<div className="h-full flex flex-col bg-white dark:bg-gray-900">
+				{/* Fixed header with shadow */}
+				<div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-sm">
+					<div className="px-6 py-4">
+						<NotebookHeader
+							title={title}
+							onChangeTitle={onChangeTitle}
+							onSave={onSave}
+							createdAt={activeJournal.createdAt}
+							canEdit={canEdit}
+						/>
+					</div>
+				</div>
+
+				{/* Scrollable content area */}
+				<div className="flex-1 overflow-y-auto">
+					<div className="px-6 py-6">
+						<div
+							ref={contentRef}
+							contentEditable={canEdit}
+							suppressContentEditableWarning
+							className="w-full min-h-[calc(100vh-16rem)]
+								bg-[repeating-linear-gradient(transparent,transparent_39px,#93c5fd_39px,#93c5fd_40px)]
+								outline-none text-[1.35rem] leading-[40px] text-[#2c2c2c] dark:text-stone-100
+								font-[Patrick_Hand] tracking-[0.015em] caret-teal-600 whitespace-pre-wrap"
+						></div>
+					</div>
+				</div>
 			</div>
 		);
 	}
