@@ -49,10 +49,25 @@ const Footer = () => {
                       FAQs
                     </Link>
                   </li>
+                  <li>
+                    <Link
+                      href="/terms-and-conditions"
+                      className="text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                    >
+                      Terms and Conditions
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/privacy-policy"
+                      className="text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                    >
+                      Privacy Policy
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
-              {/* ...existing code... */}
             </div>
           </div>
 

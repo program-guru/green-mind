@@ -337,10 +337,16 @@ export default function LoginPage() {
                           >
                             I accept the{" "}
                             <Link
-                              href="/terms"
+                              href="/terms-and-conditions"
                               className="text-[#0E5F5F] hover:text-[#1ABC9C] dark:text-[#B2DFDB] dark:hover:text-[#4ECDC4]"
                             >
                               Terms and Conditions
+                            </Link> {"and "}
+                                                        <Link
+                              href="/privacy-policy"
+                              className="text-[#0E5F5F] hover:text-[#1ABC9C] dark:text-[#B2DFDB] dark:hover:text-[#4ECDC4]"
+                            >
+                              Privacy Policy
                             </Link>
                           </label>
                         </div>
