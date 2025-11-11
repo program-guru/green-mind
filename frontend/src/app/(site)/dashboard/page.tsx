@@ -220,7 +220,7 @@ const DashboardPage = () => {
 								</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<div className="space-y-4">
+								<div className="space-y-4 max-h-[400px] overflow-y-auto">
 									<AnimatePresence>
 										{assessments
 											.filter(
@@ -330,7 +330,7 @@ const DashboardPage = () => {
 								</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<div className="space-y-4">
+								<div className="space-y-4 max-h-[400px] overflow-y-auto">
 									<AnimatePresence>
 										{sessions
 											.map(
@@ -394,7 +394,7 @@ const DashboardPage = () => {
 									Your Journalling History
 								</CardTitle>
 							</CardHeader>
-							<CardContent className="overflow-auto">
+							<CardContent className="max-h-[400px] overflow-y-auto">
 								<div className="space-y-4">
 									{journals.map((journal, index) => (
 										<div
