@@ -89,10 +89,6 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
     if not texts:
         return []
     
-    logger.info(f"Processing {len(texts)} text entries for wordcloud generation for user {user_id}")
-    logger.info(f"Texts: {texts}")
-    logger.info(f"Emotions filter: {emotions}, Limit: {limit}")
-    
     # Preprocess and classify all texts using shared function
     emotion_words, _ = preprocess_and_classify_texts(texts)
 
@@ -130,9 +126,6 @@ async def get_top_emotions(user_id: str, limit: int = 5, start_date: str | None 
     
     if not texts:
         return EmotionResponse(root={})
-    
-    logger.info(f"Processing {len(texts)} text entries for emotion analysis for user {user_id}")
-    logger.info(f"Texts: {texts}")
     
     # Preprocess and classify all texts using shared function
     _, emotion_scores = preprocess_and_classify_texts(texts)

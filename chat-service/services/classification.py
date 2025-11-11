@@ -50,7 +50,10 @@ def classify_emotion(text: str) -> list:
         # results[0] contains all 27 emotions with their scores
         all_emotions = results[0]
         
-        return all_emotions
+        # Filter out "neutral" emotion
+        filtered_emotions = [e for e in all_emotions if e['label'] != 'neutral']
+        
+        return filtered_emotions
     
     except Exception as e:
         logger.error(f"Error during emotion classification: {e}")
@@ -58,17 +61,7 @@ def classify_emotion(text: str) -> list:
 
 
 def preprocess_and_classify_texts(texts: list[str]) -> tuple[list[tuple[str, str]], Counter]:
-    """
-    Preprocess texts, classify emotions, and return both word-emotion pairs and aggregated scores.
-    
-    Args:
-        texts: List of text strings to process
-        
-    Returns:
-        Tuple of (emotion_words, emotion_scores) where:
-        - emotion_words: List of (word, emotion) tuples for wordcloud
-        - emotion_scores: Counter with aggregated emotion scores
-    """
+
     emotion_words = []  # List of (word, emotion) tuples
     emotion_scores = Counter()  # Aggregated emotion scores
     
@@ -86,13 +79,14 @@ def preprocess_and_classify_texts(texts: list[str]) -> tuple[list[tuple[str, str
         preds = classify_emotion(joined_text[:512])
         
         if not preds:
-            dominant_emotion = "neutral"
-        else:
-            dominant_emotion = preds[0]['label']  # Get the top emotion
-            
-            # Accumulate scores for all emotions
-            for pred in preds:
-                emotion_scores[pred['label']] += pred['score']
+            # Skip texts with no emotions (after filtering out neutral)
+            continue
+        
+        dominant_emotion = preds[0]['label']  # Get the top emotion
+        
+        # Accumulate scores for all emotions (neutral already filtered out)
+        for pred in preds:
+            emotion_scores[pred['label']] += pred['score']
         
         # Tag all words in this block with the dominant emotion
         for w in filtered_words:
