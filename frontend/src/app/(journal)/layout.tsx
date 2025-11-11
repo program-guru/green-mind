@@ -43,7 +43,7 @@ export default function RootLayout({
 
 					<SidebarInset>
 						{/* Top header */}
-						<header className="flex h-16 shrink-0 items-center gap-2 border-b bg-white dark:bg-transparent shadow-lg px-4 w-full">
+						<header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b bg-white dark:bg-black shadow-lg px-4 w-full">
 							<div className="flex justify-between w-full">
 								<div className="flex items-center">
 									<SidebarTrigger className="-ml-1" />
