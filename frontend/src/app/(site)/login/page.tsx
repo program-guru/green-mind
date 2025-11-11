@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 // import { FaGoogle } from "react-icons/fa"; // Commented out for now
-import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
+import { IoEyeOutline, IoEyeOffOutline, IoInformation } from "react-icons/io5";
+import {Info} from "lucide-react"
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "../../../components/Layout/Toast";
@@ -219,6 +220,15 @@ export default function LoginPage() {
                               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-[#1ABC9C] focus:border-[#1ABC9C] dark:bg-gray-700 dark:text-white"
                               placeholder="Enter emergency contact email id"
                             />
+                          </div>
+                          <div className="bg-yellow-100 rounded-md my-4 text-black p-3">
+                            <h1 className="flex items-center gap-2 font-semibold mb-1">
+                              <Info className="h-5 w-5" />
+                              Attention
+                            </h1>
+                            <p className="text-sm">
+                              Please provide a counselor's email or the contact of someone you would be comfortable sharing information about your mental wellness with. This will be used only for emergency contact purposes.
+                            </p>
                           </div>
                         </div>
                       </>
