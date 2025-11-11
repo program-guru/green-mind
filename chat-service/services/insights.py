@@ -1,15 +1,13 @@
 import re
 import logging
 from collections import Counter
-from nltk.corpus import stopwords
-import nltk
 import httpx
 import os
 from dotenv import load_dotenv
 
 from ..db.chat import get_db_cursor as get_chat_cursor
         
-from .classification import classify_emotion
+from .classification import preprocess_and_classify_texts
 from ..models.insights import WordCloudEntry
 from ..models.emotions import EmotionResponse
 
@@ -18,14 +16,6 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 USER_SERVICE_URL = os.getenv("USER_SERVICE_URL")
-
-# Download stopwords if not present
-try:
-    nltk.data.find('corpora/stopwords')
-except LookupError:
-    nltk.download('stopwords')
-
-STOP_WORDS = set(stopwords.words("english"))
 
 def split_into_sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if s.strip()]
@@ -103,32 +93,10 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
     logger.info(f"Texts: {texts}")
     logger.info(f"Emotions filter: {emotions}, Limit: {limit}")
     
-    emotion_words = [] # This will be a list of tuples (word, emotion)
+    # Preprocess and classify all texts using shared function
+    emotion_words, _ = preprocess_and_classify_texts(texts)
 
-    for text in texts:
-        # 3. Clean + tokenize (as per sample logic)
-        cleaned_words = re.findall(r'\b[a-z]{3,}\b', text.lower())
-        filtered_words = [w for w in cleaned_words if w not in STOP_WORDS]
-        
-        if not filtered_words:
-            continue
-            
-        joined_text = " ".join(filtered_words)
-        
-        # 4. Predict emotion for the whole text block (as per sample)
-        # We truncate to 512 tokens as the classifier has a limit
-        preds = classify_emotion(joined_text[:512]) 
-        
-        if not preds:
-            dominant_emotion = "neutral"
-        else:
-            dominant_emotion = preds[0]['label'] # Get the top emotion
-        
-        # 5. Tag all words in this block with the dominant emotion
-        for w in filtered_words:
-            emotion_words.append((w, dominant_emotion))
-
-    # 6. Aggregate
+    # Aggregate
     # Filter by emotion query param if it exists
     if emotions:
         filtered_emotion_words = [(w, e) for w, e in emotion_words if e in emotions]
@@ -139,7 +107,7 @@ async def generate_wordcloud_data(user_id: str, emotions: list[str] | None, limi
     counter = Counter(words_to_count)
     top_words_dict = dict(counter.most_common(limit))
 
-    # 7. Build response: For each top word, find its most common emotion
+    # Build response: For each top word, find its most common emotion
     final_result = []
     for word, count in top_words_dict.items():
         # Find all emotions this word was tagged with (from filtered list only)
@@ -166,28 +134,8 @@ async def get_top_emotions(user_id: str, limit: int = 5, start_date: str | None 
     logger.info(f"Processing {len(texts)} text entries for emotion analysis for user {user_id}")
     logger.info(f"Texts: {texts}")
     
-    # Aggregate emotion scores across all texts (same as wordcloud preprocessing)
-    emotion_scores = Counter()
-    
-    for text in texts:
-        # Clean + tokenize (same as wordcloud)
-        cleaned_words = re.findall(r'\b[a-z]{3,}\b', text.lower())
-        filtered_words = [w for w in cleaned_words if w not in STOP_WORDS]
-        
-        if not filtered_words:
-            continue
-            
-        joined_text = " ".join(filtered_words)
-        
-        # Predict emotion for the text block (truncate to 512 tokens)
-        preds = classify_emotion(joined_text[:512])
-        
-        if not preds:
-            continue
-        
-        # Accumulate scores for each emotion
-        for pred in preds:
-            emotion_scores[pred['label']] += pred['score']
+    # Preprocess and classify all texts using shared function
+    _, emotion_scores = preprocess_and_classify_texts(texts)
     
     if not emotion_scores:
         return EmotionResponse(root={})
