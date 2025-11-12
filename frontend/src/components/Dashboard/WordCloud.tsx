@@ -65,7 +65,6 @@ export default function page() {
 			const emotions = await getTopEmotions(5, durationDate); // Get top 5 emotions for selected duration
 			setTopEmotions(emotions);
 		} catch (error) {
-			console.error("Error fetching top emotions:", error);
 		} finally {
 			setLoading(false);
 		}
@@ -77,7 +76,6 @@ export default function page() {
 			const cloudData = await getCloudWordsByEmotion(emotion);
 			setData(cloudData);
 		} catch (error) {
-			console.error("Error fetching word cloud data:", error);
 		} finally {
 			setLoadingCloud(false);
 		}

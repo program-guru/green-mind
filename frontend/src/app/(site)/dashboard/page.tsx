@@ -82,7 +82,6 @@ const DashboardPage = () => {
 				const emotions = await getTopEmotions();
 				setTopEmotions(emotions);
 			} catch (error) {
-				console.error("Error fetching top emotions:", error);
 			} finally {
 				setLoading(false);
 			}

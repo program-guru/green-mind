@@ -22,9 +22,13 @@ export function NavMain() {
 	const router = useRouter();
 
 	useEffect(() => {
+		// Get user's local "today" date in YYYY-MM-DD format
+		// This runs in the browser and uses the user's actual timezone
+		const now = new Date();
+		const userLocalToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
 		const today = journals.find(
-			(journal) =>
-				journal.createdAt == new Date().toISOString().slice(0, 10)
+			(journal) => journal.createdAt === userLocalToday
 		);
 		setTodaysJournal(today || null);
 	}, [journals]);
@@ -138,7 +142,7 @@ export function NavMain() {
 				</SidebarMenuItem>
 
 				{journals.length === 0 ||
-				(journals.length === 1 && todaysJournal) ? (
+					(journals.length === 1 && todaysJournal) ? (
 					<SidebarMenuItem>
 						<div className="text-center py-8 text-zinc-500">
 							<p className="text-lg">
