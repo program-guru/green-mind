@@ -408,9 +408,9 @@ const DashboardPage = () => {
 													{journal.title}
 												</h3>
 												<p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-													{
-														journal.content
-													}
+													{(journal.content ?? "").length > 120
+														? (journal.content ?? "").slice(0, 120).trimEnd() + "..."
+														: journal.content}
 												</p>
 												<span className="text-xs text-gray-500 dark:text-gray-400">
 													{new Date(

@@ -1,5 +1,6 @@
 import {mockTopEmotions, mockWordCloudCombined, mockWordCloudDataAnger, mockWordCloudDataAnnoyance, mockWordCloudDataNervousness, mockWordCloudDataRemorse, mockWordCloudDataSadness } from "@/lib/mockData";
 import { WordCloudData } from "@/lib/types";
+import WordCloud from "react-d3-cloud";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const USE_MOCK_CHAT_SERVICE = process.env.NEXT_PUBLIC_CHATSERVICE === "false";
@@ -55,8 +56,9 @@ export const getTopEmotions = async (
             link = `${API_BASE_URL}/chat-service/insights/top-emotions?limit=${topN}`;
         }
         if (duration) {
-            link += `&start=${duration}`;
+            link += `&start_date=${duration}`;
         }
+        console.log("Fetching top emotions from:", link);
         const res = await fetch(
             link,
             {
@@ -75,6 +77,7 @@ export const getTopEmotions = async (
 
 export const getCloudWordsByEmotion = async (
     emotion: string,
+    duration?: string,
 ): Promise<WordCloudData[]> => {
     if (USE_MOCK_CHAT_SERVICE) {
         if (!emotion) {
@@ -97,9 +100,13 @@ export const getCloudWordsByEmotion = async (
     }
     try {
         let link = `${API_BASE_URL}/chat-service/insights/wordcloud`;
-        if(emotion){
-            link = `${API_BASE_URL}/chat-service/insights/wordcloud?emotions=${emotion}`;
+        if(emotion && duration){
+            link = `${API_BASE_URL}/chat-service/insights/wordcloud?emotions=${emotion}&start_date=${duration}`;
         }
+        else if (duration) {
+            link += `?start_date=${duration}`;
+        }
+        console.log("Fetching cloud words from:", link);
         const res = await fetch(
             link,
             {

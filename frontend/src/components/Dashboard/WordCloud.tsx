@@ -73,7 +73,8 @@ export default function page() {
 	const fetchWordCloudData = async (emotion: string) => {
 		try {
 			setLoadingCloud(true);
-			const cloudData = await getCloudWordsByEmotion(emotion);
+			const durationDate = getDurationDate(selectedDuration);
+			const cloudData = await getCloudWordsByEmotion(emotion, durationDate);
 			setData(cloudData);
 		} catch (error) {
 		} finally {
