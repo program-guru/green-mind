@@ -37,8 +37,12 @@ class AssessmentMapper:
             # Adjust direction
             theta_adjusted = theta * polarity
 
+            # Theta starts at 0 before any answer, so too few answers can't be labelled:
+            # 0 would otherwise read as a real (even severe) result.
+            if len(state.answers) < AssessmentConfig.ABSOLUTE_MIN_DOMAIN_QUESTIONS:
+                risk_level = "inconclusive"
             # Decide risk level differently for wellbeing
-            if polarity == -1:
+            elif polarity == -1:
                 # For wellbeing: higher theta = better wellbeing → lower risk
                 if theta >= 2.0:
                     risk_level = "excellent"
@@ -52,13 +56,8 @@ class AssessmentMapper:
                     risk_level = "very_low"
             else:
                 # For distress domains (PHQ, GAD, DASS)
-                theta_abs = abs(theta_adjusted)
-                risk_level = "normal"
-                for level, threshold in AssessmentConfig.RISK_LEVELS.items():
-                    if theta_abs <= threshold:
-                        risk_level = level
-                        break
-                    
+                risk_level = AssessmentConfig.distress_risk_level(domain, theta_adjusted)
+
             domain_state = DomainState(
                 theta=theta_adjusted,
                 se=float(state.se),

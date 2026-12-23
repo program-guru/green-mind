@@ -46,22 +46,3 @@ class IRTScoring:
         """
         item_obj = self._as_item_obj(item)
         return grm.fisher_information(theta, item_obj)
-    
-    def calculate_risk_level(self, theta: float) -> str:
-        """
-        Calculate risk level based on theta value.
-        Using standard deviations from mean (theta is already normalized):
-        - Normal: within 1 SD
-        - Mild: 1-2 SD
-        - Moderate: 2-3 SD
-        - Severe: > 3 SD
-        """
-        abs_theta = abs(theta)
-        if abs_theta <= 1.0:
-            return "normal"
-        elif abs_theta <= 2.0:
-            return "mild"
-        elif abs_theta <= 3.0:
-            return "moderate"
-        else:
-            return "severe"

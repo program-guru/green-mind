@@ -38,10 +38,24 @@ class AssessmentConfig:
         
         return min_questions, max_questions
     
-    # Risk level thresholds (theta values are standardized)
-    RISK_LEVELS: Dict[str, float] = {
-        "normal": 1.0,   # |θ| ≤ 1.0
-        "mild": 2.0,     # 1.0 < |θ| ≤ 2.0
-        "moderate": 3.0, # 2.0 < |θ| ≤ 3.0
-        "severe": float('inf')  # |θ| > 3.0
+    # Lowest theta for each risk level, per distress domain (higher theta = more symptoms).
+    # Below "mild" is "normal". These are the published severity cut-offs of the
+    # questionnaires in the question bank, converted to this test's theta scale by
+    # scripts/derive_risk_cutoffs.py (rerun it if the question bank or stopping rules change):
+    #   DASS-42 (Lovibond & Lovibond, 1995)  depression 10/14/21, anxiety 8/10/15, stress 15/19/26
+    #   PHQ-9 (Kroenke et al., 2001) 5/10/20, GAD-7 (Spitzer et al., 2006) 5/10/15
+    # They sit near 0 because the DASS items were calibrated on a highly symptomatic sample.
+    RISK_CUTOFFS: Dict[str, Dict[str, float]] = {
+        "depression": {"mild": -0.70, "moderate": -0.45, "severe": 0.0},
+        "anxiety": {"mild": -0.20, "moderate": 0.25, "severe": 0.85},
+        "stress": {"mild": -0.40, "moderate": -0.05, "severe": 0.45},
     }
+
+    @classmethod
+    def distress_risk_level(cls, domain: str, theta: float) -> str:
+        """Risk level for a distress domain. A low (negative) theta means few symptoms."""
+        cutoffs = cls.RISK_CUTOFFS[domain]
+        for level in ("severe", "moderate", "mild"):
+            if theta >= cutoffs[level]:
+                return level
+        return "normal"
