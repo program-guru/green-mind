@@ -150,7 +150,7 @@ spring:
           host: smtp.example.com
           port: 587
           username: your-email@example.com
-          password: your-password
+          password: ${MAIL_PASSWORD:}
           properties:
                mail:
                     smtp:
@@ -158,6 +158,8 @@ spring:
                          starttls:
                               enable: true
 ```
+
+The Gmail app password is read from the `MAIL_PASSWORD` environment variable. Never commit it. Without it the service starts, but sending mail fails.
 
 ## Example Integration
 
