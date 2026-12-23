@@ -2,20 +2,21 @@ package com.green.mind.controller;
 
 import com.green.mind.dto.DTO;
 import com.green.mind.dto.PasswordUpdateRequest;
+import com.green.mind.dto.UserProfileResponse;
 import com.green.mind.dto.UserRequest;
 import com.green.mind.dto.UserResponse;
+import com.green.mind.mapper.UserMapper;
 import com.green.mind.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService service;
+    private final UserMapper userMapper;
 
     @GetMapping("/user/email/{email}")
     public ResponseEntity<DTO<UserResponse>> getUserByEmail(@PathVariable String email) {
@@ -28,9 +29,9 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<DTO<UserResponse>> getMyUser(@RequestHeader("X-User-Email") String email) {
-        UserResponse user = service.getUserByEmail(email);
-        return ResponseEntity.ok(DTO.<UserResponse>builder()
+    public ResponseEntity<DTO<UserProfileResponse>> getMyUser(@RequestHeader("X-User-Email") String email) {
+        UserProfileResponse user = userMapper.mapToProfile(service.getUserByEmail(email));
+        return ResponseEntity.ok(DTO.<UserProfileResponse>builder()
                 .success(true)
                 .message("User found !")
                 .data(user)
@@ -47,16 +48,6 @@ public class UserController {
                 .build());
     }   
 
-    @GetMapping("/users")
-    public ResponseEntity<DTO<List<UserResponse>>> getAllUsers() {
-        List<UserResponse> users = service.getAllUsers();
-        return ResponseEntity.ok(DTO.<List<UserResponse>>builder()
-                .success(true)
-                .message("Users Fetched Successfully")
-                .data(users)
-                .build());
-    }
-
     @PostMapping("/user")
     public ResponseEntity<DTO<UserResponse>> createUser(@RequestBody UserRequest user) {
         UserResponse createdUser = service.createUser(user);
@@ -68,10 +59,10 @@ public class UserController {
     }
 
     @PutMapping("/user")
-    public ResponseEntity<DTO<UserResponse>> updateUser(@RequestBody UserRequest user,
+    public ResponseEntity<DTO<UserProfileResponse>> updateUser(@RequestBody UserRequest user,
             @RequestHeader("X-User-Email") String email) {
-        UserResponse updateUser = service.updateUser(user, email);
-        return ResponseEntity.status(200).body(DTO.<UserResponse>builder()
+        UserProfileResponse updateUser = userMapper.mapToProfile(service.updateUser(user, email));
+        return ResponseEntity.status(200).body(DTO.<UserProfileResponse>builder()
                 .success(true)
                 .message("User Updated Successfully !")
                 .data(updateUser)
@@ -84,16 +75,6 @@ public class UserController {
         return ResponseEntity.ok(DTO.<String>builder()
                 .success(true)
                 .message("User Deleted Successfully")
-                .data(null)
-                .build());
-    }
-
-    @DeleteMapping("/users")
-    private ResponseEntity<DTO<String>> deleteAllUsers() {
-        service.deleteAllUsers();
-        return ResponseEntity.ok(DTO.<String>builder()
-                .success(true)
-                .message("All Users Deleted Successfully")
                 .data(null)
                 .build());
     }

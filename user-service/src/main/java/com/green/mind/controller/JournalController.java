@@ -27,8 +27,9 @@ public class JournalController {
     }
 
     @GetMapping("/journal/{id}")
-    public ResponseEntity<DTO<JournalResponse>> getJournalById(@PathVariable int id) {
-        JournalResponse journal = service.getJournalById(id);
+    public ResponseEntity<DTO<JournalResponse>> getJournalById(@PathVariable int id,
+            @RequestHeader("X-User-Id") int userId) {
+        JournalResponse journal = service.getJournalById(id, userId);
         return ResponseEntity.ok(DTO.<JournalResponse>builder()
                 .success(true)
                 .message("Journal found!")
@@ -61,8 +62,8 @@ public class JournalController {
     @PutMapping("/journal/{id}")
     public ResponseEntity<DTO<JournalResponse>> updateJournal(@PathVariable int id,
             @RequestBody JournalRequest journal,
-            @RequestHeader("X-User-Email") String email) {
-        JournalResponse updatedJournal = service.updateJournal(id, journal);
+            @RequestHeader("X-User-Id") int userId) {
+        JournalResponse updatedJournal = service.updateJournal(id, journal, userId);
         return ResponseEntity.ok(DTO.<JournalResponse>builder()
                 .success(true)
                 .message("Journal updated successfully!")
@@ -71,8 +72,9 @@ public class JournalController {
     }
 
     @DeleteMapping("/journal/{id}")
-    public ResponseEntity<DTO<String>> deleteJournal(@PathVariable int id) {
-        service.deleteJournalById(id);
+    public ResponseEntity<DTO<String>> deleteJournal(@PathVariable int id,
+            @RequestHeader("X-User-Id") int userId) {
+        service.deleteJournalById(id, userId);
         return ResponseEntity.ok(DTO.<String>builder()
                 .success(true)
                 .message("Journal deleted successfully")

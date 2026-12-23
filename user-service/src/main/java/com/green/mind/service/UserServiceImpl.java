@@ -11,9 +11,7 @@ import com.green.mind.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -38,12 +36,6 @@ public class UserServiceImpl implements UserService {
         return userMapper.mapToDTO(exisitingUser);
     }
 
-    @Override
-    public List<UserResponse> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users.stream().map(userMapper::mapToDTO).collect(Collectors.toList());
-    }
-
     public UserResponse updateUser(UserRequest user, String email){
         User existingUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("Cannot update. User not found with ID: " + user.getId()));
@@ -66,11 +58,6 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UserNotFoundException("Cannot delete. User not found with Email: " + emailId));
 
         userRepository.deleteByEmail(user.getEmail());
-    }
-
-    @Override
-    public void deleteAllUsers() {
-        userRepository.deleteAll();
     }
 
     @Override

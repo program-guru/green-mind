@@ -47,22 +47,20 @@ public class JournalServiceImpl implements JournalService {
     }
 
     @Override
-    public JournalResponse getJournalById(int id) {
-        Journal journal = journalRepository.findById(id)
+    public JournalResponse getJournalById(int id, int userId) {
+        Journal journal = journalRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new JournalNotFoundException("Journal with ID " + id + " not found"));
         return journalMapper.mapToDTO(journal);
     }
 
     @Override
     @Transactional
-    public void deleteJournalById(int id) {
-        Journal journal = journalRepository.findById(id)
+    public void deleteJournalById(int id, int userId) {
+        Journal journal = journalRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new JournalNotFoundException("Cannot delete. Journal with ID " + id + " not found"));
 
-        int userId = journal.getUser().getId();
-
         // Delete the journal first
-        journalRepository.deleteById(id);
+        journalRepository.delete(journal);
         journalRepository.flush(); // Force the deletion to be executed immediately
 
         System.out.println("Deleted journal with ID: " + id);
@@ -72,15 +70,15 @@ public class JournalServiceImpl implements JournalService {
     }
 
     @Override
-    public JournalResponse updateJournal(int id, JournalRequest journalRequest) {
-        Journal existingJournal = journalRepository.findById(id)
+    public JournalResponse updateJournal(int id, JournalRequest journalRequest, int userId) {
+        Journal existingJournal = journalRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new JournalNotFoundException("Cannot update. Journal with ID " + id + " not found"));
 
         // Update journal fields
         existingJournal.setTitle(journalRequest.getTitle());
         existingJournal.setContent(journalRequest.getContent());
 
-        userService.updateMaxJournalStreak(existingJournal.getUser().getId());
+        userService.updateMaxJournalStreak(userId);
         // Other fields might need updating depending on your Journal entity
 
         return journalMapper.mapToDTO(journalRepository.save(existingJournal));

@@ -41,6 +41,11 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.POST, "/auth-service/api/login").permitAll()
                         .pathMatchers(HttpMethod.POST, "/auth-service/api/register").permitAll()
 
+                        // User Service - internal endpoints, called directly by auth-service only
+                        .pathMatchers(HttpMethod.POST, "/user-service/api/user").denyAll()
+                        .pathMatchers("/user-service/api/user/email/**").denyAll()
+                        .pathMatchers("/user-service/api/user/update-password").denyAll()
+
                         // Default policy - require authentication for any other endpoints
                         .anyExchange().authenticated())
 

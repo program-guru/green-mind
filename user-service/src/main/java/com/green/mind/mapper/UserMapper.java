@@ -1,6 +1,7 @@
 package com.green.mind.mapper;
 
 
+import com.green.mind.dto.UserProfileResponse;
 import com.green.mind.dto.UserRequest;
 import com.green.mind.dto.UserResponse;
 import com.green.mind.entity.User;
@@ -22,9 +23,21 @@ public class UserMapper {
                 .maxJournalStreak(user.getMaxJournalStreak())
                 .build();
     }
+    public UserProfileResponse mapToProfile(UserResponse user){
+        return UserProfileResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .name(user.getName())
+                .dob(user.getDob())
+                .mobileNumber(user.getMobileNumber())
+                .emergencyContact(user.getEmergencyContact())
+                .maxJournalStreak(user.getMaxJournalStreak())
+                .build();
+    }
+    // The request id is ignored on purpose: saving a new user with a client-supplied id
+    // would overwrite the existing user that has it.
     public User mapToModel(UserRequest user){
         return User.builder()
-                .id(user.getId())
                 .email(user.getEmail())
                 .name(user.getName())
                 .password(user.getPassword())
